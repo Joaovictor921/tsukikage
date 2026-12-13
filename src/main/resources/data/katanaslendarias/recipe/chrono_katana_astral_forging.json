@@ -1,0 +1,22 @@
+{
+ "neoforge:conditions": [
+  {
+   "type": "neoforge:mod_loaded",
+   "modid": "vanguard"
+  }
+ ],
+ "type": "vanguard:astral_forging",
+ "base": {
+  "item": "katanaslendarias:bell_katana"
+ },
+ "addition": {
+  "item": "katanaslendarias:legendary_core"
+ },
+ "catalyst": {
+  "item": "vanguard:mini_galaxy"
+ },
+ "result": {
+  "id": "katanaslendarias:chrono_katana",
+  "count": 1
+ }
+}

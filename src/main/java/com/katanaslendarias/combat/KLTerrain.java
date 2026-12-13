@@ -212,7 +212,7 @@ public final class KLTerrain {
     }
 
     private static boolean fiery(Theme t) {
-        return t == Theme.INFERNO || t == Theme.DRAGON || t == Theme.ATOMIC || t == Theme.LUNAR || t == Theme.AURUM;
+        return t == Theme.INFERNO || t == Theme.DRAGON || t == Theme.ATOMIC || t == Theme.LUNAR || t == Theme.AURUM || t == Theme.PHOENIX;
     }
 
     /** what the bowl is made of; k is 0 in the middle, 1 at the edge */
@@ -220,13 +220,15 @@ public final class KLTerrain {
         Block[] m = switch (t) {
             case FROST -> new Block[] {Blocks.PACKED_ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.SNOW_BLOCK};
             case CRYSTAL -> new Block[] {Blocks.AMETHYST_BLOCK, Blocks.AMETHYST_BLOCK, Blocks.CALCITE, Blocks.SMOOTH_BASALT};
+            case SAKURA -> new Block[] {Blocks.MOSS_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT};
+            case CHRONO -> new Block[] {Blocks.DEEPSLATE, Blocks.SMOOTH_BASALT, Blocks.CUT_SANDSTONE, Blocks.TUFF, Blocks.OXIDIZED_COPPER};
             case NATURE -> new Block[] {Blocks.MOSS_BLOCK, Blocks.ROOTED_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL};
             case TIDE -> new Block[] {Blocks.CLAY, Blocks.PRISMARINE, Blocks.MUD, Blocks.STONE};
             case VOID, GRAVITY, SHADOW -> new Block[] {Blocks.SCULK, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE};
             case PURPLE -> new Block[] {Blocks.AMETHYST_BLOCK, Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE, Blocks.DEEPSLATE, Blocks.COBBLED_DEEPSLATE};
             case VENOM -> new Block[] {Blocks.MUD, Blocks.MOSS_BLOCK, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MUD};
             case CRIMSON -> new Block[] {Blocks.NETHERRACK, Blocks.NETHER_WART_BLOCK, Blocks.BLACKSTONE, Blocks.NETHERRACK};
-            case INFERNO, DRAGON, ATOMIC, LUNAR, AURUM -> k < 0.55
+            case INFERNO, DRAGON, ATOMIC, LUNAR, AURUM, PHOENIX -> k < 0.55
                 ? new Block[] {Blocks.MAGMA_BLOCK, Blocks.MAGMA_BLOCK, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE}
                 : new Block[] {Blocks.MAGMA_BLOCK, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.COBBLED_DEEPSLATE, Blocks.TUFF, Blocks.TUFF};
             default -> new Block[] {Blocks.COBBLESTONE, Blocks.TUFF, Blocks.COARSE_DIRT, Blocks.ANDESITE, Blocks.STONE};
@@ -320,7 +322,7 @@ public final class KLTerrain {
                 }
             }
         }
-        if (t == Theme.INFERNO || t == Theme.DRAGON || t == Theme.ATOMIC) {
+        if (t == Theme.INFERNO || t == Theme.DRAGON || t == Theme.ATOMIC || t == Theme.PHOENIX) {
             scorch(level, center, R, t);
         }
     }

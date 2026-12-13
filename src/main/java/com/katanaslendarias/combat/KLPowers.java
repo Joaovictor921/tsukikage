@@ -41,7 +41,7 @@ public final class KLPowers {
     public static final int DASH = 0, POWER_A = 1, POWER_B = 2;
     public static final int[] COOLDOWN = {50, 160, 280};
     private static final String CD = "katanaslendarias_cd_";
-    private static final String IFRAME = "katanaslendarias_iframe";
+    static final String IFRAME = "katanaslendarias_iframe";
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final List<Object[]> LATER = new ArrayList<>();
 
@@ -87,7 +87,7 @@ public final class KLPowers {
         PacketDistributor.sendToPlayer(p, new PowerPayloads.Cooldown(slot, COOLDOWN[slot], COOLDOWN[slot]));
     }
 
-    private static void play(ServerPlayer p, AnimationManager.AnimationAccessor<?> anim) {
+    static void play(ServerPlayer p, AnimationManager.AnimationAccessor<?> anim) {
         ServerPlayerPatch patch = EpicFightCapabilities.getEntityPatch(p, ServerPlayerPatch.class);
         if (patch != null && anim != null) {
             patch.playAnimationSynchronized((AnimationManager.AnimationAccessor) anim, 0.0F);
@@ -102,7 +102,7 @@ public final class KLPowers {
         l.playSound(null, at.x, at.y, at.z, s, SoundSource.PLAYERS, v, pitch);
     }
 
-    private static Vec3 aim(ServerPlayer p, double reach) {
+    static Vec3 aim(ServerPlayer p, double reach) {
         Vec3 eye = p.getEyePosition();
         Vec3 end = eye.add(p.getLookAngle().scale(reach));
         HitResult hit = p.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -160,6 +160,7 @@ public final class KLPowers {
                     case CRYSTAL -> crystalLance(p, level);
                     case VENOM -> toxicPool(p, level);
                     case LUNAR -> moonBeam(p, level);
+                    case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.powerA(p, level, t);
                 }
             }
             default -> {
@@ -185,6 +186,7 @@ public final class KLPowers {
                     case CRYSTAL -> prism(p, level);
                     case VENOM -> serpentBite(p, level);
                     case LUNAR -> lunarEclipse(p, level);
+                    case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.powerB(p, level, t);
                 }
             }
         }
@@ -198,7 +200,7 @@ public final class KLPowers {
         p.getPersistentData().putLong(IFRAME, level.getGameTime() + 10);
         play(p, KLAnimations.DASH);
         later(level, 8, () -> fx(level, STREAK, start, p.position().add(0, 1, 0), 0.08F, 0, t, 12));
-        sound(level, start, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.7F);
+        sound(level, start, com.katanaslendarias.registry.KLSounds.SWING.get(), 1.0F, 1.7F);
     }
 
     // ------------------------------------------------------------------ Sol Dourado
@@ -237,7 +239,7 @@ public final class KLPowers {
                 e.hurtMarked = true;
             }
             p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 1));
-            sound(level, c, SoundEvents.BEACON_ACTIVATE, 1.5F, 1.6F);
+            sound(level, c, com.katanaslendarias.registry.KLSounds.FLY.get(), 1.5F, 1.6F);
         });
     }
 
@@ -262,7 +264,7 @@ public final class KLPowers {
                 }
             });
         }
-        sound(level, o, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.6F);
+        sound(level, o, com.katanaslendarias.registry.KLSounds.SWING.get(), 1.2F, 0.6F);
     }
 
     /** N: drink the moon: strength, regeneration and a heal */
@@ -320,7 +322,7 @@ public final class KLPowers {
         play(p, KLAnimations.CUT1);
         Vec3 c = aim(p, 18).add(0, 0.5, 0);
         fx(level, BLACK_HOLE, c, UP, 1.3F, 0, Theme.VOID, 60);
-        sound(level, c, SoundEvents.PORTAL_TRIGGER, 0.8F, 1.6F);
+        sound(level, c, com.katanaslendarias.registry.KLSounds.BLACKHOLE.get(), 0.8F, 1.6F);
         for (int i = 0; i < 6; i++) {
             later(level, 6 + i * 9, () -> {
                 for (LivingEntity e : KLEffects.enemiesAround(p, c, 8)) {
@@ -342,7 +344,7 @@ public final class KLPowers {
         Vec3 c = aim(p, 16).add(0, 0.8, 0);
         fx(level, SUN, c, Vec3.ZERO, 0.9F, 0, Theme.STORM, 60);
         fx(level, RING, c, p.getEyePosition().subtract(c), 4.0F, 0, Theme.STORM, 14);
-        sound(level, c, SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.8F);
+        sound(level, c, com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.0F, 1.8F);
         for (int i = 0; i < 6; i++) {
             later(level, 4 + i * 9, () -> {
                 for (LivingEntity e : KLEffects.enemiesAround(p, c, 9)) {
@@ -406,7 +408,7 @@ public final class KLPowers {
                 for (LivingEntity e : KLEffects.damageArea(p, p.position(), 5 + k * 2, 0.6F)) {
                     e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1));
                 }
-                sound(level, p.position(), SoundEvents.BEACON_AMBIENT, 1.5F, 1.8F);
+                sound(level, p.position(), com.katanaslendarias.registry.KLSounds.ROCKS.get(), 1.5F, 1.8F);
             });
         }
     }
@@ -489,7 +491,7 @@ public final class KLPowers {
         Vec3 f = KLEffects.forward(p);
         Vec3 g = p.position().add(0, 3.2, 0).subtract(f.scale(1.5));
         fx(level, GATE, g, f, 2.5F, 0, Theme.SILENT, 40);
-        sound(level, g, SoundEvents.AMETHYST_BLOCK_RESONATE, 2.0F, 0.8F);
+        sound(level, g, com.katanaslendarias.registry.KLSounds.GATE.get(), 2.0F, 0.8F);
         for (int i = 0; i < 5; i++) {
             final int k = i;
             later(level, 6 + i * 4, () -> {
@@ -520,7 +522,7 @@ public final class KLPowers {
         }
         fx(level, GATE, p.position().add(0, 1, 0), KLEffects.forward(p), 1.2F, 0, Theme.SILENT, 14);
         play(p, KLAnimations.CUT2);
-        sound(level, from, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 1.6F);
+        sound(level, from, com.katanaslendarias.registry.KLSounds.BLINK.get(), 0.8F, 1.6F);
     }
 
     // ------------------------------------------------------------------ Singularidade
@@ -531,7 +533,7 @@ public final class KLPowers {
         Vec3 c = aim(p, 18).add(0, 0.6, 0);
         fx(level, UPHEAVAL, c, Vec3.ZERO, 4.5F, 5.0F, Theme.GRAVITY, 70);
         fx(level, RING, c, UP, 6.0F, 0, Theme.GRAVITY, 16);
-        sound(level, c, SoundEvents.PORTAL_TRIGGER, 0.8F, 1.6F);
+        sound(level, c, com.katanaslendarias.registry.KLSounds.BLACKHOLE.get(), 0.8F, 1.6F);
         for (int i = 0; i < 7; i++) {
             later(level, 3 + i * 9, () -> {
                 for (LivingEntity e : KLEffects.enemiesAround(p, c, 10)) {
@@ -553,7 +555,7 @@ public final class KLPowers {
             e.setDeltaMovement(0, 1.1, 0);
             e.hurtMarked = true;
         }
-        sound(level, p.position(), SoundEvents.SHULKER_SHOOT, 1.5F, 0.5F);
+        sound(level, p.position(), com.katanaslendarias.registry.KLSounds.GRAVITY.get(), 1.5F, 0.5F);
         later(level, 16, () -> {
             for (LivingEntity e : hit) {
                 e.setDeltaMovement(0, -2.5, 0);
@@ -627,7 +629,7 @@ public final class KLPowers {
                 });
             });
         }
-        sound(level, p.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1.0F, 1.2F);
+        sound(level, p.position(), com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.0F, 1.2F);
     }
 
     /** N: blocks orbit you as a shield */
@@ -655,7 +657,7 @@ public final class KLPowers {
         Vec3 to = from.add(f.scale(14));
         fx(level, STREAK, from, to, 1.2F, 0, Theme.WIND, 10);
         KLTerrain.trench(level, p.position().add(f.scale(2)), p.position().add(f.scale(13)), 1.5, Theme.WIND);
-        fx(level, SLASH, from.add(f.scale(3)), f, 3.0F, 0, Theme.WIND, 10);
+        fx(level, SLASH, from.add(f.scale(3)), f, 5, 3.0F, Theme.WIND, 10);
         for (LivingEntity e : KLEffects.enemiesAround(p, from.add(f.scale(7)), 7.5)) {
             KLEffects.hurt(p, e, KLEffects.baseDamage(p) * 1.0F);
             e.setDeltaMovement(f.x * 2.0, 0.6, f.z * 2.0);
@@ -777,14 +779,14 @@ public final class KLPowers {
                 KLEffects.hurt(p, t, KLEffects.baseDamage(p) * 1.2F);
                 t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
                 fx(level, CUT_X, t.position().add(0, t.getBbHeight() * 0.55, 0), dir, 1.4F, 0, Theme.SHADOW, 10);
-                sound(level, dest, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.6F);
+                sound(level, dest, com.katanaslendarias.registry.KLSounds.SWING.get(), 1.2F, 0.6F);
             });
         }
         if (line.isEmpty()) {
             Vec3 dest = p.position().add(f.scale(6));
             p.teleportTo(level, dest.x, dest.y, dest.z, p.getYRot(), p.getXRot());
         }
-        sound(level, p.position(), SoundEvents.ENDERMAN_TELEPORT, 0.8F, 0.6F);
+        sound(level, p.position(), com.katanaslendarias.registry.KLSounds.BLINK.get(), 0.8F, 0.6F);
     }
 
     /** N: vanish into the shadows; enemies around go blind */
@@ -941,7 +943,7 @@ public final class KLPowers {
             e.setDeltaMovement(push.x, 0.4, push.z);
             e.hurtMarked = true;
         }
-        sound(level, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 0.6F);
+        sound(level, p.position(), com.katanaslendarias.registry.KLSounds.BLOOM.get(), 2.0F, 0.6F);
     }
 
     // ------------------------------------------------------------------ Veneno
@@ -994,7 +996,7 @@ public final class KLPowers {
             for (LivingEntity e : KLEffects.damageArea(p, at, 3.5, 1.4F)) {
                 e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 1));
             }
-            sound(level, at, SoundEvents.BEACON_POWER_SELECT, 2.0F, 1.6F);
+            sound(level, at, com.katanaslendarias.registry.KLSounds.CHARGE.get(), 2.0F, 1.6F);
         });
     }
 
@@ -1006,14 +1008,14 @@ public final class KLPowers {
             later(level, i * 3, () -> {
                 double a = k * Math.PI / 2;
                 Vec3 dir = new Vec3(Math.cos(a), 0, Math.sin(a));
-                fx(level, SLASH, p.position().add(0, 1, 0).add(dir.scale(2)), dir, 3.0F, 0, Theme.LUNAR, 10);
+                fx(level, SLASH, p.position().add(0, 1, 0).add(dir.scale(2)), dir, 5, 3.0F, Theme.LUNAR, 10);
             });
         }
         for (LivingEntity e : KLEffects.damageArea(p, p.position(), 6, 1.0F)) {
             e.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0));
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
         }
-        sound(level, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.5F);
+        sound(level, p.position(), com.katanaslendarias.registry.KLSounds.SWING.get(), 2.0F, 0.5F);
     }
 
     /** N: a wave of nothingness throws everything away from you */

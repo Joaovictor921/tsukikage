@@ -30,7 +30,7 @@ final class UltSounds {
         Vec3 c = target.add(0, 4, 0);
         Supplier<SoundEvent> bed = switch (t) {
             case TERRA, TITAN, DOMINION, GRAVITY -> KLSounds.QUAKE;
-            case INFERNO, DRAGON -> KLSounds.FIRESTORM;
+            case INFERNO, DRAGON, PHOENIX -> KLSounds.FIRESTORM;
             case FROST, WIND -> KLSounds.BLIZZARD;
             case STORM, PURPLE, ATOMIC -> KLSounds.ELECTRIC;
             case SHADOW, CRIMSON, SILENT -> KLSounds.DREAD;
@@ -38,10 +38,13 @@ final class UltSounds {
             case CRYSTAL -> KLSounds.CRYSTAL;
             case VENOM -> KLSounds.VENOM;
             case VOID -> KLSounds.BLACKHOLE;
+            case SAKURA -> KLSounds.PETALS;
+            case BELL -> KLSounds.BELL_HUM;
+            case CHRONO -> KLSounds.GEARS;
             default -> null;  // sun, moon and tide have a score of their own
         };
         if (bed != null) {
-            int length = t == Theme.NATURE ? 92 : t == Theme.VENOM ? 94 : t == Theme.VOID ? 100 : 112;
+            int length = t == Theme.NATURE ? 92 : t == Theme.VENOM ? 94 : t == Theme.VOID ? 100 : t == Theme.SAKURA || t == Theme.BELL ? 90 : t == Theme.CHRONO ? 68 : 112;
             for (int from = 10; from < end - 30; from += length) {
                 at(l, from, c, bed, 4, t == Theme.TITAN || t == Theme.CRIMSON ? 0.85F : t == Theme.WIND ? 1.15F : 1);
             }
@@ -56,7 +59,19 @@ final class UltSounds {
     /** layers of the blow that depend on what hits the ground */
     static void impact(ServerLevel l, Vec3 c, Theme t) {
         switch (t) {
-            case INFERNO, DRAGON, ATOMIC -> at(l, 0, c, KLSounds.NOVA, 8, t == Theme.ATOMIC ? 0.85F : 1.1F);
+            case SAKURA -> {
+                at(l, 0, c, KLSounds.PETAL_BURST, 7, 0.7F);
+                at(l, 1, c, KLSounds.CUT_GIANT, 6, 0.9F);
+                at(l, 14, c, KLSounds.PETALS, 4, 0.9F);
+            }
+            case BELL -> at(l, 0, c, KLSounds.MOON_HIT, 5, 1.2F);
+            case CHRONO -> {
+                at(l, 0, c, KLSounds.CUT_GIANT, 8, 0.7F);
+                at(l, 1, c, KLSounds.SHATTER, 7, 0.55F);
+                at(l, 3, c, KLSounds.NOVA, 6, 1.15F);
+                at(l, 12, c, KLSounds.BELL_BIG, 7, 0.8F);
+            }
+            case INFERNO, DRAGON, ATOMIC, PHOENIX -> at(l, 0, c, KLSounds.NOVA, 8, t == Theme.ATOMIC ? 0.85F : 1.1F);
             case LUNAR -> at(l, 0, c, KLSounds.MOON_HIT, 10, 1);
             case TERRA, TITAN, DOMINION, GRAVITY -> at(l, 0, c, KLSounds.MOON_HIT, 6, 1.25F);
             case FROST, CRYSTAL -> {

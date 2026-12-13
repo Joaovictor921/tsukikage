@@ -38,6 +38,12 @@
    },
    {
     "name": "katanaslendarias:katana_swing3"
+   },
+   {
+    "name": "katanaslendarias:katana_swing4"
+   },
+   {
+    "name": "katanaslendarias:katana_swing5"
    }
   ]
  },
@@ -486,6 +492,976 @@
   "sounds": [
    {
     "name": "katanaslendarias:cut_giant",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "cloth": {
+  "category": "player",
+  "sounds": [
+   {
+    "name": "katanaslendarias:cloth1",
+    "weight": 2
+   },
+   {
+    "name": "katanaslendarias:cloth2",
+    "weight": 2
+   },
+   {
+    "name": "katanaslendarias:cloth3",
+    "weight": 2
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather1",
+    "volume": 1.33
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather2",
+    "volume": 2.24
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather3",
+    "volume": 2.4
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather4",
+    "volume": 2.08
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather5",
+    "volume": 1.95
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather6",
+    "volume": 2.4
+   }
+  ]
+ },
+ "step_hard": {
+  "category": "player",
+  "sounds": [
+   {
+    "name": "katanaslendarias:step_hard1"
+   },
+   {
+    "name": "katanaslendarias:step_hard2"
+   },
+   {
+    "name": "katanaslendarias:step_hard3"
+   }
+  ]
+ },
+ "bell_big": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.bell_big",
+  "sounds": [
+   {
+    "name": "katanaslendarias:bell_big",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "bell_mid": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.bell_mid",
+  "sounds": [
+   {
+    "name": "katanaslendarias:bell_mid",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "bell_small": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.bell_small",
+  "sounds": [
+   {
+    "name": "katanaslendarias:bell_small"
+   }
+  ]
+ },
+ "bell_hum": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.bell_hum",
+  "sounds": [
+   {
+    "name": "katanaslendarias:bell_hum",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "petals": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.petals",
+  "sounds": [
+   {
+    "name": "katanaslendarias:petals",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "petal_burst": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.petal_burst",
+  "sounds": [
+   {
+    "name": "katanaslendarias:petal_burst",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "phoenix_cry": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.phoenix_cry",
+  "sounds": [
+   {
+    "name": "katanaslendarias:phoenix_cry",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "fire_whoosh": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.fire_whoosh",
+  "sounds": [
+   {
+    "name": "katanaslendarias:fire_whoosh",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "clock_tick": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.clock_tick",
+  "sounds": [
+   {
+    "name": "katanaslendarias:clock_tick1",
+    "attenuation_distance": 96
+   },
+   {
+    "name": "katanaslendarias:clock_tick2",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "gears": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.gears",
+  "sounds": [
+   {
+    "name": "katanaslendarias:gears",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "rewind": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.rewind",
+  "sounds": [
+   {
+    "name": "katanaslendarias:rewind",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "katana_hit": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.katana_hit",
+  "sounds": [
+   {
+    "name": "epicfight:entity/hit/blade_hit1",
+    "volume": 0.69
+   },
+   {
+    "name": "epicfight:entity/hit/blade_hit2",
+    "volume": 0.79
+   },
+   {
+    "name": "epicfight:entity/hit/blade_hit3",
+    "volume": 0.74
+   }
+  ]
+ },
+ "real/whoosh": {
+  "sounds": [
+   {
+    "name": "epicfight:entity/weapon/whoosh",
+    "volume": 2.05
+   },
+   {
+    "name": "epicfight:entity/weapon/whoosh_small",
+    "volume": 1.85
+   }
+  ]
+ },
+ "real/whoosh_sharp": {
+  "sounds": [
+   {
+    "name": "epicfight:entity/weapon/whoosh_sharp",
+    "volume": 0.55
+   }
+  ]
+ },
+ "real/whoosh_hard": {
+  "sounds": [
+   {
+    "name": "epicfight:entity/weapon/whoosh_hard",
+    "volume": 0.72
+   }
+  ]
+ },
+ "real/sweep": {
+  "sounds": [
+   {
+    "name": "minecraft:entity/player/attack/sweep1",
+    "volume": 0.67
+   },
+   {
+    "name": "minecraft:entity/player/attack/sweep2",
+    "volume": 0.78
+   },
+   {
+    "name": "minecraft:entity/player/attack/sweep3",
+    "volume": 0.65
+   },
+   {
+    "name": "minecraft:entity/player/attack/sweep4",
+    "volume": 0.76
+   },
+   {
+    "name": "minecraft:entity/player/attack/sweep5",
+    "volume": 0.92
+   },
+   {
+    "name": "minecraft:entity/player/attack/sweep6",
+    "volume": 0.66
+   },
+   {
+    "name": "minecraft:entity/player/attack/sweep7",
+    "volume": 0.65
+   }
+  ]
+ },
+ "real/sheath": {
+  "sounds": [
+   {
+    "name": "epicfight:entity/weapon/sword_in",
+    "volume": 2.01
+   }
+  ]
+ },
+ "real/leather": {
+  "sounds": [
+   {
+    "name": "minecraft:item/armor/equip_leather1",
+    "volume": 2.22
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather2",
+    "volume": 3.74
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather3",
+    "volume": 4.0
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather4",
+    "volume": 3.46
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather5",
+    "volume": 3.25
+   },
+   {
+    "name": "minecraft:item/armor/equip_leather6",
+    "volume": 4.0
+   }
+  ]
+ },
+ "real/saddle": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/horse/leather",
+    "volume": 1.67
+   }
+  ]
+ },
+ "real/latch": {
+  "sounds": [
+   {
+    "name": "minecraft:block/barrel/close",
+    "volume": 1.02
+   },
+   {
+    "name": "minecraft:random/chestclosed",
+    "volume": 0.75
+   }
+  ]
+ },
+ "real/strong": {
+  "sounds": [
+   {
+    "name": "minecraft:entity/player/attack/strong1",
+    "volume": 1.13
+   },
+   {
+    "name": "minecraft:entity/player/attack/strong2",
+    "volume": 0.89
+   },
+   {
+    "name": "minecraft:entity/player/attack/strong3",
+    "volume": 0.87
+   },
+   {
+    "name": "minecraft:entity/player/attack/strong4",
+    "volume": 0.76
+   },
+   {
+    "name": "minecraft:entity/player/attack/strong5",
+    "volume": 0.78
+   },
+   {
+    "name": "minecraft:entity/player/attack/strong6",
+    "volume": 0.8
+   }
+  ]
+ },
+ "real/clash": {
+  "sounds": [
+   {
+    "name": "epicfight:entity/hit/clash",
+    "volume": 0.47
+   }
+  ]
+ },
+ "real/gravel": {
+  "sounds": [
+   {
+    "name": "minecraft:step/gravel1",
+    "volume": 1.36
+   },
+   {
+    "name": "minecraft:step/gravel2",
+    "volume": 1.67
+   },
+   {
+    "name": "minecraft:step/gravel3",
+    "volume": 1.39
+   },
+   {
+    "name": "minecraft:step/gravel4",
+    "volume": 1.26
+   }
+  ]
+ },
+ "real/slam_light": {
+  "sounds": [
+   {
+    "name": "epicfight:sfx/slam_light",
+    "volume": 0.35,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/slam_heavy": {
+  "sounds": [
+   {
+    "name": "epicfight:sfx/slam_heavy",
+    "volume": 0.41,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/wings": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/enderdragon/wings1",
+    "volume": 1.56
+   },
+   {
+    "name": "minecraft:mob/enderdragon/wings2",
+    "volume": 1.29
+   },
+   {
+    "name": "minecraft:mob/enderdragon/wings3",
+    "volume": 1.06
+   },
+   {
+    "name": "minecraft:mob/enderdragon/wings4",
+    "volume": 1.76
+   },
+   {
+    "name": "minecraft:mob/enderdragon/wings5",
+    "volume": 1.61
+   },
+   {
+    "name": "minecraft:mob/enderdragon/wings6",
+    "volume": 1.02
+   }
+  ]
+ },
+ "real/wind_burst": {
+  "sounds": [
+   {
+    "name": "minecraft:entity/wind_charge/wind_burst1",
+    "volume": 0.8,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:entity/wind_charge/wind_burst2",
+    "volume": 0.73,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:entity/wind_charge/wind_burst3",
+    "volume": 0.75,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/anvil": {
+  "sounds": [
+   {
+    "name": "minecraft:random/anvil_land",
+    "volume": 0.51,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/shield": {
+  "sounds": [
+   {
+    "name": "minecraft:item/shield/block1",
+    "volume": 0.51
+   },
+   {
+    "name": "minecraft:item/shield/block2",
+    "volume": 0.5
+   },
+   {
+    "name": "minecraft:item/shield/block3",
+    "volume": 0.52
+   },
+   {
+    "name": "minecraft:item/shield/block4",
+    "volume": 0.53
+   },
+   {
+    "name": "minecraft:item/shield/block5",
+    "volume": 0.52
+   }
+  ]
+ },
+ "real/ravager": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/ravager/roar1",
+    "volume": 0.38,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/ravager/roar2",
+    "volume": 0.43,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/ravager/roar3",
+    "volume": 0.41,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/ravager/roar4",
+    "volume": 0.43,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/hoglin": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/hoglin/angry1",
+    "volume": 0.61,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/hoglin/angry2",
+    "volume": 0.51,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/hoglin/angry3",
+    "volume": 0.47,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/hoglin/angry4",
+    "volume": 0.38,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/hoglin/angry5",
+    "volume": 0.44,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/hoglin/angry6",
+    "volume": 0.47,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/warden_roar": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/warden/roar_1",
+    "volume": 0.81,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/warden/roar_2",
+    "volume": 0.79,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/warden/roar_3",
+    "volume": 0.72,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/warden/roar_4",
+    "volume": 0.8,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/warden/roar_5",
+    "volume": 0.83,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/growl": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/enderdragon/growl1",
+    "volume": 0.54,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/enderdragon/growl2",
+    "volume": 0.35,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/enderdragon/growl3",
+    "volume": 0.39,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/enderdragon/growl4",
+    "volume": 0.45,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/hiss": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/cat/hiss1",
+    "volume": 0.86,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/cat/hiss2",
+    "volume": 0.7,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/cat/hiss3",
+    "volume": 1.2,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/heart": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/warden/heartbeat_1",
+    "volume": 0.86,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/warden/heartbeat_2",
+    "volume": 0.77,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/warden/heartbeat_3",
+    "volume": 0.81,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/warden/heartbeat_4",
+    "volume": 0.74,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/explode": {
+  "sounds": [
+   {
+    "name": "minecraft:random/explode1",
+    "volume": 0.5,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:random/explode2",
+    "volume": 0.5,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:random/explode3",
+    "volume": 0.57,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:random/explode4",
+    "volume": 0.53,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/thunder": {
+  "sounds": [
+   {
+    "name": "minecraft:ambient/weather/thunder1",
+    "volume": 0.65,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:ambient/weather/thunder2",
+    "volume": 1.15,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:ambient/weather/thunder3",
+    "volume": 0.69,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/trident_thunder": {
+  "sounds": [
+   {
+    "name": "minecraft:item/trident/thunder1",
+    "volume": 0.68,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:item/trident/thunder2",
+    "volume": 0.79,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/splash": {
+  "sounds": [
+   {
+    "name": "minecraft:liquid/heavy_splash",
+    "volume": 0.86,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/air": {
+  "sounds": [
+   {
+    "name": "minecraft:item/elytra/elytra_loop",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/dig": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/warden/dig",
+    "volume": 0.64,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/glass": {
+  "sounds": [
+   {
+    "name": "minecraft:random/glass1",
+    "volume": 0.97,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:random/glass2",
+    "volume": 1.74,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:random/glass3",
+    "volume": 1.35,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/amethyst": {
+  "sounds": [
+   {
+    "name": "minecraft:block/amethyst_cluster/break1",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/amethyst_cluster/break2",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/amethyst_cluster/break3",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/amethyst_cluster/break4",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/stone": {
+  "sounds": [
+   {
+    "name": "minecraft:dig/stone1",
+    "volume": 2.82,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:dig/stone2",
+    "volume": 3.12,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:dig/stone3",
+    "volume": 2.91,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:dig/stone4",
+    "volume": 2.72,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/basalt": {
+  "sounds": [
+   {
+    "name": "minecraft:block/basalt/break1",
+    "volume": 1.87,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/basalt/break2",
+    "volume": 2.02,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/basalt/break3",
+    "volume": 1.85,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/basalt/break4",
+    "volume": 2.05,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/basalt/break5",
+    "volume": 1.65,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/mace": {
+  "sounds": [
+   {
+    "name": "minecraft:item/mace/smash_ground_heavy",
+    "volume": 0.82,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/fireball": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/ghast/fireball4",
+    "volume": 0.67,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/fire": {
+  "sounds": [
+   {
+    "name": "minecraft:fire/fire",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/creak": {
+  "sounds": [
+   {
+    "name": "minecraft:ambient/nether/warped_forest/creak1",
+    "volume": 1.68,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:ambient/nether/warped_forest/creak2",
+    "volume": 1.41,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:ambient/nether/warped_forest/creak3",
+    "volume": 1.6,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:ambient/nether/warped_forest/creak4",
+    "volume": 1.52,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:ambient/nether/warped_forest/creak5",
+    "volume": 1.91,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/leaves": {
+  "sounds": [
+   {
+    "name": "minecraft:block/cherry_leaves/break1",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/cherry_leaves/break2",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/cherry_leaves/break3",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/cherry_leaves/break4",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:block/cherry_leaves/break5",
+    "volume": 4.0,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/wood": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/zombie/woodbreak",
+    "volume": 0.32,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/bell": {
+  "sounds": [
+   {
+    "name": "minecraft:block/bell/resonate",
+    "volume": 1.88,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/trident": {
+  "sounds": [
+   {
+    "name": "minecraft:item/trident/ground_impact1",
+    "volume": 1.35,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:item/trident/ground_impact2",
+    "volume": 1.71,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:item/trident/ground_impact3",
+    "volume": 1.54,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:item/trident/ground_impact4",
+    "volume": 1.6,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/slime": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/slime/attack1",
+    "volume": 1.68,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/slime/attack2",
+    "volume": 0.96,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/lava": {
+  "sounds": [
+   {
+    "name": "minecraft:liquid/lavapop",
+    "volume": 2.62,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/blade": {
+  "sounds": [
+   {
+    "name": "epicfight:entity/hit/blade_hit1",
+    "volume": 0.69
+   },
+   {
+    "name": "epicfight:entity/hit/blade_hit2",
+    "volume": 0.79
+   },
+   {
+    "name": "epicfight:entity/hit/blade_hit3",
+    "volume": 0.74
+   }
+  ]
+ },
+ "real/throw": {
+  "sounds": [
+   {
+    "name": "minecraft:item/trident/throw1",
+    "volume": 1.13,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:item/trident/throw2",
+    "volume": 1.08,
     "attenuation_distance": 96
    }
   ]

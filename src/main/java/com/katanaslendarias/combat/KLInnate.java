@@ -40,7 +40,7 @@ public final class KLInnate {
         }
         fx(level, AURA, e.position(), UP, 1.0F, 0, t, 24);
         fx(level, RING, e.position().add(0, 0.1, 0), UP, 3.0F, 0, t, 12);
-        sound(level, e.position(), SoundEvents.BEACON_POWER_SELECT, 0.8F, 1.5F);
+        sound(level, e.position(), com.katanaslendarias.registry.KLSounds.CHARGE.get(), 0.8F, 1.5F);
     }
 
     public static void strike(LivingEntityPatch<?> patch, Theme t) {
@@ -97,7 +97,7 @@ public final class KLInnate {
             case INFERNO -> {
                 Vec3 to = p.add(f.scale(8)).add(0, 1, 0);
                 fx(level, STREAK, p.add(0, 1, 0), to, 0.9F, 0, Theme.INFERNO, 12);
-                fx(level, SLASH, front, f, 3.5F, 0, Theme.INFERNO, 10);
+                fx(level, SLASH, front, f, 8, 3.5F, Theme.INFERNO, 10);
                 for (LivingEntity x : KLEffects.enemiesAround(e, p.add(f.scale(4)), 5)) {
                     KLEffects.hurt(e, x, dmg(e, 1.6F));
                     x.igniteForSeconds(8);
@@ -117,7 +117,7 @@ public final class KLInnate {
                         });
                     }
                 }
-                sound(level, p, SoundEvents.AMETHYST_BLOCK_RESONATE, 2.0F, 0.7F);
+                sound(level, p, com.katanaslendarias.registry.KLSounds.GATE.get(), 2.0F, 0.7F);
             }
             case GRAVITY -> {
                 fx(level, UPHEAVAL, front.add(0, -1, 0), Vec3.ZERO, 5.0F, 4.0F, Theme.GRAVITY, 24);
@@ -161,7 +161,7 @@ public final class KLInnate {
                         KLEffects.damageArea(e, at, 2.2, 0.5F);
                     });
                 }
-                sound(level, p, SoundEvents.ILLUSIONER_CAST_SPELL, 1.2F, 0.9F);
+                sound(level, p, com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.2F, 0.9F);
             }
             case WIND -> {
                 fx(level, SPIRAL, front, UP, 3.0F, 0, Theme.WIND, 30);
@@ -177,7 +177,7 @@ public final class KLInnate {
                 sound(level, front, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.5F, 0.7F);
             }
             case TIDE -> {
-                fx(level, SLASH, front, f, 5.0F, 0, Theme.TIDE, 14);
+                fx(level, SLASH, front, f, 5, 5.0F, Theme.TIDE, 14);
                 fx(level, RING, p.add(0, 0.2, 0), UP, 7.0F, 0, Theme.TIDE, 14);
                 for (LivingEntity x : KLEffects.enemiesAround(e, p.add(f.scale(4)), 6.5)) {
                     KLEffects.hurt(e, x, dmg(e, 1.7F));
@@ -211,7 +211,7 @@ public final class KLInnate {
                     fx(level, CUT_X, tgt.position().add(0, tgt.getBbHeight() * 0.55, 0), dir, 1.8F, 0, Theme.SHADOW, 12);
                 }
                 fx(level, STREAK, p.add(0, 1, 0), front, 0.5F, 0, Theme.SHADOW, 8);
-                sound(level, p, SoundEvents.ENDERMAN_TELEPORT, 1.0F, 0.5F);
+                sound(level, p, com.katanaslendarias.registry.KLSounds.BLINK.get(), 1.0F, 0.5F);
             }
             case NATURE -> {
                 for (int k = 0; k < 10; k++) {
@@ -229,7 +229,7 @@ public final class KLInnate {
                 for (int k = 0; k < 3; k++) {
                     final int kk = k;
                     KLPowers.later(level, k * 3, () -> {
-                        fx(level, SLASH, front, f, 3.5F, (kk - 1) * 35.0F, Theme.DRAGON, 10);
+                        fx(level, SLASH, front, f, (kk - 1) * 35.0F, 3.5F, Theme.DRAGON, 10);
                         for (LivingEntity x : KLEffects.damageArea(e, front, 3.5, 0.9F)) {
                             x.igniteForSeconds(6);
                         }
@@ -255,7 +255,7 @@ public final class KLInnate {
                 for (int k = 0; k < 2; k++) {
                     final int kk = k;
                     KLPowers.later(level, k * 4, () -> {
-                        fx(level, SLASH, front, f, 3.0F, kk == 0 ? 40.0F : -40.0F, Theme.VENOM, 10);
+                        fx(level, SLASH, front, f, kk == 0 ? 40.0F : -40.0F, 3.0F, Theme.VENOM, 10);
                         for (LivingEntity x : KLEffects.damageArea(e, front, 3.0, 1.0F)) {
                             x.addEffect(new MobEffectInstance(MobEffects.POISON, 140, 2));
                         }
@@ -268,15 +268,16 @@ public final class KLInnate {
                     final int kk = k;
                     KLPowers.later(level, k * 2, () -> {
                         Vec3 at = p.add(0, 1, 0).add(f.scale(kk * 2.0));
-                        fx(level, SLASH, at, f, 4.0F, 90.0F, Theme.LUNAR, 8);
+                        fx(level, SLASH, at, f, 90.0F, 2.6F, Theme.LUNAR, 8);
                         for (LivingEntity x : KLEffects.damageArea(e, at, 2.5, 0.6F)) {
                             x.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 20, 0));
                         }
                     });
                 }
                 KLTerrain.trench(level, p.add(f.scale(2)), p.add(f.scale(12)), 1.4, Theme.LUNAR);
-                sound(level, p, SoundEvents.BEACON_POWER_SELECT, 1.5F, 1.8F);
+                sound(level, p, com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.5F, 1.8F);
             }
+            case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.strike(e, level, t);
             default -> {
             }
         }

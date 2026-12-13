@@ -28,7 +28,11 @@ public enum Theme {
     DRAGON(new Vector3f(1.0F, 0.4F, 0.08F), new Vector3f(1.0F, 0.85F, 0.3F)),
     CRYSTAL(new Vector3f(0.75F, 0.45F, 1.0F), new Vector3f(1.0F, 0.85F, 1.0F)),
     VENOM(new Vector3f(0.45F, 0.9F, 0.1F), new Vector3f(0.15F, 0.3F, 0.0F)),
-    LUNAR(new Vector3f(0.85F, 0.88F, 1.0F), new Vector3f(0.4F, 0.45F, 0.7F));
+    LUNAR(new Vector3f(0.85F, 0.88F, 1.0F), new Vector3f(0.4F, 0.45F, 0.7F)),
+    SAKURA(new Vector3f(1.0F, 0.62F, 0.78F), new Vector3f(1.0F, 0.92F, 0.96F)),
+    BELL(new Vector3f(0.85F, 0.62F, 0.28F), new Vector3f(0.35F, 0.62F, 0.5F)),
+    PHOENIX(new Vector3f(1.0F, 0.5F, 0.08F), new Vector3f(1.0F, 0.9F, 0.45F)),
+    CHRONO(new Vector3f(0.4F, 0.9F, 0.85F), new Vector3f(0.92F, 0.76F, 0.4F));
 
     public final Vector3f primary;
     public final Vector3f secondary;
@@ -73,6 +77,10 @@ public enum Theme {
             case CRYSTAL -> KLItems.CRYSTAL_KATANA.get();
             case VENOM -> KLItems.VENOM_KATANA.get();
             case LUNAR -> KLItems.LUNAR_KATANA.get();
+            case SAKURA -> KLItems.SAKURA_KATANA.get();
+            case BELL -> KLItems.BELL_KATANA.get();
+            case PHOENIX -> KLItems.PHOENIX_KATANA.get();
+            case CHRONO -> KLItems.CHRONO_KATANA.get();
         };
     }
 
@@ -84,8 +92,8 @@ public enum Theme {
     /** stars of the katana: 1, 2 or 3; decides how much an ultimate destroys */
     public int tier() {
         return switch (this) {
-            case STORM, FROST, INFERNO, WIND, TIDE, NATURE, CRYSTAL -> 1;
-            case AURUM, VOID, PURPLE, ATOMIC, GRAVITY, DRAGON, LUNAR -> 3;
+            case STORM, FROST, INFERNO, WIND, TIDE, NATURE, CRYSTAL, SAKURA -> 1;
+            case AURUM, VOID, PURPLE, ATOMIC, GRAVITY, DRAGON, LUNAR, PHOENIX, CHRONO -> 3;
             default -> 2;
         };
     }

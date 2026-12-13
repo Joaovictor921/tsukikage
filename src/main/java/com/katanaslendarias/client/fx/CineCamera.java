@@ -234,6 +234,29 @@ public final class CineCamera {
                 shot(h, f * 0.6, (u, t) -> around(150 - 60 * u, 30 - 6 * u, 5 + 3 * u), (u, t) -> target.add(0, 5, 0), 66, 56);
                 shot(f * 0.6, f + 40, (u, t) -> around(250 + 20 * u, 46, 26), (u, t) -> target.add(0, 4, 0), 62, 54);
             }
+            case SAKURA -> {
+                // among the petals at the roots, then out to see the whole tree
+                shot(h, f * 0.5, (u, t) -> around(150 - 50 * u, 17 - 3 * u, 2.2), (u, t) -> target.add(0, 6 + 8 * u, 0), 84, 76);
+                free(f * 0.5, f * 0.82, (u, t) -> around(95 + 60 * u, 34, 13 + 3 * u), (u, t) -> target.add(0, 11, 0), 72, 66, 0);
+                shot(f * 0.82, f + 40, (u, t) -> around(200 + 14 * u, 27, 5), (u, t) -> target.add(0, 7, 0), 76, 68);
+            }
+            case BELL -> {
+                // under the bronze, beside the log that strikes it, and the fall
+                shot(h, f * 0.36, (u, t) -> around(140 - 30 * u, 13, 1.8), (u, t) -> target.add(0, 16 - 2 * u, 0), 88, 78);
+                free(f * 0.36, f * 0.72, (u, t) -> around(60 + 40 * u, 33 - 4 * u, 19), (u, t) -> target.add(0, 19, 0), 72, 64, 0);
+                shot(f * 0.72, f + 40, (u, t) -> around(165 + 12 * u, 34, 6), (u, t) -> target.add(0, 12 - 4 * u, 0), 74, 66);
+            }
+            case PHOENIX -> {
+                shot(h, f * 0.3, (u, t) -> around(160 - 20 * u, 40, 5), (u, t) -> bird(t).lerp(target, 0.25), 84, 76);
+                free(f * 0.3, f * 0.66, (u, t) -> bird(t).add(bird(t).subtract(target).multiply(1, 0, 1).normalize().scale(31)).add(0, 13 - 5 * u, 0), (u, t) -> bird(t).lerp(target, 0.12), 78, 72, 0);
+                free(f * 0.66, f + 40, (u, t) -> around(110 + 25 * u, 58, 25 - 5 * u), (u, t) -> target.add(0, 5, 0).lerp(bird(t), 0.55), 78, 72, 0);
+            }
+            case CHRONO -> {
+                // the clock fills the sky behind the frozen enemies
+                shot(h, f * 0.42, (u, t) -> around(-14 + 24 * u, 22 - 4 * u, 2.4), (u, t) -> target.add(0, 8.5, 0), 86, 78);
+                free(f * 0.42, f * 0.74, (u, t) -> around(48 - 20 * u, 30, 21 - 6 * u), (u, t) -> target.add(0, 6, 0), 72, 64, 0);
+                shot(f * 0.74, f + 40, (u, t) -> around(6 - 10 * u, 29 - 6 * u, 5), (u, t) -> target.add(0, 9, 0), 74, 58);
+            }
             case VENOM -> {
                 shot(h, f * 0.55, (u, t) -> around(120 + 40 * u, 25, 5), (u, t) -> target.add(0, 7, 0), 72, 64);
                 shot(f * 0.55, f + 40, (u, t) -> around(215 + 25 * u, 23, 15), (u, t) -> target.add(0, 4, 0), 68, 60);
@@ -278,6 +301,11 @@ public final class CineCamera {
     private static Vec3 lunar(float t) {
         Vec3 m = NightSky.direction().multiply(1, 0, 1);
         return m.lengthSqr() < 1.0E-3 ? dir.scale(-1) : m.normalize();
+    }
+
+    private static Vec3 bird(float t) {
+        Vec3 b = KatanaFx.phoenix(t);
+        return b == null ? target.add(0, 12, 0) : b;
     }
 
     private static int dragonId = -1;

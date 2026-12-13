@@ -130,7 +130,7 @@ public final class KLNewUlts {
                 }
                 DEBRIS.put(e.getUUID(), ids);
                 fx(level, SPIRAL, e.position(), UP, 6.0F, 0, t, 110);
-                sound(level, e.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 3.0F, 0.5F);
+                sound(level, e.position(), com.katanaslendarias.registry.KLSounds.CHARGE.get(), 3.0F, 0.5F);
             }
             case TITAN -> {
                 List<Integer> ids = new ArrayList<>();
@@ -163,7 +163,7 @@ public final class KLNewUlts {
             case CRYSTAL -> {
                 fx(level, TINT, e.position(), UP, 0.25F, 0, t, 170);
                 fx(level, RING, c.add(0, 0.2, 0), UP, 12.0F, 0, t, 30);
-                sound(level, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0F, 0.5F);
+                sound(level, c, com.katanaslendarias.registry.KLSounds.CRYSTAL.get(), 3.0F, 0.8F);
                 fx(level, MIST, c, UP, 14.0F, 3.0F, t, 130);
             }
             case VENOM -> {
@@ -177,7 +177,7 @@ public final class KLNewUlts {
                 // the moon itself falls from the sky onto the target (reaches it at the finale)
                 fx(level, MOON, c.add(60, 230, -40), c.add(0, 10, 0), 24.0F, 0.99F, t, 103);
                 sound(level, e.position(), com.katanaslendarias.registry.KLSounds.MOON_RISE.get(), 6.0F, 1.0F);
-                sound(level, c, SoundEvents.BEACON_ACTIVATE, 4.0F, 0.4F);
+                sound(level, c, com.katanaslendarias.registry.KLSounds.FLY.get(), 4.0F, 0.4F);
             }
             case DRAGON -> {
                 fxp(level, TINT, e.position(), UP, 0.35F, 0, KLUltimates.FIRE, 190);
@@ -186,6 +186,7 @@ public final class KLNewUlts {
                 fx(level, MIST, c, UP, 22.0F, 4.0F, t, 170);
                 sound(level, e.position(), SoundEvents.ENDER_DRAGON_GROWL, 4.0F, 0.8F);
             }
+            case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.start(level, e, c, t);
             default -> {
             }
         }
@@ -211,6 +212,7 @@ public final class KLNewUlts {
             case CRYSTAL -> crystalBeat(level, e, c, i);
             case VENOM -> venomBeat(level, e, c, i);
             case LUNAR -> lunarBeat(level, e, c, i);
+            case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.beat(level, e, c, t, i);
             default -> {
             }
         }
@@ -237,6 +239,7 @@ public final class KLNewUlts {
             case CRYSTAL -> crystalEnd(level, e, c);
             case VENOM -> venomEnd(level, e, c);
             case LUNAR -> lunarEnd(level, e, c);
+            case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.finale(level, e, c, t);
             default -> {
             }
         }
@@ -306,7 +309,7 @@ public final class KLNewUlts {
         double len = Math.max(4.0, dir.length());
         dir = dir.normalize();
         Vec3 w = KLUltimates.ground(level, from.x + dir.x * len * (i + 1) / 8.0, from.z + dir.z * len * (i + 1) / 8.0);
-        fx(level, SLASH, w.add(0, 2, 0), dir, 7.0F, 0, Theme.TIDE, 12);
+        fx(level, SLASH, w.add(0, 2, 0), dir, 5, 7.0F, Theme.TIDE, 12);
         fx(level, SPARKS, w.add(0, 1, 0), UP, 40, 1.0F, Theme.TIDE, 14);
         fx(level, RING, w.add(0, 0.3, 0), UP, 5.0F, 0, Theme.TIDE, 12);
         Vec3 side = new Vec3(-dir.z, 0, dir.x);
@@ -436,7 +439,7 @@ public final class KLNewUlts {
                 fb.setNoGravity(true);
                 push2(fb, slot.subtract(fb.position()).scale(0.25));
             }
-            sound(level, e.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5F, 0.8F + i * 0.1F);
+            sound(level, e.position(), com.katanaslendarias.registry.KLSounds.GATE.get(), 1.5F, 0.8F + i * 0.1F);
             return;
         }
         // fire two or three blocks per beat at the target
@@ -538,7 +541,7 @@ public final class KLNewUlts {
             x.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
             x.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3));
         }
-        sound(level, hit, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.6F + (i % 4) * 0.1F);
+        sound(level, hit, com.katanaslendarias.registry.KLSounds.SWING.get(), 1.6F, 0.6F + (i % 4) * 0.1F);
     }
 
     private static void shadowEnd(ServerLevel level, LivingEntity e, Vec3 c) {
@@ -778,7 +781,7 @@ public final class KLNewUlts {
             KLTerrain.rip(level, c, 12, 4);
         }
         fx(level, SHAKE, c, UP, 0.4F + i * 0.08F, 0, Theme.LUNAR, 0);
-        sound(level, c, SoundEvents.BEACON_AMBIENT, 3.0F, 0.4F + i * 0.04F);
+        sound(level, c, com.katanaslendarias.registry.KLSounds.ROCKS.get(), 3.0F, 0.4F + i * 0.04F);
     }
 
     private static void lunarEnd(ServerLevel level, LivingEntity e, Vec3 c) {

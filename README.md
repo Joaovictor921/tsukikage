@@ -2,7 +2,7 @@
 
 ![Tsukikage](docs/banner.png)
 
-Addon para **Epic Fight** (NeoForge **1.21.1**) com 21 katanas lendárias em 3D e nove armaduras samurai, combos com animações no estilo do sistema de postura do Vanguard, efeitos visuais próprios (sem partículas vanilla) e uma **ultimate** cinematográfica para cada katana.
+Addon para **Epic Fight** (NeoForge **1.21.1**) com 25 katanas lendárias em 3D e nove armaduras samurai, combos com animações no estilo do sistema de postura do Vanguard, efeitos visuais próprios (sem partículas vanilla) e uma **ultimate** cinematográfica para cada katana.
 
 | Katana | Habilidade inata | Ultimate (tecla **V**) |
 |---|---|---|
@@ -126,3 +126,18 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Ultimate do Sol refeita**: as espadas caem sem parar no alvo escolhido, um sol nasce sobre ele, cresce e despenca. Passou de 23 para 12 segundos, sem momentos vazios
 - **Ultimate da Lua corrigida**: a lua sai do céu e cresce sem parar até tocar o chão. Não some mais, não é coberta pelo fogo e não deixa um anel no céu
 - **Sons novos**: 36 sons refeitos ou criados, e todas as ultimates ganharam trilha própria (terremoto, incêndio, nevasca, eletricidade, coração no escuro...)
+
+## Novidades da 1.6.0
+- **Quatro katanas novas**, com modelo, bainha, animações, poderes e ultimate próprios:
+
+| Katana | B | N | Habilidade inata | Ultimate | Efeito próprio |
+|---|---|---|---|---|---|
+| ★ Sakura | Rio de pétalas cortantes | Véu de flores (cega, cura e acelera) | Valsa das Pétalas | Mil Cerejeiras | 30% de chance de um corte extra |
+| ★★ Sino do Templo | Ondas de som | Badalada que paralisa e protege | Badalada do Templo | Cento e Oito Badaladas | O 4º golpe badala em área |
+| ★★★ Fênix | Sete penas em chamas | Asas da Fênix (salta, cura e queima) | Mergulho da Fênix | Renascer da Fênix | Uma vez a cada 3 min, um golpe fatal te faz renascer |
+| ★★★ Senhor do Tempo | Para o tempo na mira e corta tudo de uma vez | Volta 4 s no tempo, com a vida que você tinha | Ponteiro dos Segundos | Juízo das Horas | Golpes lentos, com eco |
+
+- **Receitas**: Sakura na bancada (muda de cerejeira, bloco de diamante, pétalas rosas e vara de breeze); Sino ← Sakura + sino; Fênix ← Sino + Totem da Imortalidade; Senhor do Tempo ← Sino + relógio. As duas ★★★ pedem o Núcleo Lendário.
+- **Sons mais realistas**: saque, bainha, cortes, passos, tecido, rugidos e asas foram refeitos, e cada som agora toca junto com gravações reais que o Minecraft e o Epic Fight já trazem (nenhum arquivo deles é copiado). Os bipes do Minecraft saíram dos poderes.
+- **Mais força**: o bônus de dano das katanas passou para ★ +9, ★★ +14 e ★★★ +20, e cada peça de armadura corta 7%, 9,5% ou 12,5% de todo golpe.
+- Corrigido: em alguns poderes (Vento, Maré, Lunar) e habilidades inatas (Infernal, Maré, Dragão, Veneno, Lunar) o corte saía invisível ou gigante.

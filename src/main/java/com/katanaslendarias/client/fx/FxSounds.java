@@ -26,7 +26,7 @@ final class FxSounds {
     }
 
     private static boolean rocky(int t) {
-        return t == 14 || t == 15 || t == 18 || t == 20;
+        return t == 14 || t == 15 || t == 18 || t == 20 || t == 26;
     }
 
     static void play(FxPayload p) {

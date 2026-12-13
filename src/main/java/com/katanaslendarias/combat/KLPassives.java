@@ -24,6 +24,17 @@ public final class KLPassives {
     private KLPassives() {
     }
 
+    /** damage that must not start the passive again */
+    static void quietly(Runnable r) {
+        boolean was = busy;
+        busy = true;
+        try {
+            r.run();
+        } finally {
+            busy = was;
+        }
+    }
+
     @SubscribeEvent
     public static void onHit(LivingDamageEvent.Post event) {
         if (busy || !(event.getSource().getEntity() instanceof LivingEntity a) || event.getSource().getDirectEntity() != a
@@ -138,6 +149,7 @@ public final class KLPassives {
                         t.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 20, 0));
                     }
                 }
+                case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.passive(a, t, level, th, dealt);
                 default -> {
                 }
             }

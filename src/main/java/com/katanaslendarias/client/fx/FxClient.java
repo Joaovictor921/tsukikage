@@ -112,6 +112,11 @@ public final class FxClient {
             case FxPayload.SPECTER -> Real.add(new ArmorFx.Specter(p.pos(), p.vec(), (int) p.a(), p.b() > 0, life));
             case FxPayload.SHELL -> Real.add(new ArmorFx.Shell(p.pos(), (int) p.a(), p.b(), t, life));
             case FxPayload.SOL -> Real.add(new RealFx.Sol(p.pos(), p.vec(), p.a(), p.b(), life));
+            case FxPayload.BLOSSOM -> Real.add(new KatanaFx.Petals(p.pos(), p.vec(), p.a(), p.b(), life));
+            case FxPayload.TREE -> Real.add(new KatanaFx.Tree(p.pos(), p.a(), life));
+            case FxPayload.BRONZE -> Real.add(new KatanaFx.Bell(p.pos(), p.vec(), p.a(), life));
+            case FxPayload.FIREBIRD -> Real.add(new KatanaFx.Phoenix(p.pos(), p.vec(), p.a(), (int) p.b(), life));
+            case FxPayload.CLOCK -> Real.add(new KatanaFx.Clock(p.pos(), p.vec(), p.a(), (int) p.b(), life));
             case FxPayload.UPHEAVAL -> Real.add(new ArmorFx.Upheaval(p.pos(), p.a(), p.b(), life));
             case FxPayload.MOON -> {
                 Vec3 from = p.pos();

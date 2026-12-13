@@ -24,7 +24,7 @@ public class SamuraiArmorItem extends ArmorItem {
 
     /** share of every blow that one piece stops, on top of the normal armour points */
     public static float guard(int tier) {
-        return tier == 3 ? 0.09F : tier == 2 ? 0.065F : 0.045F;
+        return tier == 3 ? 0.125F : tier == 2 ? 0.095F : 0.07F;
     }
 
     public ArmorSet set() {

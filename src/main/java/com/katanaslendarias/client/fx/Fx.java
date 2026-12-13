@@ -40,6 +40,10 @@ public abstract class Fx {
         {{1.0F, 0.9F, 1.0F}, {0.75F, 0.45F, 1.0F}, {0.3F, 0.1F, 0.5F}},       // 22: crystal
         {{0.85F, 1.0F, 0.5F}, {0.45F, 0.9F, 0.1F}, {0.15F, 0.3F, 0.0F}},      // 23: venom
         {{1.0F, 1.0F, 1.0F}, {0.8F, 0.85F, 1.0F}, {0.25F, 0.3F, 0.5F}},       // 24: lunar
+        {{1.0F, 0.97F, 0.98F}, {1.0F, 0.62F, 0.79F}, {0.85F, 0.22F, 0.48F}},   // 25: sakura
+        {{1.0F, 0.95F, 0.8F}, {0.95F, 0.7F, 0.32F}, {0.5F, 0.3F, 0.08F}},      // 26: bell
+        {{1.0F, 0.95F, 0.7F}, {1.0F, 0.52F, 0.1F}, {0.9F, 0.16F, 0.02F}},      // 27: phoenix
+        {{0.95F, 1.0F, 0.98F}, {0.4F, 0.95F, 0.88F}, {0.1F, 0.45F, 0.5F}},     // 28: chrono
     };
 
     final Vec3 pos;
@@ -770,7 +774,7 @@ public abstract class Fx {
             this.radius = radius;
             this.travel = travel <= 0 ? 0 : Math.min(1, travel);
             int t = Math.floorMod(theme, PALETTE.length);
-            this.style = t == 24 || t == 4 || t == 12 ? 0 : (t == 6 || t == 11 || t == 21) ? 1 : 2;
+            this.style = t == 24 || t == 4 || t == 12 ? 0 : (t == 6 || t == 11 || t == 21 || t == 27) ? 1 : 2;
             RandomSource r = RandomSource.create(7L + theme);
             this.craters = new double[22][];
             for (int i = 0; i < this.craters.length; i++) {

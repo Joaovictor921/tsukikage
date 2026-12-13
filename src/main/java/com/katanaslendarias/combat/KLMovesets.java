@@ -44,6 +44,11 @@ public final class KLMovesets {
     public static final DeferredMoveset VENOM = set("venom_katana", unique(Theme.VENOM), 3, 0, 1, 3, 2);
     public static final DeferredMoveset LUNAR = set("lunar_katana", unique(Theme.LUNAR), 2, 1, 4, 0);
 
+    public static final DeferredMoveset SAKURA = set("sakura_katana", unique(Theme.SAKURA), 0, 1, 3, 1, 2);
+    public static final DeferredMoveset BELL = set("bell_katana", unique(Theme.BELL), 4, 2, 4);
+    public static final DeferredMoveset PHOENIX = set("phoenix_katana", unique(Theme.PHOENIX), 3, 1, 2, 4, 3);
+    public static final DeferredMoveset CHRONO = set("chrono_katana", unique(Theme.CHRONO), 1, 0, 2, 4, 1);
+
     private static Supplier<? extends Skill> unique(Theme t) {
         return () -> KLSkills.UNIQUE.get(t).get();
     }

@@ -43,7 +43,7 @@ public final class KLHud {
     public static final KeyMapping ULTIMATE = new KeyMapping("key.katanaslendarias.ultimate", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CAT);
     /** powers of the armour, in order */
     public static final KeyMapping[] ARMOR = {armorKey("a", GLFW.GLFW_KEY_Z), armorKey("b", GLFW.GLFW_KEY_H), armorKey("c", GLFW.GLFW_KEY_J), armorKey("d", GLFW.GLFW_KEY_I)};
-    private static final String[] THEMES = {"aurum", "crimson", "storm", "void", "purple", "atomic", "frost", "inferno", "silent", "gravity", "terra", "dominion", "wind", "tide", "titan", "shadow", "nature", "dragon", "crystal", "venom", "lunar"};
+    private static final String[] THEMES = {"aurum", "crimson", "storm", "void", "purple", "atomic", "frost", "inferno", "silent", "gravity", "terra", "dominion", "wind", "tide", "titan", "shadow", "nature", "dragon", "crystal", "venom", "lunar", "sakura", "bell", "phoenix", "chrono"};
 
     private static float charge;
     /** client game time at which the in-air target choice ends (0 = not choosing) */

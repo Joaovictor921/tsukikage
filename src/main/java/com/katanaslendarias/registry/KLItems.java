@@ -45,6 +45,11 @@ public final class KLItems {
     public static final DeferredItem<KatanaItem> CRYSTAL_KATANA = katana("crystal_katana", Theme.CRYSTAL, 8, -2.0F);
     public static final DeferredItem<KatanaItem> VENOM_KATANA = katana("venom_katana", Theme.VENOM, 9, -1.9F);
     public static final DeferredItem<KatanaItem> LUNAR_KATANA = katana("lunar_katana", Theme.LUNAR, 11, -2.2F);
+    /** petals, the temple bell, the phoenix and the lord of time (1.6.0) */
+    public static final DeferredItem<KatanaItem> SAKURA_KATANA = katana("sakura_katana", Theme.SAKURA, 9, -1.9F);
+    public static final DeferredItem<KatanaItem> BELL_KATANA = katana("bell_katana", Theme.BELL, 10, -2.4F);
+    public static final DeferredItem<KatanaItem> PHOENIX_KATANA = katana("phoenix_katana", Theme.PHOENIX, 12, -2.1F);
+    public static final DeferredItem<KatanaItem> CHRONO_KATANA = katana("chrono_katana", Theme.CHRONO, 11, -2.0F);
     /** crafting component of the strongest katanas */
     public static final DeferredItem<Item> LEGENDARY_CORE = ITEMS.registerSimpleItem("legendary_core", new Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
 
@@ -76,14 +81,18 @@ public final class KLItems {
             out.accept(CRYSTAL_KATANA.get());
             out.accept(VENOM_KATANA.get());
             out.accept(LUNAR_KATANA.get());
+            out.accept(SAKURA_KATANA.get());
+            out.accept(BELL_KATANA.get());
+            out.accept(PHOENIX_KATANA.get());
+            out.accept(CHRONO_KATANA.get());
             out.accept(LEGENDARY_CORE.get());
         })
         .build());
 
     private static DeferredItem<KatanaItem> katana(String name, Theme theme, int damage, float speed) {
         return ITEMS.register(name, () -> new KatanaItem(theme, new Item.Properties()
-            // more stars, more bite: +5, +7 and +10
-            .attributes(SwordItem.createAttributes(KatanaItem.LEGENDARY, damage + (theme.tier() == 3 ? 10 : theme.tier() == 2 ? 7 : 5), speed))
+            // more stars, more bite: +9, +14 and +20
+            .attributes(SwordItem.createAttributes(KatanaItem.LEGENDARY, damage + (theme.tier() == 3 ? 20 : theme.tier() == 2 ? 14 : 9), speed))
             .rarity(Rarity.EPIC)
             .fireResistant()));
     }

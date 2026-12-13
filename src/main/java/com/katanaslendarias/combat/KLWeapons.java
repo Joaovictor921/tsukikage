@@ -11,7 +11,6 @@ import yesman.epicfight.registry.deferred.ItemPresetRegister;
 import yesman.epicfight.registry.deferred.holders.DeferredMoveset;
 import yesman.epicfight.registry.deferred.holders.DeferredWeapon;
 import yesman.epicfight.registry.entries.EpicFightProviderConditionals;
-import yesman.epicfight.registry.entries.EpicFightSounds;
 import yesman.epicfight.world.capabilities.item.CapabilityItem;
 import yesman.epicfight.world.capabilities.item.WeaponCapability;
 
@@ -49,11 +48,16 @@ public final class KLWeapons {
     public static final DeferredWeapon LUNAR = PRESETS.registerWeapon("lunar_katana", () -> katana(KLMovesets.LUNAR, KLMovesets.SHEATHED.get(Theme.LUNAR), 1.2F));
     public static final DeferredWeapon ATOMIC = PRESETS.registerWeapon("atomic_katana", () -> katana(KLMovesets.ATOMIC, KLMovesets.SHEATHED.get(Theme.ATOMIC), 1.2F));
 
+    public static final DeferredWeapon SAKURA = PRESETS.registerWeapon("sakura_katana", () -> katana(KLMovesets.SAKURA, KLMovesets.SHEATHED.get(Theme.SAKURA), 0.8F));
+    public static final DeferredWeapon BELL = PRESETS.registerWeapon("bell_katana", () -> katana(KLMovesets.BELL, KLMovesets.SHEATHED.get(Theme.BELL), 1.6F));
+    public static final DeferredWeapon PHOENIX = PRESETS.registerWeapon("phoenix_katana", () -> katana(KLMovesets.PHOENIX, KLMovesets.SHEATHED.get(Theme.PHOENIX), 1.2F));
+    public static final DeferredWeapon CHRONO = PRESETS.registerWeapon("chrono_katana", () -> katana(KLMovesets.CHRONO, KLMovesets.SHEATHED.get(Theme.CHRONO), 1.0F));
+
     private static WeaponCapability.Builder katana(DeferredMoveset moveset, DeferredMoveset sheathed, float impact) {
         return WeaponCapability.builder()
             .category(CapabilityItem.WeaponCategories.UCHIGATANA)
-            .hitSound(EpicFightSounds.BLADE_HIT)
-            .swingSound(EpicFightSounds.WHOOSH_SHARP)
+            .hitSound(com.katanaslendarias.registry.KLSounds.HIT)
+            .swingSound(com.katanaslendarias.registry.KLSounds.SWING)
             .collider(ColliderPreset.UCHIGATANA)
             .hitParticle(KLParticles.HIT)
             .canBePlacedOffhand(false)

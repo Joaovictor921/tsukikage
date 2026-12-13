@@ -1,0 +1,10 @@
+{
+ "trail_effects": [
+  {
+   "start_time": 5.95,
+   "end_time": 6.5,
+   "joint": "Tool_R",
+   "item_skin_hand": "main_hand"
+  }
+ ]
+}

@@ -488,7 +488,7 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 continue;
             }
             if (set.equals("stats")) {
-                for (String st : new String[] {"storm", "crimson", "aurum", "dragon"}) {
+                for (String st : new String[] {"storm", "crimson", "aurum", "dragon", "sakura", "bell", "phoenix", "chrono"}) {
                     at(t, () -> cmd("item replace entity @s weapon.mainhand with katanaslendarias:" + st + "_katana"));
                     at(t + 8, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST {} damage={}", st, sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))));
                     t += 10;
@@ -507,6 +507,36 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                     }));
                     t += 20;
                 }
+                // the phoenix: the first fatal blow is survived, the second (right after its protection) is not
+                at(t, () -> {
+                    cmd("item replace entity @s armor.head with air");
+                    cmd("item replace entity @s armor.chest with air");
+                    cmd("item replace entity @s armor.legs with air");
+                    cmd("item replace entity @s armor.feet with air");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:chrono_katana");
+                });
+                at(t + 60, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST rewind from {} hp={}", sp.blockPosition(), sp.getHealth())));
+                at(t + 62, () -> server(sp -> {
+                    sp.setHealth(5);
+                    sp.teleportTo(sp.getX() + 9, sp.getY() + 3, sp.getZ());
+                }));
+                at(t + 70, () -> server(sp -> {
+                    KatanasLendarias.LOGGER.info("KLTEST rewind moved to {} hp={}", sp.blockPosition(), sp.getHealth());
+                    com.katanaslendarias.combat.KLPowers.use(sp, 2);
+                }));
+                at(t + 90, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST rewind back at {} hp={}", sp.blockPosition(), sp.getHealth())));
+                at(t + 92, () -> cmd("item replace entity @s weapon.mainhand with katanaslendarias:phoenix_katana"));
+                for (int q : new int[] {100, 110, 190}) {
+                    at(t + q, () -> server(sp -> {
+                        sp.invulnerableTime = 0;
+                        sp.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                        sp.hurt(sp.damageSources().mobAttack(new net.minecraft.world.entity.monster.Zombie(sp.serverLevel())), 5000);
+                        KatanasLendarias.LOGGER.info("KLTEST fatal blow at +{}: alive={} hp={}", q, sp.isAlive(), sp.getHealth());
+                    }));
+                }
+                at(t + 106, () -> shot("reborn"));
+                at(t + 200, () -> Minecraft.getInstance().player.respawn());
+                t += 240;
                 continue;
             }
             if (set.equals("katana")) {

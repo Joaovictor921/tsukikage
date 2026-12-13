@@ -145,7 +145,7 @@ public final class KLEffects {
         Vec3 at = e.position().add(0, 1.0, 0);
         fx(level, STREAK, at.subtract(f.scale(4.5)), at.add(f.scale(1.2)), 0.07F, 0, t, 10);
         fx(level, SLASH, at.add(f.scale(0.4)), f, -8, 2.6F, t, 9);
-        play(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.6F);
+        play(level, at, com.katanaslendarias.registry.KLSounds.SWING.get(), 1.0F, 1.6F);
     }
 
     public static void chargeGlow(LivingEntityPatch<?> patch) {
@@ -155,7 +155,7 @@ public final class KLEffects {
             return;
         }
         fx(level, AURA, e.position(), UP, 1.1F, 0, theme(e), 14);
-        play(level, e.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 1.6F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.GATE.get(), 0.8F, 1.6F);
     }
 
     /** Heavy cleave landing: vertical crescent, ground shockwave, light shake. */
@@ -254,7 +254,7 @@ public final class KLEffects {
         }
         fx(level, AURA, e.position(), UP, 1.4F, 0, Theme.AURUM, 46);
         fx(level, RING, e.position().add(0, 0.05, 0), UP, 3.0F, 0, Theme.AURUM, 14);
-        play(level, e.position(), SoundEvents.BEACON_POWER_SELECT, 1.2F, 1.4F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.2F, 1.4F);
     }
 
     public static void goldenGateOpen(LivingEntityPatch<?> patch) {
@@ -267,8 +267,8 @@ public final class KLEffects {
         fx(level, GATE, c, gateNormal(e), 10.0F, 0, Theme.AURUM, 44);
         fx(level, PILLAR, e.position(), UP, 14.0F, 0.5F, Theme.AURUM, 24);
         fx(level, FLASH, e.position(), UP, 0.35F, 0, Theme.AURUM, 0);
-        play(level, e.position(), SoundEvents.BEACON_ACTIVATE, 2.0F, 1.4F);
-        play(level, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 3.0F, 0.6F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.FLY.get(), 2.0F, 1.4F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.GATE.get(), 3.0F, 0.6F);
     }
 
     public static void goldenRain(LivingEntityPatch<?> patch, int count) {
@@ -331,7 +331,7 @@ public final class KLEffects {
         }
         fx(level, AURA, e.position(), UP, 1.2F, 0, Theme.CRIMSON, 20);
         fx(level, RING, e.position().add(0, 0.05, 0), UP, 2.6F, 0, Theme.CRIMSON, 12);
-        play(level, e.position(), SoundEvents.ENDER_EYE_DEATH, 1.0F, 0.6F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.GRAVITY.get(), 1.0F, 0.6F);
     }
 
     public static void crimsonDash(LivingEntityPatch<?> patch, float tilt) {
@@ -348,7 +348,7 @@ public final class KLEffects {
         for (LivingEntity hit : damageArea(e, chest, 4.0, 0.9F)) {
             hit.getPersistentData().putLong(CRIMSON_MARK, now);
         }
-        play(level, chest, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
+        play(level, chest, com.katanaslendarias.registry.KLSounds.SWING.get(), 1.2F, 0.7F);
         play(level, chest, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.8F, 1.5F);
     }
 
@@ -361,7 +361,7 @@ public final class KLEffects {
         }
         long now = level.getGameTime();
         float dmg = baseDamage(e) * 1.6F;
-        play(level, e.position(), SoundEvents.IRON_TRAPDOOR_CLOSE, 1.0F, 1.8F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.CLICK.get(), 1.0F, 1.8F);
         boolean any = false;
         for (LivingEntity hit : enemiesAround(e, e.position(), 18)) {
             long mark = hit.getPersistentData().getLong(CRIMSON_MARK);
@@ -374,7 +374,7 @@ public final class KLEffects {
             fx(level, CUT_X, c, UP, Math.max(1.4F, hit.getBbHeight() * 1.1F), 0, Theme.CRIMSON, 12);
             hurt(e, hit, dmg);
             hit.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3));
-            play(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.2F, 0.8F);
+            play(level, c, com.katanaslendarias.registry.KLSounds.HIT.get(), 1.2F, 0.8F);
         }
         if (any) {
             fx(level, FLASH, e.position(), UP, 0.3F, 0, Theme.CRIMSON, 0);
@@ -401,7 +401,7 @@ public final class KLEffects {
                 fx(level, HIT, mid(hit), f, 0.8F, 0, Theme.STORM, 6);
             }
         }
-        play(level, chest, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 1.7F + level.random.nextFloat() * 0.3F);
+        play(level, chest, com.katanaslendarias.registry.KLSounds.SWING.get(), 0.7F, 1.7F + level.random.nextFloat() * 0.3F);
     }
 
     public static void stormSpin(LivingEntityPatch<?> patch) {
@@ -414,7 +414,7 @@ public final class KLEffects {
         fx(level, SLASH, e.position().add(0, 1.0, 0), f, 0, 3.0F, Theme.STORM, 8);
         fx(level, SLASH, e.position().add(0, 1.0, 0), f.scale(-1), 0, 3.0F, Theme.STORM, 8);
         damageArea(e, e.position().add(0, 1, 0), 3.4, 0.4F);
-        play(level, e.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 1.2F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.SWING.get(), 0.9F, 1.2F);
     }
 
     public static void stormFinale(LivingEntityPatch<?> patch) {
@@ -468,7 +468,7 @@ public final class KLEffects {
         Vec3 f = forward(e);
         Vec3 c = e.position().add(f.scale(0.9)).add(0, 3.4, 0);
         fx(level, SLASH, c, f, 90, 1.8F, Theme.VOID, 7);
-        play(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 0.6F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.SWING.get(), 0.9F, 0.6F);
     }
 
     private static Vec3 voidCenter(LivingEntity e) {
@@ -521,6 +521,6 @@ public final class KLEffects {
         fx(level, FLASH, c, UP, 0.35F, 0, Theme.VOID, 0);
         fx(level, SHAKE, c, UP, 1.8F, 0, Theme.VOID, 0);
         play(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 0.5F);
-        play(level, c, SoundEvents.END_PORTAL_SPAWN, 0.8F, 1.6F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.GATE.get(), 0.8F, 1.6F);
     }
 }

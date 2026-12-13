@@ -52,6 +52,17 @@ public record FxPayload(int kind, Vec3 pos, Vec3 vec, float a, float b, int them
     /** a sun: pos=where it is born, vec=where it falls, a=full radius, b=fraction of its life at which it lets go */
     public static final int SOL = 31;
 
+    /** petals: vec=0 and b>0 a storm of height b, b<0 a burst (-2 = the great one); vec!=0 a river from pos to vec. a=radius */
+    public static final int BLOSSOM = 32;
+    /** a cherry tree grows here: a=height */
+    public static final int TREE = 33;
+    /** the temple bell: pos=where it hangs, vec=the ground it falls on, a=radius */
+    public static final int BRONZE = 34;
+    /** the phoenix: b=0 circles over vec and dives on it, 1 flies straight to vec, 2 only one of its feathers. a=size */
+    public static final int FIREBIRD = 35;
+    /** a great clock: vec=direction of the face, a=radius, b=strokes until its hands meet (0 = runs freely) */
+    public static final int CLOCK = 36;
+
     public static final Type<FxPayload> TYPE = new Type<>(KatanasLendarias.id("fx"));
 
     public static final StreamCodec<ByteBuf, FxPayload> CODEC = StreamCodec.of((buf, p) -> {

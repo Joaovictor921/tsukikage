@@ -103,7 +103,8 @@ public final class KLUltimates {
     private static boolean usesGodWand(Theme t) {
         return t != Theme.STORM && t != Theme.FROST && t != Theme.INFERNO && t != Theme.WIND && t != Theme.TIDE
             && t != Theme.SHADOW && t != Theme.NATURE && t != Theme.DRAGON
-            && t != Theme.CRYSTAL && t != Theme.VENOM && t != Theme.LUNAR && t != Theme.GRAVITY;  // the rest have a God Wand skill
+            && t != Theme.CRYSTAL && t != Theme.VENOM && t != Theme.LUNAR && t != Theme.GRAVITY
+            && t != Theme.SAKURA && t != Theme.BELL && t != Theme.PHOENIX && t != Theme.CHRONO;  // the rest have a God Wand skill
     }
 
     /** where the locked-on enemy is while an ultimate is running, else null */
@@ -218,7 +219,7 @@ public final class KLUltimates {
             fx(level, RING, sp.position().add(0, 0.1, 0), UP, 6.0F, 0, t, 18);
             fx(level, PILLAR, sp.position(), UP, 10.0F, 0.6F, t, 16);
             fx(level, AURA, sp.position(), UP, 1.2F, 0, t, AIM_TICKS);
-            play(level, sp.position(), SoundEvents.BEACON_ACTIVATE, 2.0F, 1.2F);
+            play(level, sp.position(), com.katanaslendarias.registry.KLSounds.FLY.get(), 2.0F, 1.2F);
             play(level, sp.position(), SoundEvents.ELYTRA_FLYING, 0.6F, 1.6F);
         }
     }
@@ -287,6 +288,10 @@ public final class KLUltimates {
             case CRYSTAL -> { anim = KLAnimations.ULT_CRYSTAL; ticks = 185; }
             case VENOM -> { anim = KLAnimations.ULT_VENOM; ticks = 185; }
             case LUNAR -> { anim = KLAnimations.ULT_LUNAR; ticks = 172; }
+            case SAKURA -> { anim = KLAnimations.ULT_SAKURA; ticks = 185; }
+            case BELL -> { anim = KLAnimations.ULT_BELL; ticks = 185; }
+            case PHOENIX -> { anim = KLAnimations.ULT_PHOENIX; ticks = 205; }
+            case CHRONO -> { anim = KLAnimations.ULT_CHRONO; ticks = 185; }
             default -> { anim = KLAnimations.ULT_STORM; ticks = 164; }
         }
         pd.putLong(UNTIL, sp.level().getGameTime() + ticks);
@@ -320,6 +325,7 @@ public final class KLUltimates {
             case VENOM -> 6.4 + 0.25;
             case TITAN -> 6.4 + Math.max(3, at.distanceTo(sp.position()) / 4.0) / 20.0;
             case DRAGON -> 7.2 + 0.4;
+            case PHOENIX -> 7.3;
             case LUNAR -> 5.4;
             default -> 6.4;
         };
@@ -643,7 +649,7 @@ public final class KLUltimates {
         Vec3 after = e.position().add(0, 1, 0);
         fx(level, STREAK, before, after, 0.09F, 0, Theme.CRIMSON, 14);
         fx(level, SLASH, after, f, (level.random.nextFloat() - 0.5F) * 140, 3.0F, Theme.CRIMSON, 9);
-        play(level, after, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.6F + level.random.nextFloat() * 0.3F);
+        play(level, after, com.katanaslendarias.registry.KLSounds.SWING.get(), 1.2F, 0.6F + level.random.nextFloat() * 0.3F);
     }
 
     private static boolean free(ServerLevel level, Vec3 feet) {
@@ -679,7 +685,7 @@ public final class KLUltimates {
         }
         long now = level.getGameTime();
         float dmg = KLEffects.baseDamage(e) * 2.8F;
-        play(level, e.position(), SoundEvents.IRON_TRAPDOOR_CLOSE, 2.0F, 1.6F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.CLICK.get(), 2.0F, 1.6F);
         for (LivingEntity hit : enemies(e, home(e), 34)) {
             if (now - hit.getPersistentData().getLong(MARK) > 140) {
                 continue;
@@ -693,7 +699,7 @@ public final class KLUltimates {
         fx(level, DOME, e.position().add(f.scale(32)).add(0, 24, 0), UP, 10.0F, 0, Theme.CRIMSON, 18);
         fx(level, FLASH, e.position(), UP, 0.8F, 0, Theme.CRIMSON, 0);
         fx(level, SHAKE, e.position(), UP, 2.5F, 0, Theme.CRIMSON, 0);
-        play(level, e.position(), SoundEvents.PLAYER_ATTACK_CRIT, 2.0F, 0.6F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.HIT.get(), 2.0F, 0.6F);
         play(level, e.position(), SoundEvents.GENERIC_EXPLODE.value(), 1.5F, 1.4F);
     }
 
@@ -713,7 +719,7 @@ public final class KLUltimates {
         fx(level, MIST, focus(e), UP, 46.0F, 27.0F, Theme.STORM, 170);
         fx(level, TINT, e.position(), UP, 0.35F, 0, Theme.STORM, 164);
         fx(level, AURA, e.position(), UP, 1.2F, 0, Theme.STORM, 30);
-        play(level, e.position(), SoundEvents.BEACON_POWER_SELECT, 1.5F, 1.6F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.5F, 1.6F);
     }
 
     /** electricity coils around the wielder while charging */
@@ -730,7 +736,7 @@ public final class KLUltimates {
             Vec3 o = c.add(Math.cos(a) * 2.2, (r.nextDouble() - 0.3) * 2, Math.sin(a) * 2.2);
             fx(level, LIGHTNING, o, c.add((r.nextDouble() - 0.5) * 0.6, (r.nextDouble() - 0.5), (r.nextDouble() - 0.5) * 0.6), 0, 0, Theme.STORM, 4);
         }
-        play(level, c, SoundEvents.CONDUIT_ATTACK_TARGET, 1.0F, 1.8F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.0F, 1.8F);
     }
 
     public static void stormPlant(LivingEntityPatch<?> patch) {
@@ -900,7 +906,7 @@ public final class KLUltimates {
             hit.hurtMarked = true;
         }
         KLEffects.damageArea(e, c, 7, 0.35F);
-        play(level, c, SoundEvents.PORTAL_AMBIENT, 1.5F, 0.5F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.BLACKHOLE.get(), 1.5F, 0.5F);
     }
 
     public static void voidSupernova(LivingEntityPatch<?> patch) {
@@ -919,7 +925,7 @@ public final class KLUltimates {
         fx(level, SHAKE, c, UP, 3.5F, 0, Theme.VOID, 0);
         blast(e, c, 14, 4.0F, 1.8);
         play(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4.0F, 0.4F);
-        play(level, c, SoundEvents.END_PORTAL_SPAWN, 2.0F, 1.2F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.GATE.get(), 2.0F, 1.2F);
     }
 
     // ================================================================== PURPLE (own version, used without God Wand)
@@ -938,7 +944,7 @@ public final class KLUltimates {
         fx(level, TINT, e.position(), UP, 0.25F, 0, NIGHT, 300);
         fx(level, SUN, c, Vec3.ZERO, 0.8F, 0, Theme.STORM, 280);
         fx(level, RING, c, UP, 6.0F, 0, Theme.STORM, 20);
-        play(level, c, SoundEvents.BEACON_POWER_SELECT, 2.0F, 0.6F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.CHARGE.get(), 2.0F, 0.6F);
     }
 
     public static void purpleRed(LivingEntityPatch<?> patch) {
@@ -976,7 +982,7 @@ public final class KLUltimates {
         fx(level, SUN, c, Vec3.ZERO, 1.6F, 0, Theme.PURPLE, 26);
         fx(level, FLASH, c, UP, 0.5F, 0, Theme.PURPLE, 0);
         fx(level, SHAKE, c, UP, 1.5F, 0, Theme.PURPLE, 0);
-        play(level, c, SoundEvents.END_PORTAL_SPAWN, 1.5F, 1.4F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.GATE.get(), 1.5F, 1.4F);
     }
 
     public static void purpleFire(LivingEntityPatch<?> patch) {
@@ -1027,7 +1033,7 @@ public final class KLUltimates {
         fx(level, SUN, core, Vec3.ZERO, 1.0F + stage * 0.45F, 0, Theme.ATOMIC, 42);
         fx(level, RING, core, UP, 6.0F + stage, 0, Theme.ATOMIC, 20);
         fx(level, SHAKE, core, UP, 0.3F + stage * 0.12F, 0, Theme.ATOMIC, 0);
-        play(level, core, SoundEvents.BEACON_AMBIENT, 2.5F, 0.5F + stage * 0.12F);
+        play(level, core, com.katanaslendarias.registry.KLSounds.ROCKS.get(), 2.5F, 0.5F + stage * 0.12F);
     }
 
     public static void atomicDetonate(LivingEntityPatch<?> patch) {
@@ -1065,7 +1071,7 @@ public final class KLUltimates {
         fx(level, RING, e.position().add(0, 0.1, 0), UP, 12.0F, 0, Theme.FROST, 30);
         play(level, e.position(), SoundEvents.POWDER_SNOW_STEP, 3.0F, 0.5F);
         fx(level, MIST, focus(e), UP, 17.0F, 3.5F, Theme.FROST, 160);
-        play(level, e.position(), SoundEvents.BEACON_ACTIVATE, 2.0F, 1.6F);
+        play(level, e.position(), com.katanaslendarias.registry.KLSounds.FLY.get(), 2.0F, 1.6F);
     }
 
     public static void frostSpike(LivingEntityPatch<?> patch, int i) {
@@ -1197,8 +1203,8 @@ public final class KLUltimates {
             fx(level, GATE, g, c.subtract(g), 2.2F, 0, Theme.SILENT, 150);
         }
         fx(level, RING, c.add(0, 0.2, 0), UP, 10.0F, 0, Theme.SILENT, 30);
-        play(level, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0F, 0.4F);
-        play(level, c, SoundEvents.BEACON_ACTIVATE, 3.0F, 0.7F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.GATE.get(), 4.0F, 0.4F);
+        play(level, c, com.katanaslendarias.registry.KLSounds.FLY.get(), 3.0F, 0.7F);
     }
 
     public static void silentVolley(LivingEntityPatch<?> patch, int i) {

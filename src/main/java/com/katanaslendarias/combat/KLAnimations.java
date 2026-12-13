@@ -1,6 +1,7 @@
 package com.katanaslendarias.combat;
 
 import com.katanaslendarias.KatanasLendarias;
+import com.katanaslendarias.registry.KLSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -21,7 +22,6 @@ import yesman.epicfight.api.utils.math.ValueModifier;
 import yesman.epicfight.gameasset.Animations;
 import yesman.epicfight.gameasset.Armatures;
 import yesman.epicfight.gameasset.ColliderPreset;
-import yesman.epicfight.registry.entries.EpicFightSounds;
 import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 
 /**
@@ -88,7 +88,7 @@ public final class KLAnimations {
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_DRAGON;
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_CRYSTAL;
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_VENOM;
-    public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_LUNAR;
+    public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_LUNAR, ULT_SAKURA, ULT_BELL, ULT_PHOENIX, ULT_CHRONO;
     public static final java.util.Map<com.katanaslendarias.item.Theme, AnimationManager.AnimationAccessor<AttackAnimation>> INNATE =
         new java.util.EnumMap<>(com.katanaslendarias.item.Theme.class);
     public static AnimationManager.AnimationAccessor<AttackAnimation> GW_SINGULARITY;
@@ -110,9 +110,14 @@ public final class KLAnimations {
     }
 
     private static AnimationEvent.InTimeEvent<AnimationEvent.E0> sound(float time, Holder<SoundEvent> sound, float pitch) {
+        return sound(time, sound, 1.0F, pitch);
+    }
+
+    /** no two movements of a body sound exactly the same */
+    private static AnimationEvent.InTimeEvent<AnimationEvent.E0> sound(float time, Holder<SoundEvent> sound, float volume, float pitch) {
         return AnimationEvent.InTimeEvent.create(time, (AnimationEvent.E0) (patch, animation, params) -> {
             var e = patch.getOriginal();
-            e.level().playSound(null, e.getX(), e.getY(), e.getZ(), sound.value(), e.getSoundSource(), 1.0F, pitch);
+            e.level().playSound(null, e.getX(), e.getY(), e.getZ(), sound.value(), e.getSoundSource(), volume, pitch * (0.95F + e.getRandom().nextFloat() * 0.1F));
         }, AnimationEvent.Side.SERVER);
     }
 
@@ -131,17 +136,17 @@ public final class KLAnimations {
         SHEATH_RUN = builder.nextAccessor("biped/living/katana_sheath_run", accessor -> new MovementAnimation(true, accessor, Armatures.BIPED));
         // lift, flick the blood off, drop into a low stance, slide the back of the blade along the hand and push it home
         SHEATHE = builder.nextAccessor("biped/living/katana_sheathe", accessor -> new StaticAnimation(0.15F, false, accessor, Armatures.BIPED).addEvents(
-            sound(0.50F, com.katanaslendarias.registry.KLSounds.SPIN, 1.0F), sound(0.72F, com.katanaslendarias.registry.KLSounds.SWING, 0.9F), sound(1.62F, com.katanaslendarias.registry.KLSounds.SLIDE, 0.8F), sound(2.02F, com.katanaslendarias.registry.KLSounds.SLIDE, 1.0F), sound(2.54F, com.katanaslendarias.registry.KLSounds.CLICK, 1.0F)));
+            sound(0.10F, KLSounds.CLOTH, 0.8F, 1.0F), sound(0.50F, KLSounds.SPIN, 1.0F), sound(0.72F, KLSounds.SWING, 0.9F), sound(1.12F, KLSounds.CLOTH, 0.7F, 0.9F), sound(1.18F, KLSounds.STEP, 0.35F, 1.1F), sound(1.62F, KLSounds.SLIDE, 0.8F), sound(2.02F, KLSounds.SLIDE, 1.0F), sound(2.54F, KLSounds.CLICK, 1.0F)));
         SHEATHE_QUICK = builder.nextAccessor("biped/living/katana_sheathe_quick", accessor -> new StaticAnimation(0.1F, false, accessor, Armatures.BIPED).addEvents(
-            sound(0.12F, com.katanaslendarias.registry.KLSounds.SPIN, 1.2F), sound(0.42F, com.katanaslendarias.registry.KLSounds.SLIDE, 1.5F), sound(0.73F, com.katanaslendarias.registry.KLSounds.CLICK, 1.05F)));
+            sound(0.04F, KLSounds.CLOTH, 0.7F, 1.1F), sound(0.12F, KLSounds.SPIN, 1.2F), sound(0.42F, KLSounds.SLIDE, 1.5F), sound(0.73F, KLSounds.CLICK, 1.05F)));
         IAI = builder.nextAccessor("biped/combat/katana_iai", accessor ->
             new ComboAttackAnimation(0.06F, 0.22F, 0.40F, 0.50F, null, toolR, accessor, Armatures.BIPED)
                 .<AttackAnimation, Float>addProperty(AnimationProperty.AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED)
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(1.4F))
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(2.0F))
                 .addEvents(
-                    sound(0.15F, com.katanaslendarias.registry.KLSounds.DRAW, 1.0F),
-                    sound(0.24F, com.katanaslendarias.registry.KLSounds.SWING, 1.0F),
+                    sound(0.15F, KLSounds.DRAW, 1.0F),
+                    sound(0.06F, KLSounds.CLOTH, 0.9F, 1.05F), sound(0.30F, KLSounds.STEP, 0.6F, 1.0F),
                     at(0.30F, p -> KLEffects.comboSlash(p, 4.0F, 2.6F))));
 
         // ------------------------------------------------------------ armour powers (upper layer: the player keeps moving)
@@ -167,12 +172,12 @@ public final class KLAnimations {
         CUT1 = builder.nextAccessor("biped/combat/katana_cut1", accessor ->
             new ComboAttackAnimation(0.08F, 0.18F, 0.30F, 0.33F, null, toolR, accessor, Armatures.BIPED)
                 .<AttackAnimation, Float>addProperty(AnimationProperty.AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED)
-                .addEvents(sound(0.14F, EpicFightSounds.WHOOSH_SHARP, 1.1F), sound(0.17F, com.katanaslendarias.registry.KLSounds.SWING, 1.1F)));
+                .addEvents(sound(0.05F, KLSounds.CLOTH, 0.8F, 1.0F), sound(0.20F, KLSounds.STEP, 0.4F, 1.1F)));
 
         CUT2 = builder.nextAccessor("biped/combat/katana_cut2", accessor ->
             new ComboAttackAnimation(0.06F, 0.16F, 0.28F, 0.30F, null, toolR, accessor, Armatures.BIPED)
                 .<AttackAnimation, Float>addProperty(AnimationProperty.AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED)
-                .addEvents(sound(0.12F, EpicFightSounds.WHOOSH_SHARP, 1.2F), sound(0.15F, com.katanaslendarias.registry.KLSounds.SWING, 1.2F)));
+                .addEvents(sound(0.04F, KLSounds.CLOTH, 0.8F, 1.15F), sound(0.18F, KLSounds.STEP, 0.35F, 1.2F)));
 
         CUT3 = builder.nextAccessor("biped/combat/katana_cut3", accessor ->
             new ComboAttackAnimation(0.06F, 0.24F, 0.37F, 0.45F, null, toolR, accessor, Armatures.BIPED)
@@ -180,7 +185,7 @@ public final class KLAnimations {
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(1.15F))
                 .addEvents(
                     at(0.20F, KLEffects::chargeGlow),
-                    sound(0.24F, com.katanaslendarias.registry.KLSounds.SWING, 0.95F),
+                    sound(0.06F, KLSounds.CLOTH, 0.9F, 0.9F), sound(0.30F, KLSounds.STEP, 0.6F, 0.95F),
                     at(0.30F, p -> KLEffects.comboSlash(p, 90.0F, 2.3F))));
 
         DASH_CUT = builder.nextAccessor("biped/combat/katana_dashcut", accessor ->
@@ -188,8 +193,8 @@ public final class KLAnimations {
                 .<AttackAnimation, Float>addProperty(AnimationProperty.AttackAnimationProperty.BASIS_ATTACK_SPEED, BASIS_SPEED)
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(2.0F))
                 .addEvents(
-                    sound(0.08F, EpicFightSounds.SWORD_IN, 1.3F),
-                    sound(0.16F, com.katanaslendarias.registry.KLSounds.DRAW, 1.25F),
+                    sound(0.06F, KLSounds.CLOTH, 1.0F, 1.1F), sound(0.10F, KLSounds.STEP, 0.8F, 1.1F),
+                    sound(0.16F, KLSounds.DRAW, 1.25F),
                     at(0.26F, KLEffects::dashFlash)));
 
         CLEAVE = builder.nextAccessor("biped/combat/katana_cleave", accessor ->
@@ -199,9 +204,8 @@ public final class KLAnimations {
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(2.0F))
                 .addEvents(
                     at(0.18F, KLEffects::chargeGlow),
-                    sound(0.52F, EpicFightSounds.WHOOSH_BIG, 1.2F),
-                    sound(0.50F, com.katanaslendarias.registry.KLSounds.SWING, 0.7F),
-                    sound(0.60F, com.katanaslendarias.registry.KLSounds.ROCKS, 1.2F),
+                    sound(0.10F, KLSounds.CLOTH, 1.0F, 0.85F), sound(0.50F, KLSounds.SWING, 1.0F, 0.7F), sound(0.56F, KLSounds.STEP, 1.2F, 0.8F),
+                    sound(0.60F, KLSounds.ROCKS, 1.2F),
                     at(0.60F, KLEffects::cleaveImpact)));
 
         DASH = builder.nextAccessor("biped/combat/katana_dash", accessor ->
@@ -210,20 +214,21 @@ public final class KLAnimations {
                 .<AttackAnimation, MoveCoordFunctions.MoveCoordSetter>addProperty(AnimationProperty.ActionAnimationProperty.COORD_SET_TICK, null)
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(3.0F))
                 .addEvents(
-                    sound(0.05F, EpicFightSounds.SWORD_IN, 1.3F),
-                    sound(0.14F, com.katanaslendarias.registry.KLSounds.DRAW, 1.3F),
+                    sound(0.04F, KLSounds.CLOTH, 1.0F, 1.1F), sound(0.12F, KLSounds.STEP, 1.0F, 1.0F),
+                    sound(0.14F, KLSounds.DRAW, 1.3F),
                     at(0.28F, KLEffects::dashFlash)));
 
         AIR = builder.nextAccessor("biped/combat/katana_air", accessor ->
             new AirSlashAnimation(0.06F, 0.13F, 0.27F, 0.35F, null, toolR, accessor, Armatures.BIPED)
                 .addEvents(
-                    sound(0.08F, EpicFightSounds.WHOOSH_BIG, 1.4F),
-                    sound(0.14F, com.katanaslendarias.registry.KLSounds.SWING, 1.0F),
+                    sound(0.05F, KLSounds.CLOTH, 1.0F, 1.0F),
                     at(0.19F, p -> KLEffects.comboSlash(p, 60.0F, 2.2F))));
 
         // ------------------------------------------------------------ Portao Dourado
         List<AnimationEvent<?, ?>> gate = new ArrayList<>();
-        gate.add(sound(0.05F, EpicFightSounds.SWORD_IN, 0.8F));
+        gate.add(sound(0.05F, KLSounds.CLOTH, 1.0F, 0.9F));
+        gate.add(sound(0.30F, KLSounds.SWING, 1.0F, 0.75F));
+        gate.add(sound(1.46F, KLSounds.STEP, 1.2F, 0.85F));
         gate.add(at(0.10F, KLEffects::goldenAura));
         gate.add(at(0.42F, KLEffects::goldenGateOpen));
         for (float t = 0.62F; t <= 1.42F; t += 0.08F) {
@@ -233,7 +238,7 @@ public final class KLAnimations {
         GOLDEN_GATE = builder.nextAccessor("biped/skill/golden_gate", accessor ->
             new AttackAnimation(0.10F, 1.45F, 1.47F, 1.62F, 2.20F, ColliderPreset.BATTOJUTSU, root, accessor, Armatures.BIPED)
                 .<AttackAnimation, AnimationProperty.PlaybackSpeedModifier>addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, Animations.ReusableSources.CONSTANT_ONE)
-                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_BIG.get())
+                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, KLSounds.SWING.get())
                 .addEvents(gate.toArray(new AnimationEvent<?, ?>[0])));
 
         // ------------------------------------------------------------ Lua Rubra
@@ -245,8 +250,9 @@ public final class KLAnimations {
                 .<AttackAnimation, MoveCoordFunctions.MoveCoordSetter>addProperty(AnimationProperty.ActionAnimationProperty.COORD_SET_BEGIN, MoveCoordFunctions.RAW_COORD)
                 .<AttackAnimation, MoveCoordFunctions.MoveCoordSetter>addProperty(AnimationProperty.ActionAnimationProperty.COORD_SET_TICK, null)
                 .<AttackAnimation, AnimationProperty.PlaybackSpeedModifier>addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, Animations.ReusableSources.CONSTANT_ONE)
-                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_SHARP.get())
+                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, KLSounds.SWING.get())
                 .addEvents(
+                    sound(0.04F, KLSounds.CLOTH, 1.0F, 1.0F), sound(0.34F, KLSounds.STEP, 1.0F, 1.1F), sound(0.80F, KLSounds.STEP, 0.8F, 0.9F), sound(1.16F, KLSounds.SLIDE, 1.0F, 1.25F), sound(1.36F, KLSounds.CLICK, 1.2F, 1.0F),
                     at(0.05F, KLEffects::crimsonStance),
                     at(0.42F, p -> KLEffects.crimsonDash(p, 8.0F)),
                     at(0.58F, p -> KLEffects.crimsonDash(p, -28.0F)),
@@ -270,15 +276,16 @@ public final class KLAnimations {
                 new AttackAnimation.Phase(0.90F, 0.90F, 0.90F, 1.30F, 1.30F, 1.30F, toolR, null),
                 new AttackAnimation.Phase(1.30F, 1.30F, 1.30F, 1.45F, 1.80F, Float.MAX_VALUE, toolR, null))
                 .<AttackAnimation, AnimationProperty.PlaybackSpeedModifier>addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, Animations.ReusableSources.CONSTANT_ONE)
-                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_SHARP.get())
+                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, KLSounds.SWING.get())
                 .addEvents(storm.toArray(new AnimationEvent<?, ?>[0])));
 
         // ------------------------------------------------------------ Eclipse do Vazio
         VOID_ECLIPSE = builder.nextAccessor("biped/skill/void_eclipse", accessor ->
             new AttackAnimation(0.10F, 1.18F, 1.20F, 1.34F, 2.10F, ColliderPreset.BATTOJUTSU, root, accessor, Armatures.BIPED)
                 .<AttackAnimation, AnimationProperty.PlaybackSpeedModifier>addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, Animations.ReusableSources.CONSTANT_ONE)
-                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_BIG.get())
+                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, KLSounds.SWING.get())
                 .addEvents(
+                    sound(0.05F, KLSounds.CLOTH, 1.0F, 0.9F), sound(0.20F, KLSounds.STEP, 1.0F, 1.0F), sound(0.45F, KLSounds.SPIN, 1.0F, 0.9F), sound(0.80F, KLSounds.SPIN, 1.0F, 1.0F), sound(1.28F, KLSounds.STEP, 1.5F, 0.75F),
                     at(0.20F, KLEffects::voidRise),
                     at(0.45F, KLEffects::voidSpin),
                     at(0.60F, KLEffects::voidSpin),
@@ -406,6 +413,11 @@ public final class KLAnimations {
         ULT_VENOM = ult(builder, "biped/skill/ult_venom", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.VENOM, 14, 0.38F, 6.4F));
         ULT_LUNAR = ult(builder, "biped/skill/ult_lunar", root, 5.2F, 5.4F, 7.3F, 7.6F, false, sig(com.katanaslendarias.item.Theme.LUNAR, 10, 0.45F, 5.4F));
 
+        ULT_SAKURA = ult(builder, "biped/skill/ult_sakura", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.SAKURA, 13, 0.42F, 6.4F));
+        ULT_BELL = ult(builder, "biped/skill/ult_bell", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.BELL, 9, 0.6F, 6.4F));
+        ULT_PHOENIX = ult(builder, "biped/skill/ult_phoenix", root, 7.1F, 7.3F, 9.6F, 10.0F, false, sig(com.katanaslendarias.item.Theme.PHOENIX, 12, 0.46F, 7.3F));
+        ULT_CHRONO = ult(builder, "biped/skill/ult_chrono", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.CHRONO, 12, 0.45F, 6.4F));
+
         // one innate per newer katana: (theme, clip copy, antic, pre-delay, contact, recovery, joint, collider)
         Object[][] innate = {
             {com.katanaslendarias.item.Theme.PURPLE, 1.18F, 1.20F, 1.34F, 2.10F, root, ColliderPreset.BATTOJUTSU},
@@ -424,6 +436,10 @@ public final class KLAnimations {
             {com.katanaslendarias.item.Theme.DRAGON, 0.16F, 0.18F, 0.30F, 0.33F, toolR, null},
             {com.katanaslendarias.item.Theme.CRYSTAL, 0.50F, 0.52F, 0.67F, 0.80F, toolR, null},
             {com.katanaslendarias.item.Theme.VENOM, 0.15F, 0.17F, 0.34F, 0.55F, root, ColliderPreset.BATTOJUTSU_DASH},
+            {com.katanaslendarias.item.Theme.SAKURA, 0.28F, 0.30F, 0.46F, 1.05F, root, ColliderPreset.BATTOJUTSU},
+            {com.katanaslendarias.item.Theme.BELL, 0.70F, 0.72F, 0.86F, 1.30F, root, ColliderPreset.BATTOJUTSU},
+            {com.katanaslendarias.item.Theme.PHOENIX, 0.48F, 0.50F, 0.62F, 1.10F, root, ColliderPreset.BATTOJUTSU_DASH},
+            {com.katanaslendarias.item.Theme.CHRONO, 0.46F, 0.48F, 0.62F, 1.15F, root, ColliderPreset.BATTOJUTSU},
             {com.katanaslendarias.item.Theme.LUNAR, 1.18F, 1.20F, 1.34F, 2.10F, root, ColliderPreset.BATTOJUTSU},
         };
         for (Object[] d : innate) {
@@ -437,13 +453,14 @@ public final class KLAnimations {
             INNATE.put(t, builder.nextAccessor("biped/skill/innate_" + t.name().toLowerCase(java.util.Locale.ROOT), accessor ->
                 new AttackAnimation(0.10F, antic, pre, contact, recovery, collider, joint, accessor, Armatures.BIPED)
                     .<AttackAnimation, AnimationProperty.PlaybackSpeedModifier>addProperty(AnimationProperty.StaticAnimationProperty.PLAY_SPEED_MODIFIER, Animations.ReusableSources.CONSTANT_ONE)
-                    .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_BIG.get())
-                    .addEvents(at(Math.max(0.05F, antic * 0.4F), p -> KLInnate.charge(p, t)), at(contact, p -> KLInnate.strike(p, t)))));
+                    .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, KLSounds.SWING.get())
+                    .addEvents(sound(0.03F, KLSounds.CLOTH, 1.0F, 0.95F), sound(contact, KLSounds.STEP, 1.2F, 0.85F), at(Math.max(0.05F, antic * 0.4F), p -> KLInnate.charge(p, t)), at(contact, p -> KLInnate.strike(p, t)))));
         }
     }
 
     private static AnimationManager.AnimationAccessor<StaticAnimation> power(AnimationManager.AnimationBuilder builder, String name) {
-        return builder.nextAccessor("biped/armor/" + name, accessor -> new StaticAnimation(0.08F, false, accessor, Armatures.BIPED));
+        return builder.nextAccessor("biped/armor/" + name, accessor -> new StaticAnimation(0.08F, false, accessor, Armatures.BIPED)
+            .addEvents(sound(0.02F, KLSounds.CLOTH, 1.0F, 0.95F), sound(0.30F, KLSounds.STEP, 0.6F, 1.0F)));
     }
 
     private static AnimationManager.AnimationAccessor<AttackAnimation> ult(AnimationManager.AnimationBuilder builder, String path, Joint root,
@@ -456,13 +473,22 @@ public final class KLAnimations {
                 .<AttackAnimation, MoveCoordFunctions.MoveCoordSetter>addProperty(AnimationProperty.ActionAnimationProperty.COORD_SET_TICK, null)
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(3.0F))
                 .<ValueModifier, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.MAX_STRIKES_MODIFIER, ValueModifier.adder(10.0F))
-                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, EpicFightSounds.WHOOSH_BIG.get());
+                .<SoundEvent, AttackAnimation>addProperty(AnimationProperty.AttackPhaseProperty.SWING_SOUND, KLSounds.SWING.get());
             if (flies) {
                 anim.<AttackAnimation, Boolean>addProperty(AnimationProperty.ActionAnimationProperty.MOVE_VERTICAL, true);
                 anim.<AttackAnimation, yesman.epicfight.api.utils.TimePairList>addProperty(AnimationProperty.ActionAnimationProperty.NO_GRAVITY_TIME,
                     yesman.epicfight.api.utils.TimePairList.create(0.0F, length));
             }
-            return anim.addEvents(events.toArray(new AnimationEvent<?, ?>[0]));
+            // the body under the magic: robes, the blade cutting the air as it is raised, the foot planted before the blow
+            List<AnimationEvent<?, ?>> all = new ArrayList<>(events);
+            all.add(sound(0.05F, KLSounds.CLOTH, 1.2F, 0.85F));
+            all.add(sound(0.45F, KLSounds.SWING, 0.9F, 0.8F));
+            if (antic > 1.5F) {
+                all.add(sound(antic - 0.55F, KLSounds.CLOTH, 1.2F, 0.95F));
+                all.add(sound(antic - 0.10F, KLSounds.STEP, 1.6F, 0.75F));
+                all.add(sound(contact + 0.5F, KLSounds.CLOTH, 0.8F, 0.8F));
+            }
+            return anim.addEvents(all.toArray(new AnimationEvent<?, ?>[0]));
         });
     }
 

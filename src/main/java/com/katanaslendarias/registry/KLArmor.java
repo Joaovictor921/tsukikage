@@ -38,7 +38,7 @@ public final class KLArmor {
                 }
                 defense.put(ArmorItem.Type.BODY, 11);
                 return new ArmorMaterial(defense, 14 + t * 4, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(t == 1 ? Items.DIAMOND : Items.NETHERITE_INGOT),
-                    List.of(new ArmorMaterial.Layer(KatanasLendarias.id(set.id()))), 2.0F + t, 0.05F * t);
+                    List.of(new ArmorMaterial.Layer(KatanasLendarias.id(set.id()))), 4.0F + 2 * t, 0.075F * t);
             });
             Map<ArmorItem.Type, DeferredItem<SamuraiArmorItem>> pieces = new EnumMap<>(ArmorItem.Type.class);
             for (ArmorItem.Type type : TYPES) {

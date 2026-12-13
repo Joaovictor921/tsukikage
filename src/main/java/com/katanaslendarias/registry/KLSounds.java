@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Every sound was synthesised for this mod. */
+/** Every sound was synthesised for this mod; on the client recordings of the game itself are played under them, see client.fx.SoundLayers. */
 public final class KLSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, KatanasLendarias.MODID);
 
@@ -19,7 +19,10 @@ public final class KLSounds {
         SWORD_HIT = reg("sword_hit", 48), SWORD_GIANT = reg("sword_giant", 128), SWORD_RAIN = reg("sword_rain", 96), CUT_GIANT = reg("cut_giant", 96),
         SUN_RISE = reg("sun_rise", 128), SUN_ROAR = reg("sun_roar", 160), SUN_FALL = reg("sun_fall", 192), NOVA = reg("nova", 256), MOON_RISE = reg("moon_rise", 256), MOON_HIT = reg("moon_hit", 256),
         QUAKE = reg("quake", 128), FIRESTORM = reg("firestorm", 128), BLIZZARD = reg("blizzard", 128), ELECTRIC = reg("electric", 128), DREAD = reg("dread", 128), FOREST = reg("forest", 128),
-        CRYSTAL = reg("crystal", 128), VENOM = reg("venom", 128), RISER = reg("riser", 160);
+        CRYSTAL = reg("crystal", 128), VENOM = reg("venom", 128), RISER = reg("riser", 160),
+        HIT = reg("katana_hit", 0), CLOTH = reg("cloth", 0), STEP = reg("step_hard", 0), FIRE_WHOOSH = reg("fire_whoosh", 96), PETALS = reg("petals", 96), PETAL_BURST = reg("petal_burst", 96),
+        BELL_BIG = reg("bell_big", 256), BELL = reg("bell_mid", 96), BELL_SMALL = reg("bell_small", 32), BELL_HUM = reg("bell_hum", 128), PHOENIX = reg("phoenix_cry", 192),
+        TICK = reg("clock_tick", 96), GEARS = reg("gears", 96), REWIND = reg("rewind", 96);
 
     private KLSounds() {
     }

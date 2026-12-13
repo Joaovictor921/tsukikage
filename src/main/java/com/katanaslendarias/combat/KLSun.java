@@ -55,7 +55,7 @@ final class KLSun {
         }
         at(p, 12, () -> {
             fx(level, GATE, p.position().subtract(f.scale(4)).add(0, 3.5, 0), f, 8, 0, Theme.AURUM, 190);
-            KLUltimates.play(level, p.position(), SoundEvents.BEACON_ACTIVATE, 3, 0.8F);
+            KLUltimates.play(level, p.position(), com.katanaslendarias.registry.KLSounds.FLY.get(), 3, 0.8F);
         });
         at(p, 18, () -> fx(level, PORTAL_WALL, c, f, 30, 0, Theme.AURUM, 190));
         // the rain never stops: thicker and thicker until the sun lets go

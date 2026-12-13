@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /** Every player gets a guide book the first time they join a world. */
 @EventBusSubscriber(modid = KatanasLendarias.MODID)
 public final class GuideBook {
-    private static final String GIVEN = "katanaslendarias_book_v5";
+    private static final String GIVEN = "katanaslendarias_book_v6";
 
     /** how each katana is forged: tier 1 crafting, tier 2 upgrade of a tier-1 katana, tier 3 upgrade of a tier-2 katana */
     private record Recipe(Theme theme, int tier, Theme base, String[] vanilla, String vanguard) {
@@ -51,6 +51,10 @@ public final class GuideBook {
         new Recipe(Theme.GRAVITY, 3, Theme.TERRA, new String[] {"end_crystal"}, "vanguard:corrupted_singularity"),
         new Recipe(Theme.DRAGON, 3, Theme.SHADOW, new String[] {"dragon_egg"}, "vanguard:fallen_mage_staff"),
         new Recipe(Theme.LUNAR, 3, Theme.VENOM, new String[] {"elytra"}, "vanguard:cosmic_staff"),
+        new Recipe(Theme.SAKURA, 1, null, new String[] {"cherry_sapling", "diamond_block", "pink_petals", "breeze_rod"}, null),
+        new Recipe(Theme.BELL, 2, Theme.SAKURA, new String[] {"bell"}, "vanguard:golden_tribute"),
+        new Recipe(Theme.PHOENIX, 3, Theme.BELL, new String[] {"totem_of_undying"}, "vanguard:star_spoils"),
+        new Recipe(Theme.CHRONO, 3, Theme.BELL, new String[] {"clock"}, "vanguard:mini_galaxy"),
     };
 
     private GuideBook() {

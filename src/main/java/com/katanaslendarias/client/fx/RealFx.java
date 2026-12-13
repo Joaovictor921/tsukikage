@@ -46,7 +46,7 @@ final class RealFx {
             this.radius = radius;
             this.travel = Math.max(1, this.life * Math.min(1, travelFraction));
             this.hero = this.to != null && kind != Kind.ORB && radius >= 3;
-            this.style = Real.style(kind == Kind.MOON ? 24 : kind == Kind.METEOR ? 25 : palette);
+            this.style = Real.style(kind == Kind.MOON ? 24 : kind == Kind.METEOR ? 99 : palette);
             this.tint = kind == Kind.ORB ? Fx.PALETTE[Math.floorMod(palette, Fx.PALETTE.length)][1] : kind == Kind.BLOODMOON ? rgb(1, 0.2, 0.15) : rgb(1, 1, 1);
             this.fx = seeds(rnd, kind == Kind.MOON ? 620 : kind == Kind.ORB ? 46 : radius > 3 ? 280 : 70);
         }
@@ -246,7 +246,7 @@ final class RealFx {
             this.stem = seeds(rnd, tier == 3 ? 300 : 0);
             this.surge = seeds(rnd, tier == 3 ? 460 : tier == 2 ? 190 : r > 2 ? 34 : 16);
             this.burst = seeds(rnd, tier == 3 ? 260 : tier == 2 ? 340 : r > 2 ? 56 : 26);
-            this.burning = palette == 6 || palette == 11 || palette == 21 || palette == 9 || palette == 0;
+            this.burning = palette == 6 || palette == 11 || palette == 21 || palette == 9 || palette == 0 || palette == 27;
             this.rockTint = palette == 24 ? rgb(1.75, 1.75, 1.85) : palette == 10 ? rgb(1.1, 1.3, 1.6) : palette == 22 ? rgb(1.2, 0.8, 1.6) : palette == 17 ? rgb(0.7, 0.9, 1.1) : rgb(1.2, 1.15, 1.05);
             this.rocks = new double[tier == 3 ? 46 : tier == 2 ? 26 : r > 2 ? 7 : 0][];
             for (int i = 0; i < this.rocks.length; i++) {
@@ -721,7 +721,7 @@ final class RealFx {
             this.r = r;
             this.h = h;
             this.storm = h > 12;
-            this.embers = palette == 11 || palette == 21 || palette == 6;
+            this.embers = palette == 27 || palette == 11 || palette == 21 || palette == 6;
             this.s = Real.style(palette);
             this.f = seeds(rnd, this.storm ? 520 : 260);
         }
