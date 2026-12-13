@@ -63,6 +63,19 @@ public record FxPayload(int kind, Vec3 pos, Vec3 vec, float a, float b, int them
     /** a great clock: vec=direction of the face, a=radius, b=strokes until its hands meet (0 = runs freely) */
     public static final int CLOCK = 36;
 
+    /** the mirror of Yata before entity a: b=radius */
+    public static final int MIRROR = 37;
+    /** black flames on entity a: b=radius */
+    public static final int DARKFIRE = 38;
+    /** ink: b=0 circle of radius a around the normal vec, 1 stroke from pos to vec of width a, 2 splash of radius a */
+    public static final int INK = 39;
+    /** red threads: a=radius of what they bind, b=height they come from (0 = only wound around it) */
+    public static final int THREADS = 40;
+    /** constellation in the night sky: vec=direction it is seen in, a=size, b=ticks to the finale */
+    public static final int STARS = 41;
+    /** falling star from pos to vec: a=size */
+    public static final int COMET = 42;
+
     public static final Type<FxPayload> TYPE = new Type<>(KatanasLendarias.id("fx"));
 
     public static final StreamCodec<ByteBuf, FxPayload> CODEC = StreamCodec.of((buf, p) -> {

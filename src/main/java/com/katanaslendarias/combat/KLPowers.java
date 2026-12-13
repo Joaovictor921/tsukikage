@@ -161,6 +161,7 @@ public final class KLPowers {
                     case VENOM -> toxicPool(p, level);
                     case LUNAR -> moonBeam(p, level);
                     case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.powerA(p, level, t);
+                    case SUMI, ITO, HOSHI -> KLTrio.powerA(p, level, t);
                 }
             }
             default -> {
@@ -187,6 +188,7 @@ public final class KLPowers {
                     case VENOM -> serpentBite(p, level);
                     case LUNAR -> lunarEclipse(p, level);
                     case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.powerB(p, level, t);
+                    case SUMI, ITO, HOSHI -> KLTrio.powerB(p, level, t);
                 }
             }
         }

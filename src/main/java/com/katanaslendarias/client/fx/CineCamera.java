@@ -234,6 +234,23 @@ public final class CineCamera {
                 shot(h, f * 0.6, (u, t) -> around(150 - 60 * u, 30 - 6 * u, 5 + 3 * u), (u, t) -> target.add(0, 5, 0), 66, 56);
                 shot(f * 0.6, f + 40, (u, t) -> around(250 + 20 * u, 46, 26), (u, t) -> target.add(0, 4, 0), 62, 54);
             }
+            case SUMI -> {
+                // inside the strokes, then from above: a page of calligraphy
+                shot(h, f * 0.42, (u, t) -> around(150 - 60 * u, 22 - 3 * u, 5 + 3 * u), (u, t) -> target.add(0, 4.5, 0), 80, 72);
+                free(f * 0.42, f * 0.76, (u, t) -> around(80 + 50 * u, 13, 27 - 5 * u), (u, t) -> target.add(0, 1, 0), 74, 68, 0);
+                shot(f * 0.76, f + 40, (u, t) -> around(200 + 16 * u, 26, 7), (u, t) -> target.add(0, 5, 0), 74, 64);
+            }
+            case ITO -> {
+                shot(h, f * 0.4, (u, t) -> around(140 - 40 * u, 12, 1.8), (u, t) -> target.add(0, 7 + 4 * u, 0), 88, 78);
+                free(f * 0.4, f * 0.78, (u, t) -> around(70 + 60 * u, 17 - 3 * u, 9 + 2 * u), (u, t) -> target.add(0, 6, 0), 72, 60, 0);
+                shot(f * 0.78, f + 40, (u, t) -> around(185 + 10 * u, 28, 7), (u, t) -> target.add(0, 7, 0), 70, 62);
+            }
+            case HOSHI -> {
+                // up from the caster to the sky, where the figure is being drawn; then the rain, then the last star
+                shot(h, f * 0.40, (u, t) -> around(8 - 16 * u, 24 - 4 * u, 2), (u, t) -> target.add(dir.scale(22)).add(0, 12 + 28 * u, 0), 84, 78);
+                free(f * 0.40, f * 0.74, (u, t) -> around(40 + 45 * u, 36, 17), (u, t) -> target.add(0, 8, 0), 78, 70, 0);
+                shot(f * 0.74, f + 40, (u, t) -> around(-10 + 12 * u, 46, 4), (u, t) -> target.add(0, 22 - 10 * u, 0), 88, 78);
+            }
             case SAKURA -> {
                 // among the petals at the roots, then out to see the whole tree
                 shot(h, f * 0.5, (u, t) -> around(150 - 50 * u, 17 - 3 * u, 2.2), (u, t) -> target.add(0, 6 + 8 * u, 0), 84, 76);

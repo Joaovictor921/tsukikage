@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "katanaslendarias:legendary_core"
+ },
+ "base": {
+  "item": "katanaslendarias:raijin_chestplate"
+ },
+ "addition": {
+  "item": "minecraft:totem_of_undying"
+ },
+ "result": {
+  "id": "katanaslendarias:amaterasu_chestplate",
+  "count": 1
+ }
+}

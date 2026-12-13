@@ -604,6 +604,10 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                     camera(power % 2 == 0 ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
                     dummies();
                 });
+                if (set.equals("amaterasu") && power == 2) {
+                    // through the eyes of the player: the target is seen, the mirror is not in the way
+                    at(start - 3, () -> camera(CameraType.FIRST_PERSON));
+                }
                 at(start, () -> server(sp -> com.katanaslendarias.combat.ArmorPowers.use(sp, power)));
                 for (int i = 0; i < when.length; i++) {
                     final int m = i;

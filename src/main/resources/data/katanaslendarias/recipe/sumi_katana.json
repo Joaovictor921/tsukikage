@@ -1,0 +1,36 @@
+{
+ "neoforge:conditions": [
+  {
+   "type": "neoforge:not",
+   "value": {
+    "type": "neoforge:mod_loaded",
+    "modid": "vanguard"
+   }
+  }
+ ],
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  " AX",
+  "ACA",
+  "HA "
+ ],
+ "key": {
+  "X": {
+   "item": "minecraft:glow_ink_sac"
+  },
+  "C": {
+   "item": "minecraft:diamond_block"
+  },
+  "A": {
+   "item": "minecraft:ink_sac"
+  },
+  "H": {
+   "item": "minecraft:breeze_rod"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:sumi_katana",
+  "count": 1
+ }
+}

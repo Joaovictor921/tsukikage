@@ -220,6 +220,9 @@ public final class KLTerrain {
         Block[] m = switch (t) {
             case FROST -> new Block[] {Blocks.PACKED_ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.SNOW_BLOCK};
             case CRYSTAL -> new Block[] {Blocks.AMETHYST_BLOCK, Blocks.AMETHYST_BLOCK, Blocks.CALCITE, Blocks.SMOOTH_BASALT};
+            case SUMI -> new Block[] {Blocks.COAL_BLOCK, Blocks.BLACK_CONCRETE_POWDER, Blocks.BLACKSTONE, Blocks.COARSE_DIRT};
+            case ITO -> new Block[] {Blocks.RED_TERRACOTTA, Blocks.COARSE_DIRT, Blocks.RED_NETHER_BRICKS, Blocks.STONE};
+            case HOSHI -> new Block[] {Blocks.CRYING_OBSIDIAN, Blocks.SMOOTH_BASALT, Blocks.CALCITE, Blocks.DEEPSLATE, Blocks.TUFF};
             case SAKURA -> new Block[] {Blocks.MOSS_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT};
             case CHRONO -> new Block[] {Blocks.DEEPSLATE, Blocks.SMOOTH_BASALT, Blocks.CUT_SANDSTONE, Blocks.TUFF, Blocks.OXIDIZED_COPPER};
             case NATURE -> new Block[] {Blocks.MOSS_BLOCK, Blocks.ROOTED_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL};

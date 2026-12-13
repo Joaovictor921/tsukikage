@@ -22,7 +22,8 @@ public final class KLSounds {
         CRYSTAL = reg("crystal", 128), VENOM = reg("venom", 128), RISER = reg("riser", 160),
         HIT = reg("katana_hit", 0), CLOTH = reg("cloth", 0), STEP = reg("step_hard", 0), FIRE_WHOOSH = reg("fire_whoosh", 96), PETALS = reg("petals", 96), PETAL_BURST = reg("petal_burst", 96),
         BELL_BIG = reg("bell_big", 256), BELL = reg("bell_mid", 96), BELL_SMALL = reg("bell_small", 32), BELL_HUM = reg("bell_hum", 128), PHOENIX = reg("phoenix_cry", 192),
-        TICK = reg("clock_tick", 96), GEARS = reg("gears", 96), REWIND = reg("rewind", 96);
+        TICK = reg("clock_tick", 96), GEARS = reg("gears", 96), REWIND = reg("rewind", 96),
+        BRUSH = reg("brush", 96), INK_SPLASH = reg("ink_splash", 96), THREAD = reg("thread", 96), SNAP = reg("thread_snap", 96), STAR_HIT = reg("star_hit", 96), HOWL = reg("wolf_howl", 96), TAIKO = reg("taiko", 64);
 
     private KLSounds() {
     }

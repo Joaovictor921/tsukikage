@@ -94,17 +94,17 @@ public class HipLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
             return;
         }
         float t = p.tickCount + partial;
-        boolean dragon = s == ArmorSet.RYUJIN, crow = s == ArmorSet.TENGU;
-        float speed = dragon ? 0.39F : crow ? 0.57F : 0.8F, span = dragon ? 2.5F : crow ? 1.75F : 1.25F;
+        boolean dragon = s == ArmorSet.RYUJIN, crow = s == ArmorSet.TENGU, sun = s == ArmorSet.AMATERASU;
+        float speed = dragon ? 0.39F : sun ? 0.48F : crow ? 0.57F : 0.8F, span = dragon ? 2.5F : sun ? 2.15F : crow ? 1.75F : 1.25F;
         boolean gliding = p.getDeltaMovement().horizontalDistance() > 0.35;
         float flap = Mth.sin(t * speed) * (gliding ? 0.22F : 0.48F);
         // real feathers are solid and lit like the body (shader packs drop dark translucent ones), the wings of light glow
         var tex = KatanasLendarias.id("textures/fx/" + (dragon ? "membrane" : "feather") + ".png");
-        VertexConsumer v = buffer.getBuffer(dragon ? RenderType.entityTranslucentEmissive(tex) : RenderType.entityCutoutNoCull(tex));
+        VertexConsumer v = buffer.getBuffer(dragon || sun ? RenderType.entityTranslucentEmissive(tex) : RenderType.entityCutoutNoCull(tex));
         int lit = crow ? light : LightTexture.FULL_BRIGHT;
         Matrix4f m = pose.last().pose();
-        int[] c = dragon ? new int[] {70, 235, 215} : crow ? new int[] {74, 66, 84} : new int[] {190, 238, 255};
-        int alpha = dragon ? 205 : 255;
+        int[] c = dragon ? new int[] {70, 235, 215} : crow ? new int[] {74, 66, 84} : sun ? new int[] {255, 214, 112} : new int[] {190, 238, 255};
+        int alpha = dragon ? 205 : sun ? 240 : 255;
         for (int side = -1; side <= 1; side += 2) {
             if (dragon) {
                 // two bent panels: shoulder to wrist, wrist to tip
@@ -114,7 +114,7 @@ public class HipLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
                 panel(v, m, wrist, tip, 0.46F, 1, span * 0.78F, span * 0.2F, c, alpha);
                 continue;
             }
-            int n = crow ? 9 : 7;
+            int n = sun ? 11 : crow ? 9 : 7;
             for (int i = 0; i < n; i++) {
                 float k = i / (float) (n - 1), lag = Mth.sin(t * speed - k * 0.9F) * (gliding ? 0.2F : 0.45F);
                 float ang = 0.75F - k * 1.75F + lag, len = span * (1 - 0.42F * k), w = span * 0.085F;

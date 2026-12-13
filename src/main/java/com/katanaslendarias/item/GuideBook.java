@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /** Every player gets a guide book the first time they join a world. */
 @EventBusSubscriber(modid = KatanasLendarias.MODID)
 public final class GuideBook {
-    private static final String GIVEN = "katanaslendarias_book_v6";
+    private static final String GIVEN = "katanaslendarias_book_v7";
 
     /** how each katana is forged: tier 1 crafting, tier 2 upgrade of a tier-1 katana, tier 3 upgrade of a tier-2 katana */
     private record Recipe(Theme theme, int tier, Theme base, String[] vanilla, String vanguard) {
@@ -55,6 +55,9 @@ public final class GuideBook {
         new Recipe(Theme.BELL, 2, Theme.SAKURA, new String[] {"bell"}, "vanguard:golden_tribute"),
         new Recipe(Theme.PHOENIX, 3, Theme.BELL, new String[] {"totem_of_undying"}, "vanguard:star_spoils"),
         new Recipe(Theme.CHRONO, 3, Theme.BELL, new String[] {"clock"}, "vanguard:mini_galaxy"),
+        new Recipe(Theme.SUMI, 1, null, new String[] {"glow_ink_sac", "diamond_block", "ink_sac", "breeze_rod"}, null),
+        new Recipe(Theme.ITO, 2, Theme.SUMI, new String[] {"cobweb"}, "vanguard:captured_soul"),
+        new Recipe(Theme.HOSHI, 3, Theme.ITO, new String[] {"spyglass"}, "vanguard:cosmic_staff"),
     };
 
     private GuideBook() {
@@ -119,9 +122,10 @@ public final class GuideBook {
         }
         pages.add(Filterable.passThrough(t("§l§6Armaduras§r\n\nVista as 4 peças para ter os poderes.\n\n§2Z H J I§r  Poderes 1 a 4\n\n§2★§r 2 poderes\n§6★★§r 3 poderes\n§5★★★§r 4 poderes\n\nCada poder tem a própria recarga: quanto mais forte, mais demora.")));
         pages.add(Filterable.passThrough(t("§l§6Forjar armaduras§r\n\n§2★§r Bancada: peça de diamante no meio e os materiais em volta.\n\n§6★★§r Ferraria: molde de netherite + peça ★ + material.\n\n§5★★★§r Ferraria: Núcleo Lendário + peça ★★ + material.")));
-        String[][] mats = {{"phantom_membrane", "feather"}, {"ender_pearl", "iron_ingot"}, {"turtle_scute", "leather"}, {"wither_skeleton_skull"}, {"netherite_ingot"}, {"echo_shard"}, {"dragon_breath"}, {"end_crystal"}, {"netherite_block"}};
+        String[][] mats = {{"phantom_membrane", "feather"}, {"ender_pearl", "iron_ingot"}, {"turtle_scute", "leather"}, {"wither_skeleton_skull"}, {"netherite_ingot"}, {"echo_shard"}, {"dragon_breath"}, {"end_crystal"}, {"netherite_block"},
+            {"bone_block", "leather"}, {"lightning_rod"}, {"totem_of_undying"}};
         com.katanaslendarias.armor.ArmorSet[] base = {null, null, null, com.katanaslendarias.armor.ArmorSet.TSUBAME, com.katanaslendarias.armor.ArmorSet.KAME, com.katanaslendarias.armor.ArmorSet.KIRI,
-            com.katanaslendarias.armor.ArmorSet.TENGU, com.katanaslendarias.armor.ArmorSet.KITSUNE, com.katanaslendarias.armor.ArmorSet.ONI};
+            com.katanaslendarias.armor.ArmorSet.TENGU, com.katanaslendarias.armor.ArmorSet.KITSUNE, com.katanaslendarias.armor.ArmorSet.ONI, null, com.katanaslendarias.armor.ArmorSet.OKAMI, com.katanaslendarias.armor.ArmorSet.RAIJIN};
         for (com.katanaslendarias.armor.ArmorSet a : com.katanaslendarias.armor.ArmorSet.values()) {
             String key = "armor.katanaslendarias." + a.id(), stars = a.tier == 1 ? "§2★" : a.tier == 2 ? "§6★★" : "§5★★★";
             MutableComponent page = Component.empty().append(Component.translatable(key).withStyle(st -> st.withBold(true))).append(t("\n" + stars + "§r\n"));

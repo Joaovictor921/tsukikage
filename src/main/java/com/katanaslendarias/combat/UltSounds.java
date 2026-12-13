@@ -33,7 +33,7 @@ final class UltSounds {
             case INFERNO, DRAGON, PHOENIX -> KLSounds.FIRESTORM;
             case FROST, WIND -> KLSounds.BLIZZARD;
             case STORM, PURPLE, ATOMIC -> KLSounds.ELECTRIC;
-            case SHADOW, CRIMSON, SILENT -> KLSounds.DREAD;
+            case SHADOW, CRIMSON, SILENT, ITO -> KLSounds.DREAD;
             case NATURE -> KLSounds.FOREST;
             case CRYSTAL -> KLSounds.CRYSTAL;
             case VENOM -> KLSounds.VENOM;
@@ -41,6 +41,8 @@ final class UltSounds {
             case SAKURA -> KLSounds.PETALS;
             case BELL -> KLSounds.BELL_HUM;
             case CHRONO -> KLSounds.GEARS;
+            case SUMI -> KLSounds.SPECTER;
+            case HOSHI -> KLSounds.CRYSTAL;
             default -> null;  // sun, moon and tide have a score of their own
         };
         if (bed != null) {
@@ -63,6 +65,19 @@ final class UltSounds {
                 at(l, 0, c, KLSounds.PETAL_BURST, 7, 0.7F);
                 at(l, 1, c, KLSounds.CUT_GIANT, 6, 0.9F);
                 at(l, 14, c, KLSounds.PETALS, 4, 0.9F);
+            }
+            case SUMI -> {
+                at(l, 0, c, KLSounds.CUT_GIANT, 7, 0.75F);
+                at(l, 3, c, KLSounds.WAVE, 3, 1.5F);
+            }
+            case ITO -> {
+                at(l, 0, c, KLSounds.SWORD_GIANT, 5, 0.9F);
+                at(l, 2, c, KLSounds.SNAP, 5, 0.8F);
+            }
+            case HOSHI -> {
+                at(l, 0, c, KLSounds.NOVA, 9, 1.05F);
+                at(l, 1, c, KLSounds.STAR_HIT, 8, 0.55F);
+                at(l, 8, c, KLSounds.CRYSTAL, 5, 0.7F);
             }
             case BELL -> at(l, 0, c, KLSounds.MOON_HIT, 5, 1.2F);
             case CHRONO -> {

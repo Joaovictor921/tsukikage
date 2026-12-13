@@ -2,7 +2,7 @@
 
 ![Tsukikage](docs/banner.png)
 
-Addon para **Epic Fight** (NeoForge **1.21.1**) com 25 katanas lendárias em 3D e nove armaduras samurai, combos com animações no estilo do sistema de postura do Vanguard, efeitos visuais próprios (sem partículas vanilla) e uma **ultimate** cinematográfica para cada katana.
+Addon para **Epic Fight** (NeoForge **1.21.1**) com 28 katanas lendárias em 3D e doze armaduras samurai, combos com animações no estilo do sistema de postura do Vanguard, efeitos visuais próprios (sem partículas vanilla) e uma **ultimate** cinematográfica para cada katana.
 
 | Katana | Habilidade inata | Ultimate (tecla **V**) |
 |---|---|---|
@@ -141,3 +141,23 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Sons mais realistas**: saque, bainha, cortes, passos, tecido, rugidos e asas foram refeitos, e cada som agora toca junto com gravações reais que o Minecraft e o Epic Fight já trazem (nenhum arquivo deles é copiado). Os bipes do Minecraft saíram dos poderes.
 - **Mais força**: o bônus de dano das katanas passou para ★ +9, ★★ +14 e ★★★ +20, e cada peça de armadura corta 7%, 9,5% ou 12,5% de todo golpe.
 - Corrigido: em alguns poderes (Vento, Maré, Lunar) e habilidades inatas (Infernal, Maré, Dragão, Veneno, Lunar) o corte saía invisível ou gigante.
+
+## Novidades da 1.7.0
+- **Três armaduras novas**, uma por estrela, com modelo, animações e sons próprios:
+
+| Armadura | Poderes (Z, H, J, I) e recarga | Passivo |
+|---|---|---|
+| ★ do Lobo | Bote do Lobo (2,5 s), Alcateia (30 s) | Velocidade, visão noturna |
+| ★★ de Raijin | Passo do Trovão (3 s), Tambores de Raijin (13 s), Corpo Elétrico (21 s) | Velocidade II, Pressa, imune a raios |
+| ★★★ de Amaterasu | Ascensão Solar (20 s), Espelho de Yata (16 s), Chamas Negras (13 s), Amanhecer (26 s) | Imune a fogo, sem dano de queda; de dia, Força II e Regeneração |
+
+- **Três katanas novas**:
+
+| Katana | B | N | Habilidade inata | Ultimate | Efeito próprio |
+|---|---|---|---|---|---|
+| ★ Tinta | Uma pincelada que corta e cega | Mancha de tinta: cega todos e te esconde | Círculo de Um Só Fôlego | Poema da Morte | O 3º golpe no mesmo alvo estoura em tinta |
+| ★★ Fio do Destino | Laça os inimigos e puxa até você | Teia que prende e depois corta | Fio Vermelho | Teia do Destino | O dano passa para o inimigo mais próximo |
+| ★★★ Constelação | Nove cometas | Teleporte de até 26 blocos | Corte Estelar | A Última Constelação | Chance de uma estrela cair no alvo, maior à noite |
+
+- **Receitas das armaduras**: Lobo na bancada (peça de diamante, 4 blocos de osso e 4 couros); Raijin ← Lobo + para-raios; Amaterasu ← Raijin + Totem da Imortalidade e Núcleo Lendário.
+- **Receitas das katanas**: Tinta na bancada (bolsa de tinta brilhante, bloco de diamante, bolsas de tinta e vara de breeze); Fio do Destino ← Tinta + teia de aranha; Constelação ← Fio do Destino + luneta e Núcleo Lendário.

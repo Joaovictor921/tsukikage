@@ -50,6 +50,10 @@ public final class KLItems {
     public static final DeferredItem<KatanaItem> BELL_KATANA = katana("bell_katana", Theme.BELL, 10, -2.4F);
     public static final DeferredItem<KatanaItem> PHOENIX_KATANA = katana("phoenix_katana", Theme.PHOENIX, 12, -2.1F);
     public static final DeferredItem<KatanaItem> CHRONO_KATANA = katana("chrono_katana", Theme.CHRONO, 11, -2.0F);
+    /** ink, the red thread of fate and the constellation (1.7.0) */
+    public static final DeferredItem<KatanaItem> SUMI_KATANA = katana("sumi_katana", Theme.SUMI, 9, -2.0F);
+    public static final DeferredItem<KatanaItem> ITO_KATANA = katana("ito_katana", Theme.ITO, 9, -1.9F);
+    public static final DeferredItem<KatanaItem> HOSHI_KATANA = katana("hoshi_katana", Theme.HOSHI, 12, -2.1F);
     /** crafting component of the strongest katanas */
     public static final DeferredItem<Item> LEGENDARY_CORE = ITEMS.registerSimpleItem("legendary_core", new Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
 
@@ -85,6 +89,9 @@ public final class KLItems {
             out.accept(BELL_KATANA.get());
             out.accept(PHOENIX_KATANA.get());
             out.accept(CHRONO_KATANA.get());
+            out.accept(SUMI_KATANA.get());
+            out.accept(ITO_KATANA.get());
+            out.accept(HOSHI_KATANA.get());
             out.accept(LEGENDARY_CORE.get());
         })
         .build());

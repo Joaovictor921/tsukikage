@@ -10,7 +10,7 @@ logoFile="tsukikage_logo.png"
 logoBlur=true
 authors="Katanas Lendarias"
 description='''
-25 katanas e 9 armaduras samurai para o Epic Fight, com bainha, poderes proprios e ultimates de cinema.
+28 katanas e 12 armaduras samurai para o Epic Fight, com bainha, poderes proprios e ultimates de cinema.
 '''
 
 [[dependencies.${mod_id}]]

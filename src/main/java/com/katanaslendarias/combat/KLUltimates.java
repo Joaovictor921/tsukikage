@@ -104,7 +104,8 @@ public final class KLUltimates {
         return t != Theme.STORM && t != Theme.FROST && t != Theme.INFERNO && t != Theme.WIND && t != Theme.TIDE
             && t != Theme.SHADOW && t != Theme.NATURE && t != Theme.DRAGON
             && t != Theme.CRYSTAL && t != Theme.VENOM && t != Theme.LUNAR && t != Theme.GRAVITY
-            && t != Theme.SAKURA && t != Theme.BELL && t != Theme.PHOENIX && t != Theme.CHRONO;  // the rest have a God Wand skill
+            && t != Theme.SAKURA && t != Theme.BELL && t != Theme.PHOENIX && t != Theme.CHRONO
+            && t != Theme.SUMI && t != Theme.ITO && t != Theme.HOSHI;  // the rest have a God Wand skill
     }
 
     /** where the locked-on enemy is while an ultimate is running, else null */
@@ -292,6 +293,9 @@ public final class KLUltimates {
             case BELL -> { anim = KLAnimations.ULT_BELL; ticks = 185; }
             case PHOENIX -> { anim = KLAnimations.ULT_PHOENIX; ticks = 205; }
             case CHRONO -> { anim = KLAnimations.ULT_CHRONO; ticks = 185; }
+            case SUMI -> { anim = KLAnimations.ULT_SUMI; ticks = 185; }
+            case ITO -> { anim = KLAnimations.ULT_ITO; ticks = 185; }
+            case HOSHI -> { anim = KLAnimations.ULT_HOSHI; ticks = 205; }
             default -> { anim = KLAnimations.ULT_STORM; ticks = 164; }
         }
         pd.putLong(UNTIL, sp.level().getGameTime() + ticks);
@@ -326,6 +330,8 @@ public final class KLUltimates {
             case TITAN -> 6.4 + Math.max(3, at.distanceTo(sp.position()) / 4.0) / 20.0;
             case DRAGON -> 7.2 + 0.4;
             case PHOENIX -> 7.3;
+            case HOSHI -> 7.0;
+            case ITO -> 6.4 + 0.2;
             case LUNAR -> 5.4;
             default -> 6.4;
         };

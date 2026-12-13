@@ -1,0 +1,25 @@
+{
+ "neoforge:conditions": [
+  {
+   "type": "neoforge:not",
+   "value": {
+    "type": "neoforge:mod_loaded",
+    "modid": "vanguard"
+   }
+  }
+ ],
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "katanaslendarias:legendary_core"
+ },
+ "base": {
+  "item": "katanaslendarias:ito_katana"
+ },
+ "addition": {
+  "item": "minecraft:spyglass"
+ },
+ "result": {
+  "id": "katanaslendarias:hoshi_katana",
+  "count": 1
+ }
+}

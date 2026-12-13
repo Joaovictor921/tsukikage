@@ -112,6 +112,12 @@ public final class FxClient {
             case FxPayload.SPECTER -> Real.add(new ArmorFx.Specter(p.pos(), p.vec(), (int) p.a(), p.b() > 0, life));
             case FxPayload.SHELL -> Real.add(new ArmorFx.Shell(p.pos(), (int) p.a(), p.b(), t, life));
             case FxPayload.SOL -> Real.add(new RealFx.Sol(p.pos(), p.vec(), p.a(), p.b(), life));
+            case FxPayload.MIRROR -> Real.add(new TrioFx.Mirror(p.pos(), (int) p.a(), p.b(), life));
+            case FxPayload.DARKFIRE -> Real.add(new TrioFx.DarkFire(p.pos(), (int) p.a(), p.b(), life));
+            case FxPayload.INK -> Real.add(new TrioFx.Ink(p.pos(), p.vec(), p.a(), (int) p.b(), life));
+            case FxPayload.THREADS -> Real.add(new TrioFx.Threads(p.pos(), p.a(), p.b(), life));
+            case FxPayload.STARS -> Real.add(new TrioFx.Stars(p.pos(), p.vec(), p.a(), (int) p.b(), life));
+            case FxPayload.COMET -> Real.add(new TrioFx.Comet(p.pos(), p.vec(), p.a(), life));
             case FxPayload.BLOSSOM -> Real.add(new KatanaFx.Petals(p.pos(), p.vec(), p.a(), p.b(), life));
             case FxPayload.TREE -> Real.add(new KatanaFx.Tree(p.pos(), p.a(), life));
             case FxPayload.BRONZE -> Real.add(new KatanaFx.Bell(p.pos(), p.vec(), p.a(), life));

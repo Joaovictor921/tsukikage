@@ -88,7 +88,7 @@ public final class KLAnimations {
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_DRAGON;
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_CRYSTAL;
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_VENOM;
-    public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_LUNAR, ULT_SAKURA, ULT_BELL, ULT_PHOENIX, ULT_CHRONO;
+    public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_LUNAR, ULT_SAKURA, ULT_BELL, ULT_PHOENIX, ULT_CHRONO, ULT_SUMI, ULT_ITO, ULT_HOSHI;
     public static final java.util.Map<com.katanaslendarias.item.Theme, AnimationManager.AnimationAccessor<AttackAnimation>> INNATE =
         new java.util.EnumMap<>(com.katanaslendarias.item.Theme.class);
     public static AnimationManager.AnimationAccessor<AttackAnimation> GW_SINGULARITY;
@@ -162,7 +162,8 @@ public final class KLAnimations {
         TSUKUYOMI_TIME = power(builder, "tsukuyomi_time");
         SHOGUN = power(builder, "shogun");
         SHOGUN_GUARD = power(builder, "shogun_guard");
-        for (String n : new String[] {"tsubame_dash", "kiri_veil", "kame_spin", "tengu_feathers", "tengu_gale", "oni_roar", "oni_fist", "kitsune_flames", "kitsune_illusion", "ryujin_storm", "ryujin_scales", "tsukuyomi_blades", "tsukuyomi_rewind", "shogun_rush", "shogun_spears"}) {
+        for (String n : new String[] {"tsubame_dash", "kiri_veil", "kame_spin", "tengu_feathers", "tengu_gale", "oni_roar", "oni_fist", "kitsune_flames", "kitsune_illusion", "ryujin_storm", "ryujin_scales", "tsukuyomi_blades", "tsukuyomi_rewind", "shogun_rush", "shogun_spears",
+            "okami_pounce", "okami_howl", "raijin_step", "raijin_drums", "raijin_body", "amaterasu_rise", "amaterasu_mirror", "amaterasu_flames", "amaterasu_dawn"}) {
             ARMS.put(n, power(builder, n));
         }
         FLY_HOVER = builder.nextAccessor("biped/armor/fly_hover", accessor -> new StaticAnimation(0.3F, true, accessor, Armatures.BIPED));
@@ -417,6 +418,9 @@ public final class KLAnimations {
         ULT_BELL = ult(builder, "biped/skill/ult_bell", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.BELL, 9, 0.6F, 6.4F));
         ULT_PHOENIX = ult(builder, "biped/skill/ult_phoenix", root, 7.1F, 7.3F, 9.6F, 10.0F, false, sig(com.katanaslendarias.item.Theme.PHOENIX, 12, 0.46F, 7.3F));
         ULT_CHRONO = ult(builder, "biped/skill/ult_chrono", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.CHRONO, 12, 0.45F, 6.4F));
+        ULT_SUMI = ult(builder, "biped/skill/ult_sumi", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.SUMI, 12, 0.45F, 6.4F));
+        ULT_ITO = ult(builder, "biped/skill/ult_ito", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.ITO, 10, 0.52F, 6.4F));
+        ULT_HOSHI = ult(builder, "biped/skill/ult_hoshi", root, 6.8F, 7.0F, 9.6F, 10.0F, false, sig(com.katanaslendarias.item.Theme.HOSHI, 14, 0.42F, 7.0F));
 
         // one innate per newer katana: (theme, clip copy, antic, pre-delay, contact, recovery, joint, collider)
         Object[][] innate = {
@@ -440,6 +444,9 @@ public final class KLAnimations {
             {com.katanaslendarias.item.Theme.BELL, 0.70F, 0.72F, 0.86F, 1.30F, root, ColliderPreset.BATTOJUTSU},
             {com.katanaslendarias.item.Theme.PHOENIX, 0.48F, 0.50F, 0.62F, 1.10F, root, ColliderPreset.BATTOJUTSU_DASH},
             {com.katanaslendarias.item.Theme.CHRONO, 0.46F, 0.48F, 0.62F, 1.15F, root, ColliderPreset.BATTOJUTSU},
+            {com.katanaslendarias.item.Theme.SUMI, 0.40F, 0.42F, 0.58F, 1.10F, root, ColliderPreset.BATTOJUTSU},
+            {com.katanaslendarias.item.Theme.ITO, 0.48F, 0.50F, 0.64F, 1.30F, root, ColliderPreset.BATTOJUTSU_DASH},
+            {com.katanaslendarias.item.Theme.HOSHI, 0.30F, 0.32F, 0.50F, 1.20F, root, ColliderPreset.BATTOJUTSU},
             {com.katanaslendarias.item.Theme.LUNAR, 1.18F, 1.20F, 1.34F, 2.10F, root, ColliderPreset.BATTOJUTSU},
         };
         for (Object[] d : innate) {

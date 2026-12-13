@@ -37,7 +37,7 @@ public final class Real {
 
     static final ResourceLocation MOON = tex("moon"), ROCK = tex("rock"), LAVA = tex("lava"), PLASMA = tex("plasma"), SCALES = tex("scales"),
         WATER = tex("water"), DISC = tex("disc"), PUFFS = tex("puffs"), PLANET = tex("planet"), ICE = tex("ice"),
-        PETAL = tex("petal"), BARK = tex("bark"), BRONZE = tex("bronze"), FEATHER = tex("flame_feather"), CLOCK = tex("clock"), BRASS = tex("brass");
+        PETAL = tex("petal"), BARK = tex("bark"), BRONZE = tex("bronze"), FEATHER = tex("flame_feather"), CLOCK = tex("clock"), BRASS = tex("brass"), INK = tex("ink"), MIRROR = tex("mirror");
 
     private Real() {
     }
@@ -144,6 +144,9 @@ public final class Real {
             case 26 -> new Style(rgb(0.93, 0.86, 0.72), rgb(0.72, 0.62, 0.46), rgb(0.26, 0.22, 0.17), rgb(0.74, 0.68, 0.56), rgb(0.6, 0.52, 0.4));
             case 27 -> new Style(rgb(1, 0.82, 0.4), rgb(1, 0.4, 0.05), rgb(0.12, 0.08, 0.06), rgb(0.6, 0.46, 0.36), rgb(0.55, 0.43, 0.34));
             case 28 -> new Style(rgb(0.85, 1, 0.97), rgb(0.35, 0.8, 0.78), rgb(0.1, 0.15, 0.17), rgb(0.62, 0.72, 0.72), rgb(0.55, 0.55, 0.5));
+            case 29 -> new Style(rgb(0.30, 0.31, 0.36), rgb(0.10, 0.10, 0.13), rgb(0.012, 0.012, 0.02), rgb(0.15, 0.15, 0.18), rgb(0.12, 0.12, 0.14));
+            case 30 -> new Style(rgb(1, 0.55, 0.5), rgb(0.85, 0.06, 0.08), rgb(0.12, 0.03, 0.04), rgb(0.55, 0.28, 0.28), rgb(0.5, 0.36, 0.34));
+            case 31 -> new Style(rgb(0.85, 0.94, 1), rgb(0.3, 0.5, 1), rgb(0.08, 0.1, 0.2), rgb(0.55, 0.62, 0.8), rgb(0.5, 0.52, 0.6));
             // meteors
             case 99 -> new Style(rgb(1, 0.82, 0.5), rgb(0.95, 0.36, 0.08), rgb(0.15, 0.14, 0.14), rgb(0.74, 0.71, 0.68), rgb(0.64, 0.6, 0.55));
             default -> new Style(rgb(1, 0.78, 0.36), rgb(0.95, 0.3, 0.05), rgb(0.1, 0.09, 0.085), rgb(0.5, 0.46, 0.42), dust);

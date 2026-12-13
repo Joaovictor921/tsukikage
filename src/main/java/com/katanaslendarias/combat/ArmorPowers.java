@@ -82,7 +82,7 @@ public final class ArmorPowers {
     }
 
     /** farthest free spot along the look, or null */
-    private static Vec3 spot(ServerPlayer p, double reach) {
+    static Vec3 spot(ServerPlayer p, double reach) {
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         HitResult hit = p.level().clip(new ClipContext(eye, eye.add(look.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         double max = hit.getLocation().distanceTo(eye);
@@ -109,7 +109,7 @@ public final class ArmorPowers {
         if (KLUltimates.inUltimate(p)) {
             return;
         }
-        if (Samurai.state(p).flight >= 0 && i == 0 && (s == ArmorSet.TSUBAME || s == ArmorSet.TENGU || s == ArmorSet.RYUJIN)) {
+        if (Samurai.state(p).flight >= 0 && i == 0 && s.flies()) {
             land(p);
             return;
         }
@@ -129,6 +129,8 @@ public final class ArmorPowers {
             case RYUJIN -> i == 0 ? fly(p, level, s, KLAnimations.RYUJIN, 300, 40, 1.1) : i == 1 ? breath(p, level) : i == 2 ? ArmorArts.storm(p, level) : ArmorArts.scales(p, level);
             case TSUKUYOMI -> i == 0 ? blink(p, level, s, KLAnimations.TSUKUYOMI, 48) : i == 1 ? stopTime(p, level) : i == 2 ? ArmorArts.moonBlades(p, level) : ArmorArts.rewind(p, level);
             case SHOGUN -> i == 0 ? specter(p, level) : i == 1 ? guard(p, level) : i == 2 ? ArmorArts.rush(p, level) : ArmorArts.spears(p, level);
+            case OKAMI, RAIJIN -> ArmorTrio.use(p, level, s, i);
+            case AMATERASU -> i == 0 ? fly(p, level, s, KLAnimations.ARMS.get("amaterasu_rise"), 200, 28, 1.0) : ArmorTrio.use(p, level, s, i);
         };
         if (done) {
             p.getPersistentData().putLong(key, now + s.cooldown[i]);
@@ -147,6 +149,9 @@ public final class ArmorPowers {
             fx(level, SPIRAL, p.position(), UP, 2.2F, 0, t, 30);
         } else if (s == ArmorSet.TENGU) {
             fx(level, SPIRAL, p.position(), UP, 1.4F, 0, t, 20);
+        } else if (s == ArmorSet.AMATERASU) {
+            sound(level, p.position(), KLSounds.SUN_RISE.get(), 1.6F, 1.5F);
+            fx(level, SPIRAL, p.position(), UP, 1.8F, 0, t, 24);
         }
         KLPowers.later(level, wait, () -> {
             if (!p.isAlive() || ArmorSet.worn(p) != s) {
@@ -165,7 +170,7 @@ public final class ArmorPowers {
             Vec3 f = flat(p).scale(s == ArmorSet.TSUBAME ? 0.7 : 0.25);
             launch(p, f.x, jump, f.z);
             p.getAbilities().flying = true;
-            p.getAbilities().setFlyingSpeed(s == ArmorSet.RYUJIN ? 0.085F : s == ArmorSet.TENGU ? 0.065F : 0.055F);
+            p.getAbilities().setFlyingSpeed(s == ArmorSet.RYUJIN ? 0.085F : s == ArmorSet.AMATERASU ? 0.075F : s == ArmorSet.TENGU ? 0.065F : 0.055F);
             p.onUpdateAbilities();
             p.getPersistentData().putBoolean(NOFALL, true);
             Samurai.send(p, st);
@@ -528,6 +533,21 @@ public final class ArmorPowers {
                     keep(p, MobEffects.REGENERATION, 0);
                 }
             }
+            case OKAMI -> {
+                keep(p, MobEffects.MOVEMENT_SPEED, 0);
+                keep(p, MobEffects.NIGHT_VISION, 0);
+            }
+            case RAIJIN -> {
+                keep(p, MobEffects.MOVEMENT_SPEED, 1);
+                keep(p, MobEffects.DIG_SPEED, 1);
+            }
+            case AMATERASU -> {
+                keep(p, MobEffects.FIRE_RESISTANCE, 0);
+                if (p.level().isDay()) {
+                    keep(p, MobEffects.DAMAGE_BOOST, 1);
+                    keep(p, MobEffects.REGENERATION, 0);
+                }
+            }
             case SHOGUN -> {
                 keep(p, MobEffects.DAMAGE_BOOST, 1);
                 keep(p, MobEffects.DAMAGE_RESISTANCE, 0);
@@ -541,7 +561,7 @@ public final class ArmorPowers {
     public static void fall(LivingFallEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             ArmorSet s = ArmorSet.worn(p);
-            if (s == ArmorSet.TSUBAME || s == ArmorSet.TENGU || s == ArmorSet.RYUJIN || s == ArmorSet.TSUKUYOMI) {
+            if (s != null && (s.flies() || s == ArmorSet.TSUKUYOMI)) {
                 event.setCanceled(true);
             }
         }

@@ -682,6 +682,76 @@
    }
   ]
  },
+ "brush": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.brush",
+  "sounds": [
+   {
+    "name": "katanaslendarias:brush",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "ink_splash": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.ink_splash",
+  "sounds": [
+   {
+    "name": "katanaslendarias:ink_splash",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "thread": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.thread",
+  "sounds": [
+   {
+    "name": "katanaslendarias:thread",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "thread_snap": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.thread_snap",
+  "sounds": [
+   {
+    "name": "katanaslendarias:thread_snap",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "star_hit": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.star_hit",
+  "sounds": [
+   {
+    "name": "katanaslendarias:star_hit",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "wolf_howl": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.wolf_howl",
+  "sounds": [
+   {
+    "name": "katanaslendarias:wolf_howl",
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "taiko": {
+  "category": "player",
+  "subtitle": "subtitles.katanaslendarias.taiko",
+  "sounds": [
+   {
+    "name": "katanaslendarias:taiko",
+    "attenuation_distance": 96
+   }
+  ]
+ },
  "real/whoosh": {
   "sounds": [
    {
@@ -1432,6 +1502,20 @@
    {
     "name": "minecraft:liquid/lavapop",
     "volume": 2.62,
+    "attenuation_distance": 96
+   }
+  ]
+ },
+ "real/howl": {
+  "sounds": [
+   {
+    "name": "minecraft:mob/wolf/howl1",
+    "volume": 0.41,
+    "attenuation_distance": 96
+   },
+   {
+    "name": "minecraft:mob/wolf/howl2",
+    "volume": 0.36,
     "attenuation_distance": 96
    }
   ]

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "LML",
+  "MDM",
+  "LML"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "M": {
+   "item": "minecraft:bone_block"
+  },
+  "D": {
+   "item": "minecraft:diamond_leggings"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:okami_leggings",
+  "count": 1
+ }
+}

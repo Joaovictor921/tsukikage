@@ -278,6 +278,7 @@ public final class KLInnate {
                 sound(level, p, com.katanaslendarias.registry.KLSounds.CHARGE.get(), 1.5F, 1.8F);
             }
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.strike(e, level, t);
+            case SUMI, ITO, HOSHI -> KLTrio.strike(e, level, t);
             default -> {
             }
         }

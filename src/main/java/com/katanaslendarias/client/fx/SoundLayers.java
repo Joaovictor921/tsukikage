@@ -91,6 +91,13 @@ public final class SoundLayers {
         put("bell_big", "bell 0.7 0.5", "strong 0.5 0.5", "mace 0.35 0.6 0 30");
         put("bell_mid", "bell 0.6 0.6", "strong 0.4 0.6");
         put("clock_tick", "latch 0.35 0.8");
+        put("brush", "whoosh 0.5 0.7");
+        put("ink_splash", "splash 0.5 1.1", "slime 0.5 0.7 2");
+        put("thread", "creak 0.25 1.6 0 34");
+        put("thread_snap", "whoosh_sharp 0.7 1.5", "clash 0.3 1.6");
+        put("star_hit", "glass 0.5 1.1 1", "explode 0.7 0.8", "amethyst 0.6 1.2 3");
+        put("wolf_howl", "howl 1 0.8", "howl 0.5 0.7 12");
+        put("taiko", "slam_light 0.6 0.7", "strong 0.5 0.5");
     }
 
     private SoundLayers() {

@@ -91,6 +91,9 @@ public final class KLSkills {
             {com.katanaslendarias.item.Theme.BELL, "temple_toll", 2.2F},
             {com.katanaslendarias.item.Theme.PHOENIX, "phoenix_dive", 2.4F},
             {com.katanaslendarias.item.Theme.CHRONO, "second_hand", 2.0F},
+            {com.katanaslendarias.item.Theme.SUMI, "ink_circle", 1.8F},
+            {com.katanaslendarias.item.Theme.ITO, "red_string", 1.9F},
+            {com.katanaslendarias.item.Theme.HOSHI, "star_cut", 2.4F},
         };
         for (Object[] d : list) {
             com.katanaslendarias.item.Theme t = (com.katanaslendarias.item.Theme) d[0];

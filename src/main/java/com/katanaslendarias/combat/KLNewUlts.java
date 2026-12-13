@@ -187,6 +187,7 @@ public final class KLNewUlts {
                 sound(level, e.position(), SoundEvents.ENDER_DRAGON_GROWL, 4.0F, 0.8F);
             }
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.start(level, e, c, t);
+            case SUMI, ITO, HOSHI -> KLTrio.start(level, e, c, t);
             default -> {
             }
         }
@@ -213,6 +214,7 @@ public final class KLNewUlts {
             case VENOM -> venomBeat(level, e, c, i);
             case LUNAR -> lunarBeat(level, e, c, i);
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.beat(level, e, c, t, i);
+            case SUMI, ITO, HOSHI -> KLTrio.beat(level, e, c, t, i);
             default -> {
             }
         }
@@ -240,6 +242,7 @@ public final class KLNewUlts {
             case VENOM -> venomEnd(level, e, c);
             case LUNAR -> lunarEnd(level, e, c);
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.finale(level, e, c, t);
+            case SUMI, ITO, HOSHI -> KLTrio.finale(level, e, c, t);
             default -> {
             }
         }
