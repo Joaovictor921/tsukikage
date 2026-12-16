@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NWN",
+  "GEG",
+  "NWN"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:netherite_scrap"
+  },
+  "W": {
+   "item": "minecraft:wither_skeleton_skull"
+  },
+  "G": {
+   "item": "minecraft:gold_block"
+  },
+  "E": {
+   "item": "minecraft:ender_eye"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:shogun_seal",
+  "count": 1
+ }
+}

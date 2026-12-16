@@ -109,7 +109,15 @@ public final class FxClient {
             case FxPayload.HYDRA -> Real.add(new RealHydra(p.pos(), life));
             case FxPayload.CINE -> CineCamera.cue(p);
             case FxPayload.GHOST -> Real.add(new ArmorFx.Ghost(p.pos(), p.vec(), (int) p.a(), com.katanaslendarias.armor.ArmorSet.byId((int) p.b()), t, life));
-            case FxPayload.SPECTER -> Real.add(new ArmorFx.Specter(p.pos(), p.vec(), (int) p.a(), p.b() > 0, life));
+            case FxPayload.SPECTER -> {
+                ArmorFx.Specter sp = new ArmorFx.Specter(p.pos(), p.vec(), (int) p.a(), p.b() > 0, life);
+                if (t == com.katanaslendarias.item.Theme.CRIMSON.ordinal()) {
+                    sp.cr = 1;
+                    sp.cg = 0.22F;
+                    sp.cb = 0.26F;
+                }
+                Real.add(sp);
+            }
             case FxPayload.SHELL -> Real.add(new ArmorFx.Shell(p.pos(), (int) p.a(), p.b(), t, life));
             case FxPayload.SOL -> Real.add(new RealFx.Sol(p.pos(), p.vec(), p.a(), p.b(), life));
             case FxPayload.MIRROR -> Real.add(new TrioFx.Mirror(p.pos(), (int) p.a(), p.b(), life));

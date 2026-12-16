@@ -142,6 +142,16 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Mais força**: o bônus de dano das katanas passou para ★ +9, ★★ +14 e ★★★ +20, e cada peça de armadura corta 7%, 9,5% ou 12,5% de todo golpe.
 - Corrigido: em alguns poderes (Vento, Maré, Lunar) e habilidades inatas (Infernal, Maré, Dragão, Veneno, Lunar) o corte saía invisível ou gigante.
 
+## Novidades da 1.8.0
+- **Primeiro chefe: Kagemaru, o Shogun Caído.** Um samurai gigante (quase 4 blocos) com 900 de vida e barra de chefe. A luta tem três fases:
+  - **Fase 1:** corte relâmpago (iai) que atravessa você, ondas de corte carmesim pelo chão e um salto que cai como meteoro.
+  - **Fase 2, Despertar das Lâminas:** as espadas dele chovem do céu em cima de cada inimigo, e um espectro gigante corta o campo inteiro à frente.
+  - **Fase 3, Lua de Sangue:** o céu escurece, uma lua vermelha nasce atrás dele e ondas de corte saem em todas as direções.
+- **Selo do Shogun Caído:** use no chão para o ritual (três badaladas, pilares de luz, raios) e ele se ergue. Receita: fragmentos de netherite nos cantos, crânios de esqueleto wither em cima e embaixo, blocos de ouro nos lados e um olho do fim no centro.
+- **Santuário Selado:** um templo raro com torii, lanternas e um altar. Aparece sozinho em florestas, planícies, cerejeiras e taigas, e o baú do altar guarda um selo e tesouros.
+- **Recompensa:** 2 Núcleos Lendários, o selo de volta (para lutar de novo) e muita experiência.
+- Nenhum golpe tira mais que 6% da vida dele, então nenhum truque sozinho acaba com a luta.
+
 ## Novidades da 1.7.0
 - **Três armaduras novas**, uma por estrela, com modelo, animações e sons próprios:
 

@@ -27,6 +27,7 @@ public class KatanasLendarias {
         KLItems.ITEMS.register(modBus);
         KLItems.TABS.register(modBus);
         KLEntities.ENTITIES.register(modBus);
+        com.katanaslendarias.world.ShrineFeature.FEATURES.register(modBus);
         KLParticles.PARTICLES.register(modBus);
         modBus.addListener(KLNetwork::register);
         KLSkills.SKILLS.register(modBus);

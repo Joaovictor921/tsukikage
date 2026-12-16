@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /** Every player gets a guide book the first time they join a world. */
 @EventBusSubscriber(modid = KatanasLendarias.MODID)
 public final class GuideBook {
-    private static final String GIVEN = "katanaslendarias_book_v7";
+    private static final String GIVEN = "katanaslendarias_book_v8";
 
     /** how each katana is forged: tier 1 crafting, tier 2 upgrade of a tier-1 katana, tier 3 upgrade of a tier-2 katana */
     private record Recipe(Theme theme, int tier, Theme base, String[] vanilla, String vanguard) {
@@ -98,6 +98,8 @@ public final class GuideBook {
             .append(t("Quanto mais forte, mais difícil de forjar: §2★§r se cria na bancada, §6★★§r evolui de uma ★, §5★★★§r evolui de uma ★★."))));
         pages.add(Filterable.passThrough(t("§lControles§r\n\n§2X§r  Dash\n§2B§r  Poder 1\n§2N§r  Poder 2\n§2V§r  Ultimate\n§2Segurar clique§r  Habilidade inata\n\n")
             .append(t("Na ultimate você sobe no ar e tem 8s para escolher o alvo: §2clique esquerdo§r solta. Sem dano de queda."))));
+        pages.add(Filterable.passThrough(t("§l§4Kagemaru§r\n§oo Shogun Caído§r\n\nQuebre o §4Selo do Shogun Caído§r no chão e ele volta. São três fases: lâminas que chovem do céu, um espectro gigante e, no fim, a Lua de Sangue.\n\nDerrotado, deixa §52 Núcleos Lendários§r e o selo de volta.")));
+        pages.add(Filterable.passThrough(t("§l§4Selo do Shogun Caído§r\n\nBancada:\ncantos: Fragmento de Netherite\nem cima e embaixo: Crânio de Esqueleto Wither\nlados: Bloco de Ouro\ncentro: Olho do Fim")));
         pages.add(Filterable.passThrough(t("§l§5Núcleo Lendário§r\n\nNecessário para as katanas ★★★.\n\nBancada:\ncantos: Lingote de Netherite\nlados: Bloco de Diamante\ncentro: Estrela do Nether")));
         for (Recipe r : RECIPES) {
             String key = r.theme().item().getDescriptionId();

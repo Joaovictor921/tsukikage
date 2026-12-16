@@ -405,5 +405,13 @@
   "subtitles.katanaslendarias.thread_snap": "Threads snap",
   "subtitles.katanaslendarias.star_hit": "Star falls",
   "subtitles.katanaslendarias.wolf_howl": "Howl",
-  "subtitles.katanaslendarias.taiko": "War drum"
+  "subtitles.katanaslendarias.taiko": "War drum",
+  "entity.katanaslendarias.shogun_boss": "Kagemaru, the Fallen Shogun",
+  "entity.katanaslendarias.shogun_boss.phase2": "Kagemaru: Awakening of Blades",
+  "entity.katanaslendarias.shogun_boss.phase3": "Kagemaru: Blood Moon",
+  "item.katanaslendarias.shogun_seal": "Seal of the Fallen Shogun",
+  "item.katanaslendarias.shogun_seal.lore": "Someone sealed him here three hundred years ago.",
+  "item.katanaslendarias.shogun_seal.use": "Use on the ground to call Kagemaru",
+  "item.katanaslendarias.shogun_seal.busy": "Kagemaru is already awake nearby",
+  "item.katanaslendarias.shogun_boss_spawn_egg": "Kagemaru Spawn Egg"
 }

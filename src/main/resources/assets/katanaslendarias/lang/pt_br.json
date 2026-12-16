@@ -405,5 +405,13 @@
   "subtitles.katanaslendarias.thread_snap": "Fios se partem",
   "subtitles.katanaslendarias.star_hit": "Estrela cai",
   "subtitles.katanaslendarias.wolf_howl": "Uivo",
-  "subtitles.katanaslendarias.taiko": "Tambor de guerra"
+  "subtitles.katanaslendarias.taiko": "Tambor de guerra",
+  "entity.katanaslendarias.shogun_boss": "Kagemaru, o Shogun Caído",
+  "entity.katanaslendarias.shogun_boss.phase2": "Kagemaru: Despertar das Lâminas",
+  "entity.katanaslendarias.shogun_boss.phase3": "Kagemaru: Lua de Sangue",
+  "item.katanaslendarias.shogun_seal": "Selo do Shogun Caído",
+  "item.katanaslendarias.shogun_seal.lore": "Alguém o selou aqui há trezentos anos.",
+  "item.katanaslendarias.shogun_seal.use": "Use no chão para invocar Kagemaru",
+  "item.katanaslendarias.shogun_seal.busy": "Kagemaru já está acordado por perto",
+  "item.katanaslendarias.shogun_boss_spawn_egg": "Ovo de Kagemaru"
 }

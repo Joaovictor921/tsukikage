@@ -487,6 +487,89 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 340;
                 continue;
             }
+            if (set.equals("shrine")) {
+                // a shrine on open ground, seen from the four corners
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                });
+                at(b + 4, () -> cmd("place feature katanaslendarias:sealed_shrine ~ ~ ~6"));
+                for (int k = 0; k < 4; k++) {
+                    final int n = k;
+                    at(b + 10 + k * 8, () -> {
+                        var p = Minecraft.getInstance().player;
+                        double ang = n * Math.PI / 2 + 0.6;
+                        net.minecraft.world.phys.Vec3 c = p.position().add(0, 3, 6), eye = c.add(Math.cos(ang) * 16, 6, Math.sin(ang) * 15), d = c.subtract(eye);
+                        float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+                        com.katanaslendarias.client.fx.CineCamera.photo = () -> new com.katanaslendarias.client.fx.CineCamera.View(eye, yaw, pitch, 0);
+                    });
+                    at(b + 15 + k * 8, () -> shot("shrine_" + n));
+                }
+                at(b + 46, () -> com.katanaslendarias.client.fx.CineCamera.photo = null);
+                t = b + 50;
+                continue;
+            }
+            if (set.equals("boss")) {
+                // the seal, the ritual, the three phases (pushed along with blows), the drops
+                at(b - 10, () -> {
+                    if (Minecraft.getInstance().player.isDeadOrDying()) {
+                        Minecraft.getInstance().player.respawn();
+                    }
+                });
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("effect clear @s minecraft:resistance");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:sakura_katana");
+                    for (String q : new String[] {"head", "chest", "legs", "feet"}) {
+                        cmd("item replace entity @s armor." + q + " with minecraft:netherite_" + (q.equals("head") ? "helmet" : q.equals("chest") ? "chestplate" : q.equals("legs") ? "leggings" : "boots") + "[enchantments={levels:{protection:3}}]");
+                    }
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                at(b + 8, () -> {
+                    // a still camera beside the arena: both fighters in the frame
+                    var p = Minecraft.getInstance().player;
+                    net.minecraft.world.phys.Vec3 f = p.getLookAngle().multiply(1, 0, 1).normalize(), side = new net.minecraft.world.phys.Vec3(-f.z, 0, f.x);
+                    net.minecraft.world.phys.Vec3 eye = p.position().add(f.scale(5)).add(side.scale(17)).add(0, 6, 0), look = p.position().add(f.scale(5)).add(0, 2.5, 0), d = look.subtract(eye);
+                    float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+                    com.katanaslendarias.client.fx.CineCamera.photo = () -> new com.katanaslendarias.client.fx.CineCamera.View(eye, yaw, pitch, 0);
+                });
+                at(b + 6, () -> server(sp -> com.katanaslendarias.item.ShogunSealItem.ritual(sp.serverLevel(), sp.position().add(sp.getLookAngle().multiply(1, 0, 1).normalize().scale(10)))));
+                for (int k = 0; k < 8; k++) {
+                    final int n = k;
+                    at(b + 20 + k * 12, () -> shot(String.format("boss_a%02d", n)));
+                }
+                for (int k = 0; k < 64; k++) {
+                    final int n = k;
+                    at(b + 130 + k * 15, () -> server(sp -> {
+                        var l = sp.serverLevel().getEntitiesOfClass(com.katanaslendarias.entity.ShogunBoss.class, sp.getBoundingBox().inflate(80));
+                        if (l.isEmpty()) {
+                            KatanasLendarias.LOGGER.info("KLTEST boss gone t{} drops: {}", n, sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, sp.getBoundingBox().inflate(80)).stream().map(i -> i.getItem().toString()).toList());
+                            return;
+                        }
+                        var boss = l.get(0);
+                        sp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, boss.getEyePosition());
+                        if (n > 4) {
+                            boss.invulnerableTime = 0;
+                            boss.hurt(sp.damageSources().playerAttack(sp), 80);
+                        }
+                        if (sp.isDeadOrDying()) {
+                            KatanasLendarias.LOGGER.info("KLTEST boss t{} PLAYER DIED", n);
+                            Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.respawn());
+                            return;
+                        }
+                        KatanasLendarias.LOGGER.info("KLTEST boss t{} hp={} target={} playerHp={} dist={}", n, (int) boss.getHealth(), boss.getTarget() == sp, sp.getHealth(), (int) boss.distanceTo(sp));
+                        sp.setHealth(sp.getMaxHealth());
+                        sp.getFoodData().setFoodLevel(20);
+                    }));
+                    if (k % 2 == 1) {
+                        at(b + 138 + k * 15, () -> shot(String.format("boss_b%02d", n)));
+                    }
+                }
+                at(b + 130 + 64 * 15 + 10, () -> com.katanaslendarias.client.fx.CineCamera.photo = null);
+                t = b + 130 + 64 * 15 + 20;
+                continue;
+            }
             if (set.equals("stats")) {
                 for (String st : new String[] {"storm", "crimson", "aurum", "dragon", "sakura", "bell", "phoenix", "chrono"}) {
                     at(t, () -> cmd("item replace entity @s weapon.mainhand with katanaslendarias:" + st + "_katana"));

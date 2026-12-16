@@ -50,7 +50,7 @@ public final class KLPowers {
 
     // ------------------------------------------------------------------ plumbing
 
-    static void later(ServerLevel level, int ticks, Runnable r) {
+    public static void later(ServerLevel level, int ticks, Runnable r) {
         LATER.add(new Object[]{level.getGameTime() + ticks, r});
     }
 

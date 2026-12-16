@@ -57,6 +57,12 @@ public final class KLItems {
     /** crafting component of the strongest katanas */
     public static final DeferredItem<Item> LEGENDARY_CORE = ITEMS.registerSimpleItem("legendary_core", new Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
 
+    /** breaks on the ground and calls Kagemaru, the fallen shogun */
+    public static final DeferredItem<com.katanaslendarias.item.ShogunSealItem> SHOGUN_SEAL = ITEMS.register("shogun_seal",
+        () -> new com.katanaslendarias.item.ShogunSealItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHOGUN_BOSS_EGG = ITEMS.register("shogun_boss_spawn_egg",
+        () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(KLEntities.SHOGUN_BOSS, 0x1c0a10, 0xc0182e, new Item.Properties()));
+
     /** Model holder for the colossal golden swords of the Golden Gate (not obtainable). */
     public static final DeferredItem<Item> COLOSSAL_BLADE = ITEMS.registerSimpleItem("colossal_blade", new Item.Properties().stacksTo(1));
 
@@ -93,6 +99,8 @@ public final class KLItems {
             out.accept(ITO_KATANA.get());
             out.accept(HOSHI_KATANA.get());
             out.accept(LEGENDARY_CORE.get());
+            out.accept(SHOGUN_SEAL.get());
+            out.accept(SHOGUN_BOSS_EGG.get());
         })
         .build());
 

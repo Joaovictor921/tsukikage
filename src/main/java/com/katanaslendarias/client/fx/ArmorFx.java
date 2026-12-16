@@ -109,6 +109,9 @@ final class ArmorFx {
         Vec3 face;
         final float[][] s = new float[130][];
 
+        /** pale blue for the player's shogun, blood red for Kagemaru */
+        float cr = 0.50F, cg = 0.82F, cb = 1;
+
         Specter(Vec3 pos, Vec3 face, int entity, boolean guard, int life) {
             super(pos, life);
             this.entity = entity;
@@ -178,7 +181,7 @@ final class ArmorFx {
                             float shade = glow ? 1 : 0.8F + 0.25F * sat((v.y + c.cam.y - this.pos.y) / 8);
                             // what comes close to the lens fades, the player behind it stays visible
                             float near = sat((v.length() - 2.2) / 3.2);
-                            Real.vert(b, pt, v.x, v.y, v.z, q.u()[i], q.v()[i], 0.50 * shade, 0.82 * shade, shade, al * near);
+                            Real.vert(b, pt, v.x, v.y, v.z, q.u()[i], q.v()[i], this.cr * shade, this.cg * shade, this.cb * shade, al * near);
                         }
                     }
                 });
@@ -206,7 +209,7 @@ final class ArmorFx {
                             float[][] q = {{-l[0], l[1], l[2] - l[3]}, {l[0], l[1], l[2] + l[3]}, {h[0], h[1], h[2] + h[3]}, {-h[0], h[1], h[2] - h[3]}};
                             for (int j = 0; j < 4; j++) {
                                 m.transformPosition(q[j][0], q[j][1], q[j][2], v);
-                                Real.vert(b, pt, v.x, v.y, v.z, j == 0 || j == 3 ? 0.2 : 0.3, 0.1 + (i + (j > 1 ? 1 : 0)) * 0.08, 0.75, 0.93, 1, al);
+                                Real.vert(b, pt, v.x, v.y, v.z, j == 0 || j == 3 ? 0.2 : 0.3, 0.1 + (i + (j > 1 ? 1 : 0)) * 0.08, Math.min(1, this.cr * 1.5), Math.min(1, this.cg * 1.13), this.cb, al);
                             }
                         }
                     }
@@ -220,7 +223,7 @@ final class ArmorFx {
             Vec3 p = follow(this.entity, this.pos, c.partial).add(this.face.scale(this.guard ? 0.2 : 2.4));
             for (float[] f : this.s) {
                 double ph = (f[1] + age * 0.02) % 1.0, r = 1.0 + f[2] * 2.0 * (1 - ph * 0.5);
-                c.puff(p.x + Math.cos(f[0] + ph) * r, p.y + ph * 4.6, p.z + Math.sin(f[0] + ph) * r, (0.8 + ph * 1.0) * f[5], f[3] + age * 0.02F, (int) f[4], ph < 0.5, 0.42F, 0.74F, 1,
+                c.puff(p.x + Math.cos(f[0] + ph) * r, p.y + ph * 4.6, p.z + Math.sin(f[0] + ph) * r, (0.8 + ph * 1.0) * f[5], f[3] + age * 0.02F, (int) f[4], ph < 0.5, this.cr * 0.84F, this.cg * 0.9F, this.cb,
                     (float) (0.26 * Math.sin(Math.PI * ph)) * k);
             }
         }

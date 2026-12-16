@@ -301,7 +301,7 @@ public final class ArmorPowers {
     /** every samurai piece stops a share of the blow, also where the armour points of the game have reached their limit */
     @SubscribeEvent
     public static void plates(LivingIncomingDamageEvent event) {
-        if (event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (event.getEntity() instanceof com.katanaslendarias.entity.ShogunBoss || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
         float stopped = 0;

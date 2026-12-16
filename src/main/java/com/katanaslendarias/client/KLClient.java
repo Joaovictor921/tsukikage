@@ -21,6 +21,7 @@ public final class KLClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(KLEntities.FALLING_BLADE.get(), FallingBladeRenderer::new);
+        event.registerEntityRenderer(KLEntities.SHOGUN_BOSS.get(), ShogunBossRenderer::new);
     }
 
     @SubscribeEvent
