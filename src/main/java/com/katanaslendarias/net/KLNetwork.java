@@ -29,7 +29,11 @@ public final class KLNetwork {
                     if (payload.slot() >= 3 && payload.slot() < 7) {
                         com.katanaslendarias.combat.ArmorPowers.use(sp, payload.slot() - 3);
                     } else {
-                        com.katanaslendarias.combat.KLPowers.use(sp, payload.slot());
+                        if (payload.slot() == 0) {
+                            com.katanaslendarias.combat.ComboArts.dash(sp, () -> com.katanaslendarias.combat.KLPowers.use(sp, 0));
+                        } else {
+                            com.katanaslendarias.combat.KLPowers.use(sp, payload.slot());
+                        }
                     }
                 }
             }));

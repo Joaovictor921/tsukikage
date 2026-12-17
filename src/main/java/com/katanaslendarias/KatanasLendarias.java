@@ -43,6 +43,7 @@ public class KatanasLendarias {
         KLWeapons.PRESETS.register(modBus);
         modBus.addListener(AnimationManager.AnimationRegistryEvent.class, KLAnimations::register);
         com.katanaslendarias.combat.Samurai.init();
+        com.katanaslendarias.combat.ComboArts.init();
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             com.katanaslendarias.client.SamuraiClient.init();
         }

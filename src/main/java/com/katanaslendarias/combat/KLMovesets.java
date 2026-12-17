@@ -118,6 +118,11 @@ public final class KLMovesets {
         };
     }
 
+    /** the air cut of a katana's style, for the follow-up after a launcher */
+    static AnimationManager.AnimationAccessor<? extends AttackAnimation> airOf(Theme t) {
+        return air(style(t.name().toLowerCase(java.util.Locale.ROOT) + "_katana"));
+    }
+
     private static AnimationManager.AnimationAccessor<? extends AttackAnimation> air(Style s) {
         return switch (s) {
             case IAIDO -> Animations.UCHIGATANA_AIR_SLASH;

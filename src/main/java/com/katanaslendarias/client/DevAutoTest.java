@@ -709,6 +709,77 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 120 + checks * 15 + 20;
                 continue;
             }
+            if (set.startsWith("arts_")) {
+                // rhythm pause, phantom finisher (crouch string), launcher (back string) with an air cut, dash cancel
+                String kat = set.substring(5);
+                Runnable click = () -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey());
+                java.util.function.Consumer<String> anim = tag -> server(sp -> {
+                    ServerPlayerPatch patch = EpicFightCapabilities.getEntityPatch(sp, ServerPlayerPatch.class);
+                    KatanasLendarias.LOGGER.info("KLTEST arts {} {} anim={} y={} ground={}", kat, tag, patch.getAnimator().getPlayerFor(null).getRealAnimation().get(), String.format("%.2f", sp.getY()), sp.onGround());
+                });
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("effect give @s minecraft:resistance infinite 4 true");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:" + kat + "_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                java.util.function.IntConsumer dummies = at0 -> at(at0, () -> {
+                    cmd("kill @e[type=!player]");
+                    cmd("summon zombie ^ ^ ^2.5 {NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}]}");
+                    cmd("summon husk ^1.2 ^ ^3 {NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}]}");
+                });
+                dummies.accept(b + 4);
+                int r = b + 20;
+                // rhythm: four quick clicks, a beat, then one more
+                for (int k = 0; k < 4; k++) {
+                    at(r + k * 11, click);
+                }
+                at(r + 3 * 11 + 30, () -> anim.accept("before-beat"));
+                at(r + 3 * 11 + 34, click);
+                at(r + 3 * 11 + 38, () -> anim.accept("beat"));
+                for (int k = 0; k < 4; k++) {
+                    final int n = k;
+                    at(r + 3 * 11 + 40 + k * 2, () -> shot("arts_" + kat + "_rhythm" + n));
+                }
+                // crouch string to its phantom finisher
+                int c = r + 110;
+                dummies.accept(c - 4);
+                at(c - 2, () -> Minecraft.getInstance().options.keyShift.setDown(true));
+                for (int k = 0; k < 9; k++) {
+                    at(c + k * 10, click);
+                }
+                for (int k = 0; k < 4; k++) {
+                    final int n = k;
+                    at(c + 7 * 10 + 6 + k * 2, () -> shot("arts_" + kat + "_phantom" + n));
+                }
+                at(c + 9 * 10 + 10, () -> Minecraft.getInstance().options.keyShift.setDown(false));
+                // back string: launcher, then an air cut
+                int l = c + 130;
+                dummies.accept(l - 4);
+                at(l - 2, () -> Minecraft.getInstance().options.keyDown.setDown(true));
+                for (int k = 0; k < 3; k++) {
+                    at(l + k * 14, click);
+                }
+                for (int k = 0; k < 6; k++) {
+                    final int n = k;
+                    at(l + 2 * 14 + 4 + k * 4, () -> anim.accept("after-launcher" + n));
+                }
+                at(l + 2 * 14 + 8, () -> Minecraft.getInstance().options.keyDown.setDown(false));
+                at(l + 2 * 14 + 14, () -> shot("arts_" + kat + "_launch"));
+                at(l + 2 * 14 + 16, click);
+                at(l + 2 * 14 + 22, () -> anim.accept("air"));
+                at(l + 2 * 14 + 26, () -> shot("arts_" + kat + "_air"));
+                // dash cancel: a strike, broken by the dash
+                int d = l + 90;
+                at(d, click);
+                at(d + 4, () -> net.minecraft.client.KeyMapping.click(com.katanaslendarias.client.KLHud.DASH.getKey()));
+                at(d + 8, () -> anim.accept("dash"));
+                at(d + 10, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST arts {} dash cooldown left={}", kat, sp.getPersistentData().getLong("katanaslendarias_cd_0") - sp.level().getGameTime())));
+                t = d + 40;
+                continue;
+            }
             if (set.startsWith("combo_")) {
                 // the left-click string of one katana: real attack clicks, logging which strike plays each time
                 String rest = set.substring(6);
