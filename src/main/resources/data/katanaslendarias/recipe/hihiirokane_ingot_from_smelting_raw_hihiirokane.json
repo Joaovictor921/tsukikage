@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "ingredient": {
+  "item": "katanaslendarias:raw_hihiirokane"
+ },
+ "result": {
+  "id": "katanaslendarias:hihiirokane_ingot"
+ },
+ "experience": 1.2,
+ "cookingtime": 200
+}

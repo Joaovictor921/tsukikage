@@ -52,7 +52,9 @@ public class TechniqueScrollItem extends Item {
         }
         tooltip.add(Component.translatable("katanaslendarias.tooltip.level").withStyle(ChatFormatting.GRAY).append(Technique.stars(t.stars)));
         tooltip.add(t.description());
-        tooltip.add(Component.translatable("katanaslendarias.tooltip.cooldown", t.cooldown / 20).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("katanaslendarias.tooltip.scroll_slot_" + t.tier()).withStyle(ChatFormatting.GOLD));
+        tooltip.add(t.tier() == 2 ? Component.translatable("katanaslendarias.tooltip.needs_charge").withStyle(ChatFormatting.DARK_GRAY)
+            : Component.translatable("katanaslendarias.tooltip.cooldown", t.cooldown / 20).withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("item.katanaslendarias.technique_scroll.use").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
     }
 }

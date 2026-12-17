@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " T ",
+  "TST",
+  " T "
+ ],
+ "key": {
+  "T": {
+   "item": "katanaslendarias:tamahagane_ingot"
+  },
+  "S": {
+   "item": "minecraft:smooth_stone"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:whetstone",
+  "count": 2
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "parent": "katanaslendarias:block/ore_overlay",
+ "textures": {
+  "base": "minecraft:block/stone",
+  "ore": "katanaslendarias:block/satetsu_overlay"
+ }
+}

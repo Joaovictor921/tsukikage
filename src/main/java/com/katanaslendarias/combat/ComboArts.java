@@ -34,7 +34,8 @@ import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
  * <ul>
  * <li>phantom strike: the finisher of every string is echoed a moment later by a spectral blade</li>
  * <li>rhythm: wait a beat in the middle of a string and click again for an iai draw and a phantom cross</li>
- * <li>launcher: the third blow of the heavy string throws the enemies up and you leap after them for air cuts</li>
+ * <li>launcher: the third blow of the heavy string throws up whoever it really hits (not those merely near), and you leap after
+ * them for air cuts</li>
  * <li>dash cancel: the dash breaks any strike, and used that way it comes back much sooner</li>
  * </ul>
  */
@@ -54,6 +55,9 @@ public final class ComboArts {
         boolean attacking;
         long rhythmAt = -100;
         long launchAt = -100;
+        /** the launcher strike is on its way: whoever it hits flies */
+        boolean launchArmed;
+        boolean leapt;
         int airCuts;
         /** which string the last click belonged to: 0 normal, 1 crouch, 2 back */
         int string;
@@ -129,8 +133,9 @@ public final class ComboArts {
         if (Stance.back(p) && (a == Animations.GREATSWORD_AUTO2.get() || a == Animations.AXE_AUTO2.get())) {
             log(p, "launch", anim);
             s.launchAt = now;
+            s.launchArmed = true;
+            s.leapt = false;
             s.airCuts = 0;
-            KLPowers.later(level, 5, () -> launch(p, t));
         }
     }
 
@@ -255,30 +260,53 @@ public final class ComboArts {
         }
     }
 
-    /** the enemies in front fly up, and the samurai leaps after them */
-    static void launch(ServerPlayer p, Theme t) {
-        if (!p.isAlive()) {
+    /** the launcher strike landed on this enemy: it flies up, and the samurai leaps after it (once per strike) */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void launcherHit(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || !(p.getMainHandItem().getItem() instanceof KatanaItem k)) {
             return;
         }
+        State s = STATES.get(p.getUUID());
+        LivingEntity e = event.getEntity();
+        long now = p.level().getGameTime();
+        if (s == null || !s.launchArmed || now - s.launchAt > 25 || e == p || !KLEffects.isEnemy(p, e) || !launcherPlaying(p)) {
+            return;
+        }
+        launch(p, k.theme(), e, s);
+    }
+
+    private static boolean launcherPlaying(ServerPlayer p) {
+        ServerPlayerPatch patch = EpicFightCapabilities.getEntityPatch(p, ServerPlayerPatch.class);
+        if (patch == null) {
+            return false;
+        }
+        try {
+            Object a = patch.getAnimator().getPlayerFor(null).getRealAnimation().get();
+            return a == Animations.GREATSWORD_AUTO2.get() || a == Animations.AXE_AUTO2.get();
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    static void launch(ServerPlayer p, Theme t, LivingEntity e, State s) {
         ServerLevel level = p.serverLevel();
         Vec3 f = KLEffects.forward(p);
-        Vec3 c = p.position().add(f.scale(2.0)).add(0, 0.8, 0);
-        // by the body, not the feet: big bosses stand further away than their reach
-        var up = level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(c, c).inflate(3.0, 1.8, 3.0), e -> KLEffects.isEnemy(p, e));
-        for (LivingEntity e : up) {
-            Juggle.launch(e, p, e instanceof com.katanaslendarias.entity.TempleBoss ? 0.9 : 0.95);
+        boolean up = Juggle.launch(e, p, e instanceof com.katanaslendarias.entity.TempleBoss ? 0.9 : 0.95);
+        KLNetwork.fx(level, FxPayload.HIT, e.position().add(0, e.getBbHeight() * 0.5, 0), new Vec3(0, 1, 0), 1.4F, 0, t, 10);
+        if (!s.leapt) {
+            s.leapt = true;
+            KLNetwork.fx(level, FxPayload.RING, p.position().add(f.scale(1.5)).add(0, 0.1, 0), new Vec3(0, 1, 0), 3.5F, 0, t, 10);
+            level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.7F);
+            KLPowers.later(level, 3, () -> {
+                if (p.isAlive() && p.onGround()) {
+                    p.setDeltaMovement(p.getDeltaMovement().multiply(0.2, 0, 0.2).add(f.scale(0.15)).add(0, 0.8, 0));
+                    p.hurtMarked = true;
+                    p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 25, 0, false, false));
+                }
+            });
         }
-        KLNetwork.fx(level, FxPayload.RING, p.position().add(f.scale(1.5)).add(0, 0.1, 0), new Vec3(0, 1, 0), 3.5F, 0, t, 10);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.7F);
-        KLPowers.later(level, 3, () -> {
-            if (p.isAlive() && p.onGround()) {
-                p.setDeltaMovement(p.getDeltaMovement().multiply(0.2, 0, 0.2).add(f.scale(0.15)).add(0, 0.8, 0));
-                p.hurtMarked = true;
-                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 25, 0, false, false));
-            }
-        });
         if (!net.neoforged.fml.loading.FMLEnvironment.production) {
-            KatanasLendarias.LOGGER.info("KLTEST arts launch up={}", up.size());
+            KatanasLendarias.LOGGER.info("KLTEST arts launch hit={} up={}", e.getType().getDescriptionId(), up);
         }
     }
 
@@ -306,6 +334,9 @@ public final class ComboArts {
             s.idleSince = -1;
         }
         s.attacking = attacking;
+        if (s.launchArmed && (p.level().getGameTime() - s.launchAt > 25 || !attacking && p.level().getGameTime() - s.launchAt > 3)) {
+            s.launchArmed = false;
+        }
         long now = p.level().getGameTime();
         if (p.onGround()) {
             if (now - s.lastAirAt > 4) {

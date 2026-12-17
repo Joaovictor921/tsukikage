@@ -546,9 +546,382 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 440;
                 continue;
             }
-            if (set.startsWith("find_")) {
+            if (set.equals("lands")) {
+                // a map of the biomes around the centre of the world (one pixel = 32 blocks), and where /locate finds each temple
+                at(b, () -> server(sp -> {
+                    var l = sp.serverLevel();
+                    var src = l.getChunkSource().getGenerator().getBiomeSource();
+                    var sampler = l.getChunkSource().randomState().sampler();
+                    int r = 7680, step = 32, n = 2 * r / step;
+                    var img = new java.awt.image.BufferedImage(n, n, java.awt.image.BufferedImage.TYPE_INT_RGB);
+                    java.util.Map<String, Integer> count = new java.util.TreeMap<>();
+                    long t0 = System.currentTimeMillis();
+                    for (int i = 0; i < n; i++) {
+                        for (int j = 0; j < n; j++) {
+                            int x = -r + i * step, z = -r + j * step;
+                            var h = src.getNoiseBiome(x >> 2, 16, z >> 2, sampler);
+                            String id = h.unwrapKey().map(k -> k.location().toString()).orElse("?");
+                            count.merge(id.startsWith("katanaslendarias") ? id : id.contains("ocean") ? "ocean" : "other", 1, Integer::sum);
+                            int c = switch (id) {
+                                case "katanaslendarias:sakura_plains" -> 0xFF9EC8;
+                                case "katanaslendarias:eternal_snow" -> 0xF0F8FF;
+                                case "katanaslendarias:shadow_bamboo" -> 0x6A3AA8;
+                                case "katanaslendarias:dragon_forest" -> 0x2AC8A0;
+                                case "katanaslendarias:volcanic_lands" -> 0xE0501A;
+                                case "katanaslendarias:demon_land" -> 0x500010;
+                                default -> id.contains("ocean") ? 0x1A3A8A : id.contains("river") ? 0x3A6AD8 : id.contains("snow") || id.contains("frozen") ? 0xA0B0B8
+                                    : id.contains("desert") || id.contains("badlands") ? 0xA89A60 : 0x4A7A3A;
+                            };
+                            img.setRGB(i, j, c);
+                        }
+                    }
+                    KatanasLendarias.LOGGER.info("KLTEST lands map {} ms counts {}", System.currentTimeMillis() - t0, count);
+                    var g = img.createGraphics();
+                    var reg = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+                    for (String v : new String[] {"sakura", "snow", "bamboo", "dragon", "volcano", "demon"}) {
+                        for (String kind : new String[] {"_temple", "_small_temple"}) {
+                            var holder = reg.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, KatanasLendarias.id(v + kind)));
+                            if (holder.isEmpty()) {
+                                continue;
+                            }
+                            long t1 = System.currentTimeMillis();
+                            var found = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(holder.get()),
+                                net.minecraft.core.BlockPos.ZERO, kind.equals("_temple") ? 5 : 14, false);
+                            KatanasLendarias.LOGGER.info("KLTEST lands {}{} at {} ({} ms)", v, kind, found == null ? "none" : found.getFirst().toShortString()
+                                + " dist " + (int) Math.sqrt(found.getFirst().distSqr(net.minecraft.core.BlockPos.ZERO)), System.currentTimeMillis() - t1);
+                            if (found != null) {
+                                int px = (found.getFirst().getX() + r) / step, pz = (found.getFirst().getZ() + r) / step;
+                                g.setColor(kind.equals("_temple") ? java.awt.Color.WHITE : java.awt.Color.BLACK);
+                                int s = kind.equals("_temple") ? 9 : 5;
+                                g.fillRect(px - s / 2, pz - s / 2, s, s);
+                            }
+                        }
+                    }
+                    g.setColor(java.awt.Color.YELLOW);
+                    g.drawLine(n / 2 - 6, n / 2, n / 2 + 6, n / 2);
+                    g.drawLine(n / 2, n / 2 - 6, n / 2, n / 2 + 6);
+                    try {
+                        java.io.File out = new java.io.File(Minecraft.getInstance().gameDirectory, "screenshots/kl_lands_map.png");
+                        out.getParentFile().mkdirs();
+                        javax.imageio.ImageIO.write(img, "png", out);
+                    } catch (java.io.IOException e) {
+                        KatanasLendarias.LOGGER.error("map", e);
+                    }
+                }));
+                t = b + 40;
+                continue;
+            }
+            if (set.equals("wanderer")) {
+                // the four slots: learn scrolls (with the rules), use them with B, N, M and V; then every new technique on dummies
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("effect give @s minecraft:resistance infinite 4 true");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:hagane_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                at(b + 4, () -> server(sp -> {
+                    net.minecraft.world.item.ItemStack k = sp.getMainHandItem();
+                    StringBuilder log = new StringBuilder();
+                    for (var t2 : new com.katanaslendarias.item.Technique[] {com.katanaslendarias.item.Technique.TSUBAME, com.katanaslendarias.item.Technique.INAZUMA,
+                        com.katanaslendarias.item.Technique.HYAKUREN, com.katanaslendarias.item.Technique.RAIKO, com.katanaslendarias.item.Technique.BANJIN,
+                        com.katanaslendarias.item.Technique.IAI, com.katanaslendarias.item.Technique.TSUBAME}) {
+                        // through the real crafting recipe
+                        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(k,
+                            com.katanaslendarias.item.TechniqueScrollItem.of(com.katanaslendarias.registry.KLItems.TECHNIQUE_SCROLL.get(), t2)));
+                        var r = sp.server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, sp.level());
+                        if (r.isPresent()) {
+                            k = r.get().value().assemble(input, sp.level().registryAccess());
+                        }
+                        var s = com.katanaslendarias.item.WandererKatanaItem.slots(k);
+                        log.append(" ").append(t2.id).append(r.isPresent() ? ":ok" : ":refused").append("->[");
+                        for (var q : s) {
+                            log.append(q == null ? "-" : q.id).append(",");
+                        }
+                        log.append("]");
+                    }
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, k);
+                    com.katanaslendarias.combat.KLUltimates.setCharge(sp, 100);
+                    KatanasLendarias.LOGGER.info("KLTEST wanderer learn{}", log);
+                }));
+                java.util.function.IntConsumer foes = at0 -> at(at0, () -> {
+                    cmd("kill @e[type=!player,type=!item]");
+                    for (String m : new String[] {"husk ^ ^ ^3", "husk ^2 ^ ^5", "husk ^-2 ^ ^5", "husk ^ ^ ^8", "husk ^3 ^ ^9", "husk ^-4 ^ ^7"}) {
+                        cmd("summon " + m + " {NoAI:1b,PersistenceRequired:1b,Health:400f,attributes:[{id:\"minecraft:generic.max_health\",base:400}]}");
+                    }
+                });
+                String[] keys = {"B", "N", "M", "V"};
+                for (int k = 0; k < 4; k++) {
+                    final int n = k;
+                    int at0 = b + 20 + k * 70;
+                    foes.accept(at0);
+                    at(at0 + 6, () -> {
+                        var km = n == 0 ? com.katanaslendarias.client.KLHud.POWER_A : n == 1 ? com.katanaslendarias.client.KLHud.POWER_B
+                            : n == 2 ? com.katanaslendarias.client.KLHud.POWER_C : com.katanaslendarias.client.KLHud.ULTIMATE;
+                        net.minecraft.client.KeyMapping.click(km.getKey());
+                    });
+                    for (int q = 0; q < 3; q++) {
+                        final int m = q;
+                        at(at0 + 14 + q * 12, () -> shot("wanderer_key" + keys[n] + "_" + m));
+                    }
+                    at(at0 + 60, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST wanderer key {} foes left hp {} cd={} charge={}", keys[n],
+                        sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, sp.getBoundingBox().inflate(20), z -> z.isAlive()).stream()
+                            .map(z -> (int) z.getHealth()).toList(), sp.getPersistentData().getLong("katanaslendarias_cd_" + (n == 2 ? 7 : n == 3 ? 8 : n + 1)) - sp.level().getGameTime(),
+                        (int) com.katanaslendarias.combat.KLUltimates.charge(sp))));
+                }
+                // V again without charge: refused
+                at(b + 300, () -> net.minecraft.client.KeyMapping.click(com.katanaslendarias.client.KLHud.ULTIMATE.getKey()));
+                at(b + 304, () -> shot("wanderer_hud"));
+                int w = b + 320;
+                com.katanaslendarias.item.Technique[] all = {com.katanaslendarias.item.Technique.TSUBAME, com.katanaslendarias.item.Technique.KABUTO,
+                    com.katanaslendarias.item.Technique.HANAFUBUKI, com.katanaslendarias.item.Technique.HYOUSEN, com.katanaslendarias.item.Technique.INAZUMA,
+                    com.katanaslendarias.item.Technique.BUNSHIN, com.katanaslendarias.item.Technique.HYAKUREN, com.katanaslendarias.item.Technique.TSUKINOWA,
+                    com.katanaslendarias.item.Technique.BANJIN, com.katanaslendarias.item.Technique.RYUJIN};
+                for (int k = 0; k < all.length; k++) {
+                    final var tech = all[k];
+                    int at0 = w + k * 80;
+                    foes.accept(at0);
+                    at(at0 + 2, () -> server(sp -> sp.teleportTo(sp.serverLevel(), arenas + 0.5, 150, arenas + 0.5, 0, 8)));
+                    at(at0 + 8, () -> server(sp -> com.katanaslendarias.combat.WandererArts.debugRun(sp, tech)));
+                    for (int q = 0; q < 3; q++) {
+                        final int m = q;
+                        at(at0 + 16 + q * 14, () -> shot("wanderer_" + tech.id + "_" + m));
+                    }
+                    at(at0 + 74, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST wanderer tech {} foes hp {}", tech.id,
+                        sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, sp.getBoundingBox().inflate(24), z -> z.isAlive()).stream()
+                            .map(z -> (int) z.getHealth()).toList())));
+                }
+                t = w + all.length * 80 + 10;
+                continue;
+            }
+            if (set.equals("sharpen")) {
+                // the five sharpeners, from 10 damage to 50, with the wrong ones refusing
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:hagane_katana");
+                    cmd("clear @s minecraft:flint");
+                    cmd("give @s minecraft:flint 5");
+                    cmd("give @s minecraft:iron_ingot 5");
+                    cmd("give @s katanaslendarias:tamahagane_ingot 5");
+                    cmd("give @s minecraft:diamond 5");
+                    cmd("give @s katanaslendarias:hihiirokane_ingot 5");
+                    camera(CameraType.FIRST_PERSON);
+                });
+                net.minecraft.world.level.block.Block[] blocks = {com.katanaslendarias.registry.KLBlocks.STONE_SHARPENER.get(), com.katanaslendarias.registry.KLBlocks.IRON_SHARPENER.get(),
+                    com.katanaslendarias.registry.KLBlocks.TAMAHAGANE_SHARPENER.get(), com.katanaslendarias.registry.KLBlocks.DIAMOND_SHARPENER.get(),
+                    com.katanaslendarias.registry.KLBlocks.HIHIIROKANE_SHARPENER.get()};
+                at(b + 6, () -> server(sp -> {
+                    var l = sp.serverLevel();
+                    for (int i = 0; i < 5; i++) {
+                        l.setBlock(sp.blockPosition().offset(-4 + i * 2, 0, 3), blocks[i].defaultBlockState(), 3);
+                    }
+                }));
+                at(b + 12, () -> shot("sharpeners"));
+                at(b + 14, () -> server(sp -> {
+                    var l = sp.serverLevel();
+                    StringBuilder log = new StringBuilder();
+                    java.util.function.IntFunction<Integer> use = i -> {
+                        var pos = sp.blockPosition().offset(-4 + i * 2, 0, 3);
+                        sp.getCooldowns().removeCooldown(sp.getMainHandItem().getItem());
+                        l.getBlockState(pos).useItemOn(sp.getMainHandItem(), l, sp, net.minecraft.world.InteractionHand.MAIN_HAND,
+                            new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+                        return com.katanaslendarias.item.WandererKatanaItem.sharpness(sp.getMainHandItem());
+                    };
+                    log.append(" wrong(iron at 0)=").append(use.apply(1));
+                    for (int lv = 0; lv < 25; lv++) {
+                        log.append(" ").append(use.apply(lv / 5));
+                    }
+                    log.append(" extra=").append(use.apply(4));
+                    var mods = sp.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+                    double dmg = 1;
+                    for (var e : mods.modifiers()) {
+                        if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+                            dmg += e.modifier().amount();
+                        }
+                    }
+                    int left = 0;
+                    for (var it : sp.getInventory().items) {
+                        left += it.is(net.minecraft.world.item.Items.FLINT) || it.is(net.minecraft.world.item.Items.IRON_INGOT) || it.is(net.minecraft.world.item.Items.DIAMOND)
+                            || it.is(com.katanaslendarias.registry.KLItems.TAMAHAGANE_INGOT.get()) || it.is(com.katanaslendarias.registry.KLItems.HIHIIROKANE_INGOT.get()) ? it.getCount() : 0;
+                    }
+                    KatanasLendarias.LOGGER.info("KLTEST sharpen{} damage={} materialsLeft={}", log, dmg, left);
+                }));
+                at(b + 20, () -> {
+                    var p = Minecraft.getInstance().player;
+                    var eye = p.position().add(4, 3.5, -1);
+                    var c = p.position().add(0, 0.4, 3);
+                    var d = c.subtract(eye);
+                    float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+                    com.katanaslendarias.client.fx.CineCamera.photo = () -> new com.katanaslendarias.client.fx.CineCamera.View(eye, yaw, pitch, 0);
+                });
+                at(b + 26, () -> shot("sharpeners_side"));
+                at(b + 30, () -> com.katanaslendarias.client.fx.CineCamera.photo = null);
+                t = b + 40;
+                continue;
+            }
+            if (set.equals("tiers")) {
+                // a lord falls, leaves his seal; broken on the ground, the seal calls him back one level stronger
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("effect clear @s minecraft:resistance");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:sakura_katana");
+                });
+                at(b + 6, () -> server(sp -> com.katanaslendarias.entity.TempleBoss.ritual(sp.serverLevel(), sp.position().add(0, 0, 10), com.katanaslendarias.entity.BossKind.HANZO, false)));
+                java.util.function.Consumer<String> probe = tag -> server(sp -> {
+                    var l = sp.serverLevel().getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class, sp.getBoundingBox().inflate(60));
+                    if (l.isEmpty()) {
+                        KatanasLendarias.LOGGER.info("KLTEST tiers {} no boss", tag);
+                        return;
+                    }
+                    var boss = l.get(0);
+                    boss.invulnerableTime = 0;
+                    float before = boss.getHealth();
+                    boss.hurt(sp.damageSources().playerAttack(sp), 40);
+                    float taken = before - boss.getHealth();
+                    sp.setHealth(sp.getMaxHealth());
+                    sp.invulnerableTime = 0;
+                    float hp = sp.getHealth();
+                    sp.hurt(sp.damageSources().mobAttack(boss), 6);
+                    float hit = hp - sp.getHealth();
+                    sp.setHealth(sp.getMaxHealth());
+                    KatanasLendarias.LOGGER.info("KLTEST tiers {} boss={} tier={} took {} of 40, dealt {} of 6, falls={}", tag, boss.kind.id, com.katanaslendarias.entity.BossTiers.tier(boss),
+                        taken, hit, com.katanaslendarias.world.KLWorldData.of(sp.serverLevel()).defeats(boss.kind.id));
+                });
+                at(b + 200, () -> probe.accept("first"));
+                at(b + 210, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class, sp.getBoundingBox().inflate(60)).forEach(x -> x.kill())));
+                at(b + 260, () -> server(sp -> {
+                    var seals = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, sp.getBoundingBox().inflate(60),
+                        i -> i.getItem().is(com.katanaslendarias.registry.KLItems.BOSS_SEAL.get()));
+                    KatanasLendarias.LOGGER.info("KLTEST tiers seals dropped: {}", seals.stream().map(i -> i.getItem().getHoverName().getString()).toList());
+                    KatanasLendarias.LOGGER.info("KLTEST tiers ground {} bag seals {}", sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        sp.getBoundingBox().inflate(60)).stream().map(i -> i.getItem().getHoverName().getString() + "@" + (int) i.distanceTo(sp)).toList(),
+                        sp.getInventory().items.stream().filter(i -> i.is(com.katanaslendarias.registry.KLItems.BOSS_SEAL.get())).count());
+                    if (seals.isEmpty()) {
+                        var bag = sp.getInventory().items.stream().filter(i -> i.is(com.katanaslendarias.registry.KLItems.BOSS_SEAL.get())).findFirst();
+                        if (bag.isPresent()) {
+                            seals = java.util.List.of(new net.minecraft.world.entity.item.ItemEntity(sp.level(), sp.getX(), sp.getY(), sp.getZ(), bag.get().copy()));
+                            bag.get().setCount(0);
+                        }
+                    }
+                    if (seals.isEmpty()) {
+                        return;
+                    }
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, seals.get(0).getItem().copy());
+                    seals.forEach(net.minecraft.world.entity.Entity::discard);
+                    var ground = sp.blockPosition().offset(0, -1, 10);
+                    var res = sp.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(sp, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground).add(0, 0.5, 0), net.minecraft.core.Direction.UP, ground, false)));
+                    KatanasLendarias.LOGGER.info("KLTEST tiers seal used: {} left {}", res, sp.getMainHandItem().getCount());
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.katanaslendarias.registry.KLItems.SAKURA_KATANA.get()));
+                }));
+                at(b + 420, () -> probe.accept("revived"));
+                at(b + 402, () -> shot("tiers_revived"));
+                at(b + 430, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class, sp.getBoundingBox().inflate(60)).forEach(x -> x.kill())));
+                at(b + 560, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST tiers second fall drops: {}", sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    sp.getBoundingBox().inflate(60)).stream().map(i -> i.getItem().getCount() + " " + i.getItem().getHoverName().getString()).toList())));
+                t = b + 580;
+                continue;
+            }
+            if (set.startsWith("launchhit_")) {
+                // the launcher only lifts what it really hits: one dummy in front, one beside the samurai, one a little too far
+                String kat = set.substring(10);
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("effect give @s minecraft:resistance infinite 4 true");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:" + kat + "_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                at(b + 4, () -> {
+                    String hp = " {NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}],CustomName:'\"%s\"'}";
+                    cmd("summon husk ^ ^ ^2.4" + String.format(hp, "front"));
+                    cmd("summon husk ^3.2 ^ ^0.2" + String.format(hp, "beside"));
+                    cmd("summon husk ^0.6 ^ ^4.9" + String.format(hp, "far"));
+                });
+                // the first click only draws the katana from its scabbard
+                at(b + 8, () -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey()));
+                at(b + 18, () -> Minecraft.getInstance().options.keyDown.setDown(true));
+                for (int k = 0; k < 3; k++) {
+                    at(b + 20 + k * 14, () -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey()));
+                }
+                at(b + 20 + 2 * 14 + 8, () -> Minecraft.getInstance().options.keyDown.setDown(false));
+                for (int k = 0; k < 3; k++) {
+                    final int n = k;
+                    at(b + 20 + 2 * 14 + 10 + k * 6, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST launchhit {} t{} {}", kat, n,
+                        sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(10)).stream()
+                            .map(m -> m.getCustomName().getString() + " dy=" + String.format("%.1f", m.getY() - sp.blockPosition().getY()) + " caught="
+                                + com.katanaslendarias.combat.Juggle.trapped(m) + " hp=" + (int) m.getHealth()).toList())));
+                    at(b + 20 + 2 * 14 + 12 + k * 6, () -> shot("launchhit_" + kat + "_" + n));
+                }
+                t = b + 100;
+                continue;
+            }
+            if (set.startsWith("inside_")) {
+                // inside a great temple: the stairway to the gate, the stairs between the floors, the floor before the lord and his hall
+                String kind = set.substring(7);
+                final net.minecraft.world.level.levelgen.structure.StructureStart[] st = new net.minecraft.world.level.levelgen.structure.StructureStart[1];
+                at(b, () -> {
+                    cmd("kill @e[type=!player]");
+                    cmd("time set 1000");
+                    cmd("gamemode spectator");
+                });
+                at(b + 20, () -> server(sp -> {
+                    var l = sp.serverLevel();
+                    var reg = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+                    var holder = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, KatanasLendarias.id(kind + "_temple")));
+                    var found = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(holder), sp.blockPosition(), 8, false);
+                    if (found == null) {
+                        KatanasLendarias.LOGGER.info("KLTEST inside {} none", kind);
+                        return;
+                    }
+                    var p = found.getFirst();
+                    for (int cx = (p.getX() - 140) >> 4; cx <= (p.getX() + 140) >> 4; cx++) {
+                        for (int cz = (p.getZ() - 140) >> 4; cz <= (p.getZ() + 140) >> 4; cz++) {
+                            l.getChunk(cx, cz);
+                        }
+                    }
+                    var starts = l.structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(p), s -> s == holder.value());
+                    st[0] = starts.isEmpty() ? null : starts.get(0);
+                    KatanasLendarias.LOGGER.info("KLTEST inside {} at {} start={} gate={} face={}", kind, p, st[0] != null,
+                        st[0] == null ? "-" : com.katanaslendarias.world.TempleStructure.local(st[0], 0, 0, -76).toShortString(),
+                        st[0] == null ? "-" : com.katanaslendarias.world.TempleStructure.facing(st[0]));
+                }));
+                // eye and target, in the temple's own coordinates
+                int[][] views = {{0, 34, -190, 0, 0, -100}, {26, 30, -150, 0, 2, -80}, {13, 4, 24, 20, 5, 36}, {-14, 13, 25, -20, 13, 36},
+                    {-18, 23, 22, 18, 20, 63}, {-20, 40, 21, 0, 29, 48}, {0, 30, 20, 0, 30, 48}};
+                String[] names = {"stairway", "gate", "stairs1", "stairs2", "penultimate", "boss_hall", "boss_altar"};
+                for (int k = 0; k < views.length; k++) {
+                    final int[] v = views[k];
+                    final String name = names[k];
+                    at(b + 80 + k * 50, () -> {
+                        if (st[0] == null) {
+                            return;
+                        }
+                        var eyeP = com.katanaslendarias.world.TempleStructure.local(st[0], v[0], v[1], v[2]);
+                        var lookP = com.katanaslendarias.world.TempleStructure.local(st[0], v[3], v[4], v[5]);
+                        net.minecraft.world.phys.Vec3 eye = net.minecraft.world.phys.Vec3.atCenterOf(eyeP), d = net.minecraft.world.phys.Vec3.atCenterOf(lookP).subtract(eye);
+                        server(sp -> sp.teleportTo(sp.serverLevel(), eye.x, eye.y, eye.z, 0, 0));
+                        float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+                        com.katanaslendarias.client.fx.CineCamera.photo = () -> new com.katanaslendarias.client.fx.CineCamera.View(eye, yaw, pitch, 0);
+                    });
+                    at(b + 80 + k * 50 + 40, () -> shot("inside_" + kind + "_" + name));
+                }
+                at(b + 80 + views.length * 50, () -> com.katanaslendarias.client.fx.CineCamera.photo = null);
+                t = b + 90 + views.length * 50;
+                continue;
+            }
+            if (set.startsWith("find_") || set.startsWith("findmini_")) {
                 // the nearest real temple, as /locate finds it: fly there, look from the air, then walk the floors of the pagoda
-                String kind = set.substring(5);
+                boolean mini = set.startsWith("findmini_");
+                String kind = set.substring(mini ? 9 : 5);
+                String struct = kind + (mini ? "_small_temple" : "_temple");
+                int span = mini ? 30 : 130;
                 final net.minecraft.core.BlockPos[] where = new net.minecraft.core.BlockPos[1];
                 at(b, () -> {
                     cmd("kill @e[type=!player]");
@@ -557,12 +930,18 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                     server(sp -> {
                         var l = sp.serverLevel();
                         var reg = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-                        var holder = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, KatanasLendarias.id(kind + "_temple")));
-                        var found = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(holder), sp.blockPosition(), 200, false);
-                        KatanasLendarias.LOGGER.info("KLTEST find {} at {}", kind, found == null ? "none" : found.getFirst() + " dist " + (int) Math.sqrt(found.getFirst().distSqr(sp.blockPosition())));
+                        var holder = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, KatanasLendarias.id(struct)));
+                        var found = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(holder), sp.blockPosition(), mini ? 60 : 8, false);
+                        KatanasLendarias.LOGGER.info("KLTEST find {} at {}", struct, found == null ? "none" : found.getFirst() + " dist " + (int) Math.sqrt(found.getFirst().distSqr(sp.blockPosition())));
                         if (found != null) {
                             where[0] = found.getFirst();
-                            sp.teleportTo(l, where[0].getX() + 0.5, 220, where[0].getZ() + 0.5, 0, 90);
+                            // every chunk of it, made now
+                            for (int cx = (where[0].getX() - span) >> 4; cx <= (where[0].getX() + span) >> 4; cx++) {
+                                for (int cz = (where[0].getZ() - span) >> 4; cz <= (where[0].getZ() + span) >> 4; cz++) {
+                                    l.getChunk(cx, cz);
+                                }
+                            }
+                            sp.teleportTo(l, where[0].getX() + 0.5, 260, where[0].getZ() + 0.5, 0, 90);
                         }
                     });
                 });
@@ -578,11 +957,11 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                             where[0] = new net.minecraft.core.BlockPos(where[0].getX(), y, where[0].getZ());
                         });
                         double ang = n * Math.PI / 2 + 0.5;
-                        net.minecraft.world.phys.Vec3 c = net.minecraft.world.phys.Vec3.atCenterOf(where[0]), eye = n == 4 ? c.add(1, 95, 1) : c.add(Math.cos(ang) * 75, 45, Math.sin(ang) * 75), d = c.subtract(eye);
+                        net.minecraft.world.phys.Vec3 c = net.minecraft.world.phys.Vec3.atCenterOf(where[0]), eye = n == 4 ? c.add(1, mini ? 60 : 170, 1) : c.add(Math.cos(ang) * (mini ? 45 : 140), mini ? 25 : 70, Math.sin(ang) * (mini ? 45 : 140)), d = c.subtract(eye);
                         float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
                         com.katanaslendarias.client.fx.CineCamera.photo = () -> new com.katanaslendarias.client.fx.CineCamera.View(eye, yaw, pitch, 0);
                     });
-                    at(b + 534 + k * 20, () -> shot("find_" + kind + "_" + n));
+                    at(b + 534 + k * 20, () -> shot((mini ? "findmini_" : "find_") + kind + "_" + n));
                 }
                 at(b + 640, () -> {
                     com.katanaslendarias.client.fx.CineCamera.photo = null;
@@ -592,17 +971,17 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                     server(sp -> {
                         var l = sp.serverLevel();
                         int altars = 0, chests = 0, spawners = 0, stairs = 0;
-                        for (var bp : net.minecraft.core.BlockPos.betweenClosed(where[0].offset(-55, -14, -55), where[0].offset(55, 36, 55))) {
+                        for (var bp : net.minecraft.core.BlockPos.betweenClosed(where[0].offset(-span, -30, -span), where[0].offset(span, 70, span))) {
                             var st = l.getBlockState(bp);
                             altars += st.is(com.katanaslendarias.world.SealedAltarBlock.ALTAR.get()) ? 1 : 0;
                             chests += st.is(net.minecraft.world.level.block.Blocks.CHEST) ? 1 : 0;
                             spawners += st.is(net.minecraft.world.level.block.Blocks.SPAWNER) ? 1 : 0;
                             stairs += st.getBlock() instanceof net.minecraft.world.level.block.StairBlock ? 1 : 0;
                         }
-                        KatanasLendarias.LOGGER.info("KLTEST find {} guardians: {}", kind, l.getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class,
-                            new net.minecraft.world.phys.AABB(where[0]).inflate(60)).stream().map(x -> x.kind.name()).toList());
-                        KatanasLendarias.LOGGER.info("KLTEST find {} built: minions={} altars={} chests={} spawners={} stairs={}", kind,
-                            l.getEntitiesOfClass(com.katanaslendarias.entity.TempleMinion.class, new net.minecraft.world.phys.AABB(where[0]).inflate(60)).size(), altars, chests, spawners, stairs);
+                        KatanasLendarias.LOGGER.info("KLTEST find {} guardians: {}", struct, l.getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class,
+                            new net.minecraft.world.phys.AABB(where[0]).inflate(span)).stream().map(x -> x.kind.name()).toList());
+                        KatanasLendarias.LOGGER.info("KLTEST find {} built: minions={} altars={} chests={} spawners={} stairs={}", struct,
+                            l.getEntitiesOfClass(com.katanaslendarias.entity.TempleMinion.class, new net.minecraft.world.phys.AABB(where[0]).inflate(span)).size(), altars, chests, spawners, stairs);
                     });
                 });
                 t = b + 650;

@@ -1,7 +1,6 @@
 package com.katanaslendarias.item;
 
 import com.katanaslendarias.KatanasLendarias;
-import com.katanaslendarias.registry.KLData;
 import com.katanaslendarias.registry.KLItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -18,8 +17,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * At the crafting table, the Wanderer's Katana with one more thing:
  * <ul>
- * <li>a whetstone of the right kind: one level sharper;</li>
- * <li>a technique scroll: the katana learns it, if it knows none yet or the scroll has more stars than what it knows.</li>
+ * <li>a whetstone of the right kind: one level sharper (iron for the first ten levels, diamond up to twenty, netherite to the end);</li>
+ * <li>a technique scroll: the katana learns it in the slot of its level, if it may (see {@link WandererKatanaItem#slotFor}).</li>
  * </ul>
  */
 public class WandererForgeRecipe extends CustomRecipe {
@@ -69,7 +68,8 @@ public class WandererForgeRecipe extends CustomRecipe {
         int stone = stone(p.other);
         if (stone > 0) {
             int lv = WandererKatanaItem.sharpness(p.katana);
-            if (WandererKatanaItem.stoneFor(lv) != stone) {
+            int tier = WandererKatanaItem.stoneFor(lv);
+            if (tier == 0 || (tier + 1) / 2 != stone) {
                 return ItemStack.EMPTY;
             }
             ItemStack out = p.katana.copyWithCount(1);
@@ -77,13 +77,8 @@ public class WandererForgeRecipe extends CustomRecipe {
             return out;
         }
         if (p.other.is(KLItems.TECHNIQUE_SCROLL.get())) {
-            Technique learn = TechniqueScrollItem.technique(p.other), known = WandererKatanaItem.technique(p.katana);
-            if (learn == null || known != null && learn.stars <= known.stars) {
-                return ItemStack.EMPTY;
-            }
-            ItemStack out = p.katana.copyWithCount(1);
-            out.set(KLData.TECHNIQUE.get(), learn.id);
-            return out;
+            Technique learn = TechniqueScrollItem.technique(p.other);
+            return learn == null ? ItemStack.EMPTY : WandererKatanaItem.learn(p.katana, learn);
         }
         return ItemStack.EMPTY;
     }

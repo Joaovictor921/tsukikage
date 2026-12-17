@@ -153,6 +153,24 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Combo aéreo**: depois de lançar, até 5 golpes no ar (o corte aéreo do estilo, três cortes diferentes e um mergulho), você e o inimigo flutuando juntos.
 - **Os golpes dos chefes e servos também prendem o jogador.** Para sair, aperte o dash: é a **fuga** da katana, que funciona como o poder dela (teleporte, explosão, prender os atacantes ou salto) e volta em 2 minutos. Os chefes têm a fuga do elemento deles.
 - **Mais realismo**: sons de corte e impacto próprios para cada katana, gritos dos chefes, animações dos poderes e das armaduras refinadas, novos efeitos de fumaça e vapor.
+- **O lançador só sobe quem o golpe acerta**, não quem só está perto.
+- **Katana do Andarilho com 4 técnicas**: uma básica (★-★★) no **B**, duas intermediárias (★★★-★★★★) no **N** e no **M** (tecla nova), e um ultimate (★★★★★) no **V**, que usa a carga do ultimate. Junte o pergaminho com a katana na bancada; uma técnica só troca por outra de tantas estrelas ou mais.
+- **10 técnicas novas**: Corte da Andorinha, Racha-Elmo, Tempestade de Pétalas, Lâmina de Gelo, Corrente Relâmpago, Clones de Sombra, Cem Cortes, Anéis da Lua e os ultimates Dez Mil Lâminas e Ira do Dragão.
+- **Amoladores**: blocos para afiar a Katana do Andarilho até **50 de dano**. Clique com a katana no amolador; cada afiação gasta 1 material.
+
+| Amolador | Afiação | Material |
+|---|---|---|
+| Pedra | 1-5 | sílex |
+| Ferro | 6-10 | lingote de ferro |
+| Tamahagane | 11-15 | lingote de tamahagane |
+| Diamante | 16-20 | diamante |
+| Hihiirokane | 21-25 | lingote de hihiirokane |
+
+- **Minérios novos**: **Satetsu** (areia de ferro, comum, derrete em lingote de Tamahagane) e **Hihiirokane** (raro, bem fundo, brilha vermelho). Os dois aparecem mais nas terras dos templos e servem para amoladores, blocos, a Katana do Andarilho e o Núcleo Lendário.
+- **Terras enormes**: as seis terras dos templos agora são regiões grandes (900 a 1600 blocos), longe umas das outras, e **cada terra tem um só templo**, no coração dela.
+- **Templos maiores** (93 x 153 blocos) com **escadaria** do portão até o chão (para cima ou para baixo) e um **pagode de quatro andares**: servos nos dois primeiros, os baús bons e um guardião no **penúltimo**, e no topo o **salão do senhor**, aberto e alto, com os melhores baús. Os outros baús são simples.
+- **Templos menores** espalhados pelas terras, com um guardião da terra e baús simples.
+- **Senhores mais fortes**: cada senhor deixa o **Selo** dele ao cair; quebre no chão e ele volta um nível mais forte (bate 30% mais forte e aguenta 60% mais por nível), deixando mais Núcleos Lendários e Hihiirokane.
 
 ## Novidades da 2.0.0
 - **Seis biomas novos**, cada um com seu templo, sua música e seu senhor, sem repetir:

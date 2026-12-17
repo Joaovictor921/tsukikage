@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "###",
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "katanaslendarias:hihiirokane_ingot"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:hihiirokane_block",
+  "count": 1
+ }
+}

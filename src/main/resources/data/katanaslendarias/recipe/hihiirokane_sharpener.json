@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MMM",
+  "/X/"
+ ],
+ "key": {
+  "M": {
+   "item": "katanaslendarias:hihiirokane_ingot"
+  },
+  "X": {
+   "item": "katanaslendarias:diamond_sharpener"
+  },
+  "/": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:hihiirokane_sharpener",
+  "count": 1
+ }
+}

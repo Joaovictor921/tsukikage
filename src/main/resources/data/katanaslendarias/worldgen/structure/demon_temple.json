@@ -1,8 +1,8 @@
 {
  "type": "katanaslendarias:temple",
  "variant": "demon",
- "biomes": "#katanaslendarias:has_demon_temple_any",
+ "biomes": "katanaslendarias:demon_land",
  "step": "surface_structures",
  "spawn_overrides": {},
- "terrain_adaptation": "beard_thin"
+ "terrain_adaptation": "none"
 }

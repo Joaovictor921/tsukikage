@@ -27,6 +27,7 @@ public class KatanasLendarias {
         com.katanaslendarias.registry.KLData.COMPONENTS.register(modBus);
         com.katanaslendarias.item.WandererForgeRecipe.SERIALIZERS.register(modBus);
         KLItems.ITEMS.register(modBus);
+        com.katanaslendarias.registry.KLBlocks.BLOCKS.register(modBus);
         com.katanaslendarias.world.SakuraPlains.enabled = true;
         KLItems.TABS.register(modBus);
         KLEntities.ENTITIES.register(modBus);
@@ -35,6 +36,7 @@ public class KatanasLendarias {
         com.katanaslendarias.world.ShrineFeature.FEATURES.register(modBus);
         com.katanaslendarias.world.TempleStructure.TYPES.register(modBus);
         com.katanaslendarias.world.TempleStructure.PIECES.register(modBus);
+        com.katanaslendarias.world.LandPlacement.TYPES.register(modBus);
         KLParticles.PARTICLES.register(modBus);
         modBus.addListener(KLNetwork::register);
         KLSkills.SKILLS.register(modBus);

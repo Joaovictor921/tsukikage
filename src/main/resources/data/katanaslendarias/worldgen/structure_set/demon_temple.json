@@ -6,11 +6,7 @@
   }
  ],
  "placement": {
-  "type": "minecraft:concentric_rings",
-  "salt": 71206,
-  "distance": 20,
-  "spread": 1,
-  "count": 1,
-  "preferred_biomes": "katanaslendarias:demon_land"
+  "type": "katanaslendarias:land_center",
+  "salt": 71206
  }
 }

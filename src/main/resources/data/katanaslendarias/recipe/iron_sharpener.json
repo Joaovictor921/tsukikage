@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MMM",
+  "/X/"
+ ],
+ "key": {
+  "M": {
+   "item": "minecraft:iron_ingot"
+  },
+  "X": {
+   "item": "katanaslendarias:stone_sharpener"
+  },
+  "/": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:iron_sharpener",
+  "count": 1
+ }
+}

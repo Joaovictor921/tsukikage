@@ -1,0 +1,15 @@
+{
+ "replace": false,
+ "values": [
+  "katanaslendarias:stone_sharpener",
+  "katanaslendarias:iron_sharpener",
+  "katanaslendarias:tamahagane_sharpener",
+  "katanaslendarias:diamond_sharpener",
+  "katanaslendarias:hihiirokane_sharpener",
+  "katanaslendarias:satetsu_ore",
+  "katanaslendarias:deepslate_satetsu_ore",
+  "katanaslendarias:hihiirokane_ore",
+  "katanaslendarias:tamahagane_block",
+  "katanaslendarias:hihiirokane_block"
+ ]
+}

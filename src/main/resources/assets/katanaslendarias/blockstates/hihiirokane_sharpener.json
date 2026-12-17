@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "katanaslendarias:block/hihiirokane_sharpener"
+  },
+  "facing=east": {
+   "model": "katanaslendarias:block/hihiirokane_sharpener",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "katanaslendarias:block/hihiirokane_sharpener",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "katanaslendarias:block/hihiirokane_sharpener",
+   "y": 270
+  }
+ }
+}

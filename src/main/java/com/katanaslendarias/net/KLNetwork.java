@@ -30,7 +30,10 @@ public final class KLNetwork {
                         // caught in a combo: only the escape (dash key) works
                         return;
                     }
-                    if (payload.slot() >= 3 && payload.slot() < 7) {
+                    if (com.katanaslendarias.combat.WandererArts.holding(sp) && (payload.slot() == 1 || payload.slot() == 2 || payload.slot() == 7)) {
+                        // the Wanderer's Katana: its four slots of techniques
+                        com.katanaslendarias.combat.WandererArts.use(sp, payload.slot());
+                    } else if (payload.slot() >= 3 && payload.slot() < 7) {
                         com.katanaslendarias.combat.ArmorPowers.use(sp, payload.slot() - 3);
                     } else {
                         if (payload.slot() == 0) {
@@ -54,7 +57,12 @@ public final class KLNetwork {
         registrar.playToServer(UltPayloads.Request.TYPE, UltPayloads.Request.CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                    if (!com.katanaslendarias.combat.Juggle.trapped(sp)) {
+                    if (com.katanaslendarias.combat.Juggle.trapped(sp)) {
+                        return;
+                    }
+                    if (payload.target() == -1 && com.katanaslendarias.combat.WandererArts.holding(sp)) {
+                        com.katanaslendarias.combat.WandererArts.use(sp, com.katanaslendarias.combat.WandererArts.KEY_V);
+                    } else {
                         com.katanaslendarias.combat.KLUltimates.tryUltimate(sp, payload.target());
                     }
                 }

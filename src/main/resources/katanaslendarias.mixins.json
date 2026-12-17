@@ -8,7 +8,8 @@
     "UnheardMixin",
     "WardenMixin",
     "VanguardBossMixin",
-    "SakuraPlainsMixin"
+    "SakuraPlainsMixin",
+    "LandsMixin"
   ],
   "client": [
     "MoonlessSkyMixin",

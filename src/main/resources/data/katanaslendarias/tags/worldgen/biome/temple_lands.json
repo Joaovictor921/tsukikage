@@ -1,0 +1,11 @@
+{
+ "replace": false,
+ "values": [
+  "katanaslendarias:sakura_plains",
+  "katanaslendarias:eternal_snow",
+  "katanaslendarias:shadow_bamboo",
+  "katanaslendarias:dragon_forest",
+  "katanaslendarias:volcanic_lands",
+  "katanaslendarias:demon_land"
+ ]
+}

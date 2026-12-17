@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "katanaslendarias:hihiirokane_block"
+  }
+ ],
+ "result": {
+  "id": "katanaslendarias:hihiirokane_ingot",
+  "count": 9
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "type": "neoforge:add_features",
+ "biomes": "#katanaslendarias:temple_lands",
+ "features": [
+  "katanaslendarias:satetsu_ore_lands",
+  "katanaslendarias:hihiirokane_ore_lands"
+ ],
+ "step": "underground_ores"
+}

@@ -40,6 +40,8 @@ public final class KLHud {
     public static final KeyMapping DASH = new KeyMapping("key.katanaslendarias.dash", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CAT);
     public static final KeyMapping POWER_A = new KeyMapping("key.katanaslendarias.power_a", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CAT);
     public static final KeyMapping POWER_B = new KeyMapping("key.katanaslendarias.power_b", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CAT);
+    /** the second intermediate technique of the Wanderer's Katana */
+    public static final KeyMapping POWER_C = new KeyMapping("key.katanaslendarias.power_c", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CAT);
     public static final KeyMapping ULTIMATE = new KeyMapping("key.katanaslendarias.ultimate", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CAT);
     /** powers of the armour, in order */
     public static final KeyMapping[] ARMOR = {armorKey("a", GLFW.GLFW_KEY_Z), armorKey("b", GLFW.GLFW_KEY_H), armorKey("c", GLFW.GLFW_KEY_J), armorKey("d", GLFW.GLFW_KEY_I)};
@@ -50,10 +52,11 @@ public final class KLHud {
     private static long aimEnd;
     /** the enemy under the reticle while choosing, or -1 */
     private static int candidate = -1;
-    private static final long[] END = new long[7];
-    private static final int[] TOTAL = {1, 1, 1, 1, 1, 1, 1};
-    private static final int[] FLASH = {-100, -100, -100, -100, -100, -100, -100, -100};
-    private static final boolean[] WAS_READY = {true, true, true, true, true, true, true, true};
+    /** cooldowns: 0 dash, 1-2 powers, 3-6 armour, 7-8 the Wanderer's M and V */
+    private static final long[] END = new long[9];
+    private static final int[] TOTAL = {1, 1, 1, 1, 1, 1, 1, 1, 1};
+    private static final int[] FLASH = {-100, -100, -100, -100, -100, -100, -100, -100, -100, -100};
+    private static final boolean[] WAS_READY = {true, true, true, true, true, true, true, true, true, true};
 
     private KLHud() {
     }
@@ -85,7 +88,7 @@ public final class KLHud {
 
     public static void cooldown(int slot, int left, int total) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && slot >= 0 && slot < 7) {
+        if (mc.level != null && slot >= 0 && slot < END.length) {
             END[slot] = mc.level.getGameTime() + left;
             TOTAL[slot] = Math.max(1, total);
         }
@@ -101,6 +104,7 @@ public final class KLHud {
             event.register(DASH);
             event.register(POWER_A);
             event.register(POWER_B);
+            event.register(POWER_C);
             event.register(ULTIMATE);
             for (KeyMapping k : ARMOR) {
                 event.register(k);
@@ -128,6 +132,11 @@ public final class KLHud {
         while (POWER_B.consumeClick()) {
             if (katana) {
                 PacketDistributor.sendToServer(new PowerPayloads.Request(2));
+            }
+        }
+        while (POWER_C.consumeClick()) {
+            if (katana) {
+                PacketDistributor.sendToServer(new PowerPayloads.Request(7));
             }
         }
         for (int i = 0; i < ARMOR.length; i++) {
@@ -250,11 +259,21 @@ public final class KLHud {
         int y = g.guiHeight() - 34;
         String[] icons = {"dash", th + "_a", th + "_b"};
         if (katana.theme() == com.katanaslendarias.item.Theme.HAGANE) {
-            // the Wanderer's Katana: the dash and the technique it learned, nothing else
-            com.katanaslendarias.item.Technique tech = com.katanaslendarias.item.WandererKatanaItem.technique(mc.player.getMainHandItem());
-            for (int i = 0; i < 2; i++) {
-                int left = (int) Math.max(0, END[i] - now);
-                slot(g, mc, i, x, y, i == 0 ? "dash" : tech == null ? "tech_none" : "tech_" + tech.id, left, TOTAL[i], new KeyMapping[] {DASH, POWER_A}[i], false);
+            // the Wanderer's Katana: the dash and its four techniques (B basic, N and M intermediate, V ultimate)
+            com.katanaslendarias.item.Technique[] techs = com.katanaslendarias.item.WandererKatanaItem.slots(mc.player.getMainHandItem());
+            int[] cd = {0, 1, 2, 7, 8};
+            int[] ids = {0, 1, 2, 8, 3};
+            KeyMapping[] wk = {DASH, POWER_A, POWER_B, POWER_C, ULTIMATE};
+            for (int i = 0; i < 5; i++) {
+                int left = (int) Math.max(0, END[cd[i]] - now);
+                int total = TOTAL[cd[i]];
+                com.katanaslendarias.item.Technique tech = i == 0 ? null : techs[i - 1];
+                boolean ult = i == 4;
+                if (ult && tech != null && left <= 0 && !mc.player.isCreative() && charge < 100.0F) {
+                    left = Math.round(100 - charge);
+                    total = 100;
+                }
+                slot(g, mc, ids[i], x, y, i == 0 ? "dash" : tech == null ? "tech_none" : "tech_" + tech.id, left, total, wk[i], ult);
                 x += 27;
             }
             return;

@@ -29,13 +29,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -48,23 +46,35 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The old temples, as real structures: much bigger than a chunk, built piece by piece as the chunks around them are made, and
- * found with /locate. Each one has an outer wall with a great torii, a front courtyard with watchtowers and cages of servants,
- * an inner wall with a gatehouse, a middle courtyard with ponds and two-storey halls on the sides, and at the back a pagoda of
- * three floors: servants on the first, more on the second, and the lord on the third.
+ * The temples, as real structures, built piece by piece as the chunks around them are made, and found with /locate.
+ * <p>
+ * The great temple (one per land, at its heart): an outer wall with a great torii and a wide stairway down (or up) to the ground,
+ * a front courtyard with towers, cages and a guardian, an inner wall with a gatehouse, a middle courtyard with ponds and halls, and
+ * at the back a pagoda of four floors: servants on the first two, the elite and the good chests on the third, and on the fourth
+ * an open hall as tall as a house where the lord waits, with the best chests of all.
+ * <p>
+ * The small temples (several per land): a low wall, a small torii, a guardian of the land in the courtyard and a little shrine with
+ * plain chests.
  */
 public class TempleStructure extends Structure {
     public static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, KatanasLendarias.MODID);
     public static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, KatanasLendarias.MODID);
 
     public static final MapCodec<TempleStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i),
-        Codec.STRING.fieldOf("variant").forGetter(s -> s.variant.name().toLowerCase(java.util.Locale.ROOT))).apply(i, TempleStructure::new));
+        Codec.STRING.fieldOf("variant").forGetter(s -> s.variant.name().toLowerCase(java.util.Locale.ROOT)),
+        Codec.BOOL.optionalFieldOf("mini", false).forGetter(s -> s.mini)).apply(i, TempleStructure::new));
     public static final DeferredHolder<StructureType<?>, StructureType<TempleStructure>> TYPE = TYPES.register("temple", () -> () -> CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("temple",
         () -> (StructurePieceType.ContextlessType) Piece::new);
 
-    /** half the width and half the length of the temple */
-    static final int W = 30, L = 46, TOP = 34, DOWN = 12;
+    /** the great temple: half its width and half its length, its height, and how deep its base may go */
+    static final int W = 46, L = 76, TOP = 66, FILL = 48;
+    /** the small temple */
+    static final int MW = 15, ML = 22, MTOP = 26;
+    /** the longest stairway to the ground */
+    static final int STAIRS = 44, MSTAIRS = 30;
+    /** the floors of the pagoda: height of each, the boss hall last */
+    static final int FH = 9, BOSS_H = 18;
 
     public enum Variant {
         SAKURA(BossKind.KAGEMARU, List.of(BossKind.AKAONI), Blocks.SMOOTH_STONE, Blocks.WHITE_TERRACOTTA, Blocks.STRIPPED_CHERRY_LOG, Blocks.DEEPSLATE_TILES,
@@ -120,10 +130,12 @@ public class TempleStructure extends Structure {
     }
 
     final Variant variant;
+    final boolean mini;
 
-    public TempleStructure(StructureSettings settings, String variant) {
+    public TempleStructure(StructureSettings settings, String variant, boolean mini) {
         super(settings);
         this.variant = Variant.of(variant);
+        this.mini = mini;
     }
 
     @Override
@@ -131,30 +143,59 @@ public class TempleStructure extends Structure {
         return TYPE.get();
     }
 
+    private static int height(GenerationContext ctx, BlockPos p, Heightmap.Types type) {
+        return ctx.chunkGenerator().getBaseHeight(p.getX(), p.getZ(), type, ctx.heightAccessor(), ctx.randomState());
+    }
+
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
         ChunkPos cp = ctx.chunkPos();
         int cx = cp.getMiddleBlockX(), cz = cp.getMiddleBlockZ();
+        if (this.mini) {
+            // the small temples keep away from the great one at the heart of the land
+            int[] c = KLLands.centerAt(ctx.seed(), cx, cz);
+            if ((long) (c[0] - cx) * (c[0] - cx) + (long) (c[1] - cz) * (c[1] - cz) < 260L * 260L) {
+                return Optional.empty();
+            }
+        }
+        Direction face = Direction.Plane.HORIZONTAL.getRandomDirection(ctx.random());
+        int hw = this.mini ? MW : W, hl = this.mini ? ML : L;
+        BlockPos mid = new BlockPos(cx, 0, cz);
         int[] hs = new int[9];
         int k = 0, wet = 0;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                int x = cx + dx * W, z = cz + dz * W;
-                int top = ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
-                int floor = ctx.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, ctx.heightAccessor(), ctx.randomState());
-                wet += top - floor > 2 ? 1 : 0;
+        for (int da = -1; da <= 1; da++) {
+            for (int db = -1; db <= 1; db++) {
+                BlockPos q = at(mid, face, da * hw * 7 / 10, 0, db * hl * 7 / 10);
+                int top = height(ctx, q, Heightmap.Types.WORLD_SURFACE_WG);
+                wet += top - height(ctx, q, Heightmap.Types.OCEAN_FLOOR_WG) > 2 ? 1 : 0;
                 hs[k++] = top;
             }
         }
         java.util.Arrays.sort(hs);
-        // the Demon King's temple is the only one of its kind: it is built wherever its ring puts it; the others want dry, fairly even land
-        if (this.variant != Variant.DEMON && (wet > 1 || hs[7] - hs[1] > 18)) {
+        if (this.mini && (wet > 1 || hs[7] - hs[1] > 14)) {
+            // a small temple wants dry, fairly even land; the great ones are built wherever the heart of their land is
             return Optional.empty();
         }
         BlockPos base = new BlockPos(cx, hs[4], cz);
-        Direction face = Direction.Plane.HORIZONTAL.getRandomDirection(ctx.random());
+        // the stairway from the gate to the ground: down (-) or up (+), and how many steps
+        int front = (this.mini ? ML + 4 : L + 6), max = this.mini ? MSTAIRS : STAIRS;
+        int stairs = 0;
+        int first = height(ctx, at(base, face, 0, 0, -front - 1), Heightmap.Types.WORLD_SURFACE_WG) - base.getY() - 1;
+        int dir = first < -1 ? -1 : first > 1 ? 1 : 0;
+        if (dir != 0) {
+            int d = 1;
+            for (; d <= max; d++) {
+                int g = height(ctx, at(base, face, 0, 0, -front - d), Heightmap.Types.WORLD_SURFACE_WG) - base.getY() - 1;
+                if (dir < 0 ? g >= -d : g <= d) {
+                    break;
+                }
+            }
+            stairs = dir * Math.min(d, max);
+        }
         long seed = ctx.random().nextLong();
-        return Optional.of(new GenerationStub(base, b -> b.addPiece(new Piece(this.variant, base, face, seed))));
+        int st = stairs;
+        boolean mini = this.mini;
+        return Optional.of(new GenerationStub(base, b -> b.addPiece(new Piece(this.variant, base, face, seed, mini, st))));
     }
 
     // ================================================================== the piece
@@ -164,13 +205,17 @@ public class TempleStructure extends Structure {
         final BlockPos base;
         final Direction face;
         final long seed;
+        final boolean mini;
+        final int stairs;
 
-        Piece(Variant v, BlockPos base, Direction face, long seed) {
-            super(PIECE.get(), 0, box(base, face));
+        Piece(Variant v, BlockPos base, Direction face, long seed, boolean mini, int stairs) {
+            super(PIECE.get(), 0, box(base, face, mini, stairs));
             this.v = v;
             this.base = base;
             this.face = face;
             this.seed = seed;
+            this.mini = mini;
+            this.stairs = stairs;
         }
 
         public Piece(CompoundTag tag) {
@@ -179,10 +224,14 @@ public class TempleStructure extends Structure {
             this.base = BlockPos.of(tag.getLong("Base"));
             this.face = Direction.from2DDataValue(tag.getInt("Face"));
             this.seed = tag.getLong("Seed");
+            // temples saved before 2.1.0 keep the old size
+            this.mini = tag.getBoolean("Mini");
+            this.stairs = tag.getInt("Stairs");
         }
 
-        private static BoundingBox box(BlockPos base, Direction face) {
-            BlockPos a = at(base, face, -W - 3, -DOWN, -L - 3), b = at(base, face, W + 3, TOP, L + 3);
+        private static BoundingBox box(BlockPos base, Direction face, boolean mini, int stairs) {
+            int hw = (mini ? MW : W) + 6, front = (mini ? ML + 4 : L + 6) + Math.abs(stairs) + 2, back = (mini ? ML : L) + 3;
+            BlockPos a = at(base, face, -hw, -FILL, -front), b = at(base, face, hw, Math.max(mini ? MTOP : TOP, stairs + 8), back);
             return BoundingBox.fromCorners(a, b);
         }
 
@@ -192,13 +241,39 @@ public class TempleStructure extends Structure {
             tag.putLong("Base", this.base.asLong());
             tag.putInt("Face", this.face.get2DDataValue());
             tag.putLong("Seed", this.seed);
+            tag.putBoolean("Mini", this.mini);
+            tag.putInt("Stairs", this.stairs);
         }
 
         @Override
         public void postProcess(WorldGenLevel level, StructureManager sm, ChunkGenerator gen, RandomSource random, BoundingBox chunk, ChunkPos cp, BlockPos pivot) {
             // every chunk builds the same temple from the same seed, and keeps only the blocks that fall inside it
-            new Builder(level, chunk, this.base, this.face, this.v, RandomSource.create(this.seed)).build();
+            Builder b = new Builder(level, chunk, this.base, this.face, this.v, RandomSource.create(this.seed), this.stairs);
+            if (this.mini) {
+                b.buildMini();
+            } else {
+                b.build();
+            }
         }
+    }
+
+    /** for the dev tests: a point of a temple, in its own coordinates (a across, h up, b from the gate to the back) */
+    public static BlockPos local(net.minecraft.world.level.levelgen.structure.StructureStart start, int a, int h, int b) {
+        for (StructurePiece p : start.getPieces()) {
+            if (p instanceof Piece t) {
+                return at(t.base, t.face, a, h, b);
+            }
+        }
+        return null;
+    }
+
+    public static Direction facing(net.minecraft.world.level.levelgen.structure.StructureStart start) {
+        for (StructurePiece p : start.getPieces()) {
+            if (p instanceof Piece t) {
+                return t.face;
+            }
+        }
+        return Direction.NORTH;
     }
 
     static BlockPos at(BlockPos base, Direction face, int a, int h, int b) {
@@ -215,14 +290,16 @@ public class TempleStructure extends Structure {
         final Direction face;
         final Variant v;
         final RandomSource rnd;
+        final int stairs;
 
-        Builder(WorldGenLevel level, BoundingBox chunk, BlockPos base, Direction face, Variant v, RandomSource rnd) {
+        Builder(WorldGenLevel level, BoundingBox chunk, BlockPos base, Direction face, Variant v, RandomSource rnd, int stairs) {
             this.level = level;
             this.chunk = chunk;
             this.base = base;
             this.face = face;
             this.v = v;
             this.rnd = rnd;
+            this.stairs = stairs;
         }
 
         BlockPos at(int a, int h, int b) {
@@ -231,6 +308,10 @@ public class TempleStructure extends Structure {
 
         boolean inside(BlockPos p) {
             return this.chunk.isInside(p);
+        }
+
+        boolean column(BlockPos p) {
+            return p.getX() >= this.chunk.minX() && p.getX() <= this.chunk.maxX() && p.getZ() >= this.chunk.minZ() && p.getZ() <= this.chunk.maxZ();
         }
 
         void set(int a, int h, int b, BlockState s) {
@@ -244,7 +325,7 @@ public class TempleStructure extends Structure {
             set(a, h, b, s.defaultBlockState());
         }
 
-        /** stairs that face toward local direction (da, db) */
+        /** stairs that climb toward local direction (da, db) */
         BlockState stairs(Block block, int da, int db, boolean upside) {
             Direction right = this.face.getClockWise();
             Direction d = da > 0 ? right : da < 0 ? right.getOpposite() : db > 0 ? this.face.getOpposite() : this.face;
@@ -252,15 +333,41 @@ public class TempleStructure extends Structure {
             return upside ? s.setValue(StairBlock.HALF, Half.TOP) : s;
         }
 
+        Block foundation() {
+            return this.v == Variant.DEMON || this.v == Variant.VOLCANO ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.STONE_BRICKS;
+        }
+
+        /** fills down from just below (a, h, b) until it meets the ground */
+        void fillDown(BlockPos top) {
+            for (int d = 1; d <= FILL; d++) {
+                BlockPos q = top.below(d);
+                BlockState s = this.level.getBlockState(q);
+                if (!s.canBeReplaced() && this.level.getFluidState(q).isEmpty() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS)) {
+                    break;
+                }
+                this.level.setBlock(q, (d > 2 && this.rnd.nextFloat() < 0.15F ? Blocks.MOSSY_STONE_BRICKS : foundation()).defaultBlockState(), 2);
+            }
+        }
+
+        void clearUp(BlockPos p, int up) {
+            for (int h = 1; h <= up; h++) {
+                BlockPos q = p.above(h);
+                if (!this.level.getBlockState(q).isAir()) {
+                    this.level.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+
         void build() {
-            platform();
+            platform(W, L, L + 6, 9, TOP);
+            approach(L + 6, 4, STAIRS);
             outerWall();
             frontCourt();
             innerWall();
             middleCourt();
             for (int s : new int[] {-1, 1}) {
-                tower(s * 25, -41);
-                tower(s * 25, 41);
+                tower(s * 38, -66);
+                tower(s * 38, 66);
                 sideHall(s);
             }
             pagoda();
@@ -269,28 +376,49 @@ public class TempleStructure extends Structure {
 
         // ------------------------------------------------------------------ ground
 
-        void platform() {
-            for (int a = -W; a <= W; a++) {
-                for (int b = -L; b <= L; b++) {
-                    BlockPos p = at(a, 0, b);
-                    if (p.getX() < this.chunk.minX() || p.getX() > this.chunk.maxX() || p.getZ() < this.chunk.minZ() || p.getZ() > this.chunk.maxZ()) {
+        /** the flat ground of the temple, and in front of the gate a narrow apron up to the stairway */
+        void platform(int hw, int hl, int front, int apron, int top) {
+            for (int a = -hw; a <= hw; a++) {
+                for (int b = -front; b <= hl; b++) {
+                    if (b < -hl && Math.abs(a) > apron) {
                         continue;
                     }
-                    boolean building = b >= 11 && Math.abs(a) <= 17;
-                    BlockState top = building ? floor() : Math.abs(a) <= 2 ? this.v.path.defaultBlockState() : this.v.ground.defaultBlockState();
-                    set(a, 0, b, top);
-                    for (int d = 1; d <= DOWN; d++) {
-                        BlockPos q = p.below(d);
-                        BlockState s = this.level.getBlockState(q);
-                        if (!s.canBeReplaced() && this.level.getFluidState(q).isEmpty() && !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS)) {
-                            break;
-                        }
-                        this.level.setBlock(q, (this.v == Variant.DEMON ? Blocks.BLACKSTONE : Blocks.COBBLESTONE).defaultBlockState(), 2);
+                    BlockPos p = at(a, 0, b);
+                    if (!column(p)) {
+                        continue;
                     }
-                    for (int h = 1; h <= TOP; h++) {
-                        BlockPos q = p.above(h);
-                        if (!this.level.getBlockState(q).isAir()) {
-                            this.level.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+                    boolean building = b >= 11 && Math.abs(a) <= 31 && hw == W;
+                    BlockState s = building ? floor() : Math.abs(a) <= 2 || b < -hl ? this.v.path.defaultBlockState() : this.v.ground.defaultBlockState();
+                    this.level.setBlock(p, s, 2);
+                    fillDown(p);
+                    clearUp(p, top);
+                }
+            }
+        }
+
+        /** the stairway from the gate down (or up) to the ground, nine blocks wide between two railings */
+        void approach(int front, int half, int max) {
+            int n = Math.abs(this.stairs), dir = Integer.signum(this.stairs);
+            for (int d = 1; d <= n; d++) {
+                int h = dir * d, b = -front - d;
+                for (int a = -half - 1; a <= half + 1; a++) {
+                    BlockPos p = at(a, h, b);
+                    if (!column(p)) {
+                        continue;
+                    }
+                    boolean rail = Math.abs(a) == half + 1;
+                    this.level.setBlock(p, rail ? foundation().defaultBlockState() : stairs(this.v.roofStairs == Blocks.DARK_PRISMARINE_STAIRS
+                        ? Blocks.STONE_BRICK_STAIRS : this.v.roofStairs, 0, dir < 0 ? 1 : -1, false), 2);
+                    fillDown(p);
+                    clearUp(p, 6);
+                    if (rail) {
+                        BlockPos q = p.above();
+                        if (inside(q)) {
+                            this.level.setBlock(q, (this.v == Variant.DEMON || this.v == Variant.VOLCANO ? Blocks.POLISHED_BLACKSTONE_BRICK_WALL
+                                : Blocks.STONE_BRICK_WALL).defaultBlockState(), 2);
+                        }
+                        if (d % 8 == 4 && inside(q.above())) {
+                            this.level.setBlock(q.above(), this.v.lantern.defaultBlockState().setValue(LanternBlock.HANGING, false), 2);
                         }
                     }
                 }
@@ -313,77 +441,80 @@ public class TempleStructure extends Structure {
                     if (Math.abs(a) != W && Math.abs(b) != L) {
                         continue;
                     }
-                    boolean gate = b == -L && Math.abs(a) <= 3;
-                    if (gate) {
+                    if (b == -L && Math.abs(a) <= 4) {
                         continue;
                     }
-                    boolean post = Math.abs(b) == L ? Math.abs(a) % 5 == 0 : Math.abs(b) % 5 == 0;
-                    for (int h = 1; h <= 6; h++) {
-                        set(a, h, b, post ? this.v.pillar : h == 1 ? this.v.floor : h == 6 ? this.v.planks : this.v.wall);
+                    boolean post = Math.abs(b) == L ? Math.abs(a) % 6 == 0 : Math.abs(b) % 6 == 0;
+                    for (int h = 1; h <= 7; h++) {
+                        set(a, h, b, post ? this.v.pillar : h == 1 ? this.v.floor : h == 7 ? this.v.planks : this.v.wall);
                     }
-                    set(a, 7, b, this.v.roof);
-                    set(a, 8, b, this.v.roofSlab);
-                }
-            }
-            // the great torii in front of the gate
-            for (int h = 1; h <= 11; h++) {
-                set(-5, h, -L - 2, this.v.pillar);
-                set(5, h, -L - 2, this.v.pillar);
-            }
-            for (int a = -7; a <= 7; a++) {
-                set(a, 12, -L - 2, this.v.accent);
-                set(a, 13, -L - 2, this.v.roofSlab);
-                if (Math.abs(a) <= 5) {
-                    set(a, 9, -L - 2, this.v.planks);
-                }
-            }
-            set(0, 10, -L - 2, this.v.planks);
-            set(0, 11, -L - 2, this.v.planks);
-            // a roof over the gate in the wall
-            for (int a = -5; a <= 5; a++) {
-                for (int b = -L - 1; b <= -L + 1; b++) {
                     set(a, 8, b, this.v.roof);
-                    set(a, 9, b, Math.abs(a) == 5 ? this.v.roofSlab.defaultBlockState() : this.v.roof.defaultBlockState());
+                    set(a, 9, b, this.v.roofSlab);
                 }
             }
-            for (int s : new int[] {-4, 4}) {
-                for (int h = 1; h <= 7; h++) {
+            torii(-L - 3, 6, 13);
+            // a roof over the gate in the wall
+            for (int a = -6; a <= 6; a++) {
+                for (int b = -L - 1; b <= -L + 1; b++) {
+                    set(a, 9, b, this.v.roof);
+                    set(a, 10, b, Math.abs(a) == 6 ? this.v.roofSlab.defaultBlockState() : this.v.roof.defaultBlockState());
+                }
+            }
+            for (int s : new int[] {-5, 5}) {
+                for (int h = 1; h <= 8; h++) {
                     set(s, h, -L, this.v.pillar);
                 }
-                hang(s - Integer.signum(s), 6, -L);
+                hang(s - Integer.signum(s), 7, -L);
             }
         }
 
+        /** a torii: two posts, a lower beam and the great upper beam in the temple's colour */
+        void torii(int b, int half, int height) {
+            for (int h = 1; h <= height; h++) {
+                set(-half, h, b, this.v.pillar);
+                set(half, h, b, this.v.pillar);
+            }
+            for (int a = -half - 2; a <= half + 2; a++) {
+                set(a, height + 1, b, this.v.accent);
+                set(a, height + 2, b, this.v.roofSlab);
+                if (Math.abs(a) <= half) {
+                    set(a, height - 2, b, this.v.planks);
+                }
+            }
+            set(0, height - 1, b, this.v.planks);
+            set(0, height, b, this.v.planks);
+        }
+
         void innerWall() {
-            int b = -14;
+            int b = -38;
             for (int a = -W + 1; a < W; a++) {
-                boolean gate = Math.abs(a) <= 3;
-                for (int h = 1; h <= 6; h++) {
-                    if (!gate || h > 5) {
+                boolean gate = Math.abs(a) <= 4;
+                for (int h = 1; h <= 7; h++) {
+                    if (!gate || h > 6) {
                         set(a, h, b, Math.abs(a) % 6 == 0 ? this.v.pillar : h == 1 ? this.v.floor : this.v.wall);
                     }
                 }
-                set(a, 7, b, this.v.roofSlab);
+                set(a, 8, b, this.v.roofSlab);
             }
             // the gatehouse: two floors over the gate, a roof on top
-            for (int a = -6; a <= 6; a++) {
-                for (int bb = b - 3; bb <= b + 3; bb++) {
-                    boolean edge = Math.abs(a) == 6 || Math.abs(bb - b) == 3;
-                    set(a, 6, bb, this.v.planks);
-                    for (int h = 7; h <= 10; h++) {
-                        set(a, h, bb, edge ? (Math.abs(a) == 6 && Math.abs(bb - b) == 3 ? this.v.pillar.defaultBlockState()
-                            : h == 9 && (a + bb) % 2 == 0 ? Blocks.AIR.defaultBlockState() : this.v.wall.defaultBlockState()) : Blocks.AIR.defaultBlockState());
+            for (int a = -8; a <= 8; a++) {
+                for (int bb = b - 4; bb <= b + 4; bb++) {
+                    boolean edge = Math.abs(a) == 8 || Math.abs(bb - b) == 4;
+                    set(a, 7, bb, this.v.planks);
+                    for (int h = 8; h <= 12; h++) {
+                        set(a, h, bb, edge ? (Math.abs(a) == 8 && Math.abs(bb - b) == 4 ? this.v.pillar.defaultBlockState()
+                            : h == 10 && (a + bb) % 2 == 0 ? Blocks.AIR.defaultBlockState() : this.v.wall.defaultBlockState()) : Blocks.AIR.defaultBlockState());
                     }
                 }
             }
-            roof(-6, 6, b - 3, b + 3, 11, 3);
-            for (int s : new int[] {-4, 4}) {
-                for (int h = 1; h <= 5; h++) {
-                    set(s, h, b - 3, this.v.pillar);
-                    set(s, h, b + 3, this.v.pillar);
+            roof(-8, 8, b - 4, b + 4, 13, 4);
+            for (int s : new int[] {-5, 5}) {
+                for (int h = 1; h <= 6; h++) {
+                    set(s, h, b - 4, this.v.pillar);
+                    set(s, h, b + 4, this.v.pillar);
                 }
             }
-            hang(0, 5, b);
+            hang(0, 6, b);
         }
 
         /** a roof over a rectangle: eaves one block out, then layers that narrow to a ridge in the temple's colour */
@@ -396,8 +527,7 @@ public class TempleStructure extends Structure {
                 for (int a = ia0; a <= ia1; a++) {
                     for (int b = ib0; b <= ib1; b++) {
                         boolean edge = a == ia0 || a == ia1 || b == ib0 || b == ib1;
-                        set(a, y + k, b, edge ? this.v.roofSlab.defaultBlockState()
-                            : this.v.roof.defaultBlockState());
+                        set(a, y + k, b, edge ? this.v.roofSlab.defaultBlockState() : this.v.roof.defaultBlockState());
                     }
                 }
             }
@@ -412,44 +542,46 @@ public class TempleStructure extends Structure {
         // ------------------------------------------------------------------ courtyards
 
         void frontCourt() {
-            for (int b = -42; b <= -17; b += 5) {
-                for (int s : new int[] {-6, 6}) {
+            for (int b = -72; b <= -42; b += 6) {
+                for (int s : new int[] {-7, 7}) {
                     lantern(s, b);
                 }
             }
-            altarDais(0, -28, this.v.guardians.get(0));
+            altarDais(0, -58, this.v.guardians.get(0));
             if (this.v.guardians.size() >= 4) {
-                altarDais(-13, -32, this.v.guardians.get(2));
-                altarDais(13, -32, this.v.guardians.get(3));
+                altarDais(-18, -52, this.v.guardians.get(2));
+                altarDais(18, -52, this.v.guardians.get(3));
             }
             for (int s : new int[] {-1, 1}) {
-                cage(s * 20, -36, s < 0 ? 0 : 1);
-                chest(s * 26, 1, -20, 1);
+                cage(s * 24, -64, s < 0 ? 0 : 1);
+                cage(s * 26, -48, s < 0 ? 1 : 0);
+                chest(s * 32, 1, -44, 0);
             }
-            decorate(-28, 28, -45, -16, 60);
+            decorate(-40, 40, -74, -40, 110);
         }
 
         void middleCourt() {
             for (int s : new int[] {-1, 1}) {
                 // a pond on each side of the path, with a stone rim
-                for (int a = 6; a <= 14; a++) {
-                    for (int b = -8; b <= 4; b++) {
-                        boolean rim = a == 6 || a == 14 || b == -8 || b == 4;
+                for (int a = 7; a <= 20; a++) {
+                    for (int b = -32; b <= -6; b++) {
+                        boolean rim = a == 7 || a == 20 || b == -32 || b == -6;
                         set(s * a, 0, b, rim ? this.v.path : this.v.pond);
                         if (!rim) {
                             set(s * a, -1, b, this.v.pond == Blocks.LAVA ? Blocks.MAGMA_BLOCK : Blocks.CLAY);
                         }
                     }
                 }
-                lantern(s * 4, -10);
-                lantern(s * 4, 8);
+                lantern(s * 4, -34);
+                lantern(s * 4, -18);
+                lantern(s * 4, 6);
             }
             if (this.v.guardians.size() > 1) {
-                altarDais(0, -2, this.v.guardians.get(1));
+                altarDais(0, -20, this.v.guardians.get(1));
             } else {
-                lantern(0, -2);
+                lantern(0, -20);
             }
-            decorate(-16, 16, -12, 9, 30);
+            decorate(-24, 24, -36, 9, 50);
         }
 
         void lantern(int a, int b) {
@@ -463,13 +595,17 @@ public class TempleStructure extends Structure {
         }
 
         void altarDais(int a, int b, BossKind kind) {
+            altarDais(a, 0, b, kind);
+        }
+
+        void altarDais(int a, int y, int b, BossKind kind) {
             for (int da = -2; da <= 2; da++) {
                 for (int db = -2; db <= 2; db++) {
-                    set(a + da, 1, b + db, Math.abs(da) == 2 || Math.abs(db) == 2 ? stairs(this.v.roofStairs, -Integer.signum(da) * (Math.abs(da) == 2 ? 1 : 0),
+                    set(a + da, y + 1, b + db, Math.abs(da) == 2 || Math.abs(db) == 2 ? stairs(this.v.roofStairs, -Integer.signum(da) * (Math.abs(da) == 2 ? 1 : 0),
                         -Integer.signum(db) * (Math.abs(db) == 2 && Math.abs(da) < 2 ? 1 : 0), false) : this.v.path.defaultBlockState());
                 }
             }
-            BlockPos p = at(a, 2, b);
+            BlockPos p = at(a, y + 2, b);
             if (inside(p)) {
                 if (kind.boss) {
                     SealedAltarBlock.place(this.level, p, kind);
@@ -492,14 +628,17 @@ public class TempleStructure extends Structure {
             this.level.addFreshEntityWithPassengers(g);
         }
 
-        void cage(int a, int b, int which) {
-            EntityType<?>[] caged = switch (this.v) {
+        EntityType<?>[] caged() {
+            return switch (this.v) {
                 case SAKURA, VOLCANO -> new EntityType<?>[] {KLEntities.ASHIGARU.get(), KLEntities.YUMI.get()};
                 case SNOW, DRAGON -> new EntityType<?>[] {KLEntities.SHINOBI.get(), KLEntities.YUMI.get()};
                 case BAMBOO -> new EntityType<?>[] {KLEntities.SHINOBI.get(), KLEntities.SHINOBI.get()};
                 case DEMON -> new EntityType<?>[] {KLEntities.SHINOBI.get(), KLEntities.ASHIGARU.get()};
             };
-            spawner(a, 1, b, caged[which]);
+        }
+
+        void cage(int a, int b, int which) {
+            spawner(a, 1, b, caged()[which]);
             for (int da = -1; da <= 1; da++) {
                 for (int db = -1; db <= 1; db++) {
                     if (da != 0 || db != 0) {
@@ -530,7 +669,8 @@ public class TempleStructure extends Structure {
                     case SNOW -> Blocks.SNOW.defaultBlockState();
                     case BAMBOO -> Blocks.MOSS_CARPET.defaultBlockState();
                     case DRAGON -> this.rnd.nextBoolean() ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.AZALEA.defaultBlockState();
-                    case VOLCANO -> this.rnd.nextBoolean() ? Blocks.FIRE.defaultBlockState() : Blocks.DEAD_BUSH.defaultBlockState();
+                    // no open fire: the halls are made of wood
+                    case VOLCANO -> Blocks.DEAD_BUSH.defaultBlockState();
                     case DEMON -> this.rnd.nextBoolean() ? Blocks.SOUL_FIRE.defaultBlockState() : Blocks.CRIMSON_ROOTS.defaultBlockState();
                 };
                 BlockPos p = at(a, 1, b);
@@ -542,7 +682,7 @@ public class TempleStructure extends Structure {
 
         // ------------------------------------------------------------------ buildings
 
-        /** walls of one floor: pillars every three blocks, windows, a door in front if asked */
+        /** walls of one floor: pillars every three blocks, windows, a door in front if asked; tall halls get wide open windows */
         void walls(int a0, int a1, int b0, int b1, int y0, int h, boolean door) {
             for (int a = a0; a <= a1; a++) {
                 for (int b = b0; b <= b1; b++) {
@@ -558,6 +698,9 @@ public class TempleStructure extends Structure {
                             s = this.v.pillar.defaultBlockState();
                         } else if (opening && y <= Math.min(4, h - 1)) {
                             s = Blocks.AIR.defaultBlockState();
+                        } else if (h > 12 && y >= 5 && y <= h - 4) {
+                            // the boss hall: great windows between the pillars
+                            s = y == 5 || y == h - 4 ? this.v.planks.defaultBlockState() : Blocks.AIR.defaultBlockState();
                         } else if (y == 3 && (a + b) % 2 == 0) {
                             s = (this.v == Variant.DEMON ? Blocks.IRON_BARS : Blocks.SPRUCE_TRAPDOOR).defaultBlockState();
                         } else {
@@ -580,11 +723,11 @@ public class TempleStructure extends Structure {
             }
         }
 
-        /** a straight staircase climbing along b, and the hole above it */
+        /** a straight staircase climbing along b (toward the back), and the hole above it */
         void staircase(int a, int b0, int y0, int rise) {
             for (int i = 0; i < rise; i++) {
                 for (int da = 0; da <= 1; da++) {
-                    set(a + da, y0 + 1 + i, b0 + i, stairs(this.v.woodStairs, 0, -1, false));
+                    set(a + da, y0 + 1 + i, b0 + i, stairs(this.v.woodStairs, 0, 1, false));
                     set(a + da, y0 + i, b0 + i + 1, this.v.planks);
                     for (int clear = 1; clear <= 3; clear++) {
                         set(a + da, y0 + 1 + i + clear, b0 + i, Blocks.AIR);
@@ -605,17 +748,17 @@ public class TempleStructure extends Structure {
             }
             roof(a - r, a + r, b - r, b + r, 16, 3);
             if (this.rnd.nextBoolean()) {
-                chest(a + 1, 11, b + 1, 1);
+                chest(a + 1, 11, b + 1, 0);
             }
         }
 
         void sideHall(int s) {
-            int a0 = s < 0 ? -28 : 17, a1 = s < 0 ? -17 : 28, b0 = -9, b1 = 8;
+            int a0 = s < 0 ? -42 : 26, a1 = s < 0 ? -26 : 42, b0 = -32, b1 = -4;
             walls(a0, a1, b0, b1, 0, 6, false);
             // its door faces the path
             int da = s < 0 ? a1 : a0;
             for (int y = 1; y <= 4; y++) {
-                for (int b = -1; b <= 1; b++) {
+                for (int b = -19; b <= -17; b++) {
                     set(da, y, b, Blocks.AIR);
                 }
             }
@@ -623,83 +766,99 @@ public class TempleStructure extends Structure {
             walls(a0 + 1, a1 - 1, b0 + 1, b1 - 1, 6, 5, false);
             staircase(s < 0 ? a0 + 2 : a1 - 3, b0 + 2, 0, 6);
             roof(a0 + 1, a1 - 1, b0 + 1, b1 - 1, 12, 3);
-            chest(s < 0 ? a0 + 2 : a1 - 2, 1, b1 - 2, 1);
-            chest(s < 0 ? a0 + 3 : a1 - 3, 7, b1 - 2, 2);
-            spawner((a0 + a1) / 2, 1, 0, s < 0 ? KLEntities.YUMI.get() : KLEntities.ASHIGARU.get());
-            hang((a0 + a1) / 2, 5, -4);
-            hang((a0 + a1) / 2, 11, 4);
+            chest(s < 0 ? a0 + 2 : a1 - 2, 1, b1 - 2, 0);
+            chest(s < 0 ? a0 + 3 : a1 - 3, 7, b1 - 2, 0);
+            spawner((a0 + a1) / 2, 1, -18, s < 0 ? KLEntities.YUMI.get() : KLEntities.ASHIGARU.get());
+            hang((a0 + a1) / 2, 5, -24);
+            hang((a0 + a1) / 2, 11, -12);
         }
 
-        /** the pagoda: three floors, each smaller than the one below, the lord on the top floor */
+        /**
+         * The pagoda: three floors, each a little smaller, and on top the lord's hall, as wide as the third floor and twice as tall,
+         * with nothing in the way: the fight needs room.
+         */
         void pagoda() {
-            int[][] fl = {{-16, 16, 12, 44}, {-13, 13, 15, 41}, {-10, 10, 18, 38}};
-            int fh = 7;
-            for (int f = 0; f < 3; f++) {
+            int[][] fl = {{-30, 30, 12, 72}, {-27, 27, 15, 69}, {-24, 24, 18, 66}, {-24, 24, 18, 66}};
+            int[] y = {0, FH, 2 * FH, 3 * FH};
+            int[] h = {FH, FH, FH, BOSS_H};
+            for (int f = 0; f < 4; f++) {
                 int[] q = fl[f];
-                int y0 = f * fh;
-                walls(q[0], q[1], q[2], q[3], y0, fh, f == 0);
-                // the ceiling of this floor is the floor of the next, roof tiles around it
-                if (f < 2) {
+                walls(q[0], q[1], q[2], q[3], y[f], h[f], f == 0);
+                if (f < 3) {
+                    // the ceiling of this floor is the floor of the next, roof tiles around it
                     int[] n = fl[f + 1];
                     for (int a = q[0] - 2; a <= q[1] + 2; a++) {
                         for (int b = q[2] - 2; b <= q[3] + 2; b++) {
                             boolean upper = a >= n[0] && a <= n[1] && b >= n[2] && b <= n[3];
                             boolean inner = a > q[0] && a < q[1] && b > q[2] && b < q[3];
                             boolean eave = a == q[0] - 2 || a == q[1] + 2 || b == q[2] - 2 || b == q[3] + 2;
-                            set(a, y0 + fh, b, upper || inner && f == 0 && !(a >= n[0] - 1 && a <= n[1] + 1 && b >= n[2] - 1 && b <= n[3] + 1) ? this.v.planks.defaultBlockState()
+                            set(a, y[f] + h[f], b, upper || inner ? this.v.planks.defaultBlockState()
                                 : eave ? this.v.roofSlab.defaultBlockState() : this.v.roof.defaultBlockState());
                         }
                     }
-                }
-                // pillars inside, lanterns hanging from the ceiling
-                for (int a = q[0] + 4; a <= q[1] - 4; a += 6) {
-                    for (int b = q[2] + 4; b <= q[3] - 4; b += 6) {
-                        if (Math.abs(a) <= 2) {
-                            continue;
+                    // pillars inside, lanterns hanging from the ceiling
+                    for (int a = q[0] + 5; a <= q[1] - 5; a += 7) {
+                        for (int b = q[2] + 5; b <= q[3] - 5; b += 7) {
+                            if (Math.abs(a) <= 3 || Math.abs(a - 20) <= 2 || Math.abs(a + 20) <= 2 || Math.abs(a - 17) <= 2) {
+                                continue;
+                            }
+                            for (int k = 1; k < h[f]; k++) {
+                                set(a, y[f] + k, b, this.v.pillar);
+                            }
+                            hang(a + 1, y[f] + h[f] - 1, b);
                         }
-                        for (int h = 1; h < fh; h++) {
-                            set(a, y0 + h, b, this.v.pillar);
-                        }
-                        hang(a + 1, y0 + fh - 1, b);
                     }
                 }
             }
-            // stairs: first floor to second on the right, second to third on the left
-            staircase(10, 26, 0, fh);
-            staircase(-9, 22, fh, fh);
-            roof(fl[2][0], fl[2][1], fl[2][2], fl[2][3], 3 * fh, 5);
-            for (int h = 3 * fh + 7; h <= 3 * fh + 9; h++) {
-                set(0, h, (fl[2][2] + fl[2][3]) / 2, h == 3 * fh + 9 ? this.v.accent : this.v.pillar);
+            // stairs: first floor to second on the right, second to third on the left, third to the lord's hall on the right
+            staircase(20, 30, 0, FH);
+            staircase(-21, 30, FH, FH);
+            staircase(17, 24, 2 * FH, FH);
+            int top = 3 * FH + BOSS_H;
+            roof(fl[3][0], fl[3][1], fl[3][2], fl[3][3], top, 6);
+            for (int k = top + 8; k <= top + 12; k++) {
+                set(0, k, (fl[3][2] + fl[3][3]) / 2, k == top + 12 ? this.v.accent : this.v.pillar);
             }
-            // first floor: chests by the walls; second floor: a chest and a cage of servants
-            chest(-14, 1, 40, 2);
-            chest(14, 1, 40, 2);
-            chest(-11, fh + 1, 38, 2);
-            if (this.v.guardians.size() >= 5) {
-                // the last guardian waits on the second floor, in front of the stairs to the lord
-                BlockPos g = at(0, fh + 1, 24);
-                if (inside(g)) {
-                    guardian(g, this.v.guardians.get(4));
+            // first and second floors: plain chests and servants
+            chest(-27, 1, 68, 0);
+            chest(27, 1, 68, 0);
+            chest(-24, FH + 1, 65, 0);
+            spawner(0, 1, 50, KLEntities.ASHIGARU.get());
+            spawner(0, FH + 1, 50, this.v == Variant.SNOW ? KLEntities.SHINOBI.get() : KLEntities.YUMI.get());
+            // third floor (the one before the lord): the good chests, and a guardian before the last stairs
+            int y2 = 2 * FH;
+            chest(-21, y2 + 1, 63, 2);
+            chest(21, y2 + 1, 63, 2);
+            chest(0, y2 + 1, 64, 2);
+            BossKind elite = this.v.guardians.get(this.v.guardians.size() - 1);
+            BlockPos g = at(8, y2 + 1, 28);
+            if (inside(g)) {
+                guardian(g, elite);
+            }
+            spawner(-10, y2 + 1, 50, this.v == Variant.SNOW ? KLEntities.SHINOBI.get() : KLEntities.ASHIGARU.get());
+            // the lord's hall: the dais and its altar in the middle, the best chests at the back, lanterns along the walls
+            int y3 = 3 * FH;
+            for (int a = -4; a <= 4; a++) {
+                for (int b = 44; b <= 52; b++) {
+                    set(a, y3 + 1, b, Math.abs(a) == 4 || b == 44 || b == 52 ? stairs(this.v.roofStairs, a == 4 ? -1 : a == -4 ? 1 : 0,
+                        b == 44 && Math.abs(a) < 4 ? -1 : b == 52 && Math.abs(a) < 4 ? 1 : 0, false) : this.v.floor.defaultBlockState());
                 }
             }
-            spawner(0, fh + 1, 34, this.v == Variant.SNOW ? KLEntities.SHINOBI.get() : KLEntities.ASHIGARU.get());
-            // third floor: the lord's dais, the altar on it, two chests of the best kind
-            int y = 2 * fh;
-            for (int a = -3; a <= 3; a++) {
-                for (int b = 31; b <= 36; b++) {
-                    set(a, y + 1, b, Math.abs(a) == 3 || b == 31 ? stairs(this.v.roofStairs, a == 3 ? -1 : a == -3 ? 1 : 0, b == 31 && Math.abs(a) < 3 ? -1 : 0, false)
-                        : this.v.floor.defaultBlockState());
-                }
-            }
-            BlockPos altar = at(0, y + 2, 34);
+            BlockPos altar = at(0, y3 + 2, 48);
             if (inside(altar)) {
                 SealedAltarBlock.place(this.level, altar, this.v.lord);
             }
-            chest(-7, y + 1, 35, this.v == Variant.DEMON ? 3 : 2);
-            chest(7, y + 1, 35, this.v == Variant.DEMON ? 3 : 2);
+            int best = this.v == Variant.DEMON ? 4 : 3;
+            chest(-18, y3 + 1, 63, best);
+            chest(18, y3 + 1, 63, best);
+            chest(0, y3 + 1, 64, best);
+            for (int b = 22; b <= 62; b += 8) {
+                hang(-22, y3 + BOSS_H - 1, b);
+                hang(22, y3 + BOSS_H - 1, b);
+            }
             for (int s : new int[] {-1, 1}) {
-                for (int h = 1; h <= 4; h++) {
-                    set(s * 5, y + h, 36, h == 4 ? this.v.accent : this.v.pillar);
+                for (int k = 1; k <= 5; k++) {
+                    set(s * 7, y3 + k, 54, k == 5 ? this.v.accent : this.v.pillar);
                 }
             }
         }
@@ -707,19 +866,21 @@ public class TempleStructure extends Structure {
         // ------------------------------------------------------------------ living things and treasure
 
         void keepers() {
-            int n = this.v == Variant.DEMON ? 34 : 14;
+            int n = this.v == Variant.DEMON ? 46 : 26;
             for (int i = 0; i < n; i++) {
-                // half in the courtyards, the rest on the first two floors of the pagoda
+                // a third in the courtyards, the rest on the first three floors of the pagoda
                 int a, h, b;
-                if (i % 2 == 0) {
-                    a = -24 + this.rnd.nextInt(49);
-                    b = -44 + this.rnd.nextInt(52);
+                int where = i % 6;
+                if (where < 2) {
+                    a = -36 + this.rnd.nextInt(73);
+                    b = -72 + this.rnd.nextInt(80);
                     h = 1;
                 } else {
-                    boolean second = i % 4 == 3;
-                    a = (second ? -10 : -13) + this.rnd.nextInt(second ? 21 : 27);
-                    b = (second ? 18 : 15) + this.rnd.nextInt(second ? 20 : 26);
-                    h = second ? 8 : 1;
+                    int f = where == 2 || where == 3 ? 0 : where == 4 ? 1 : 2;
+                    int half = f == 0 ? 27 : f == 1 ? 24 : 21;
+                    a = -half + this.rnd.nextInt(2 * half + 1);
+                    b = 16 + f * 3 + this.rnd.nextInt(52 - f * 6);
+                    h = f * FH + 1;
                 }
                 BlockPos p = at(a, h, b);
                 if (!inside(p) || !this.level.getBlockState(p).isAir() || !this.level.getBlockState(p.above()).isAir()) {
@@ -730,17 +891,26 @@ public class TempleStructure extends Structure {
                     case 1 -> KLEntities.YUMI.get();
                     default -> this.v == Variant.SAKURA || this.v == Variant.VOLCANO ? KLEntities.ASHIGARU.get() : KLEntities.SHINOBI.get();
                 };
-                TempleMinion m = type.create(this.level.getLevel());
-                if (m == null) {
-                    continue;
-                }
-                m.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, this.rnd.nextFloat() * 360, 0);
-                m.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(p), MobSpawnType.STRUCTURE, null);
-                m.setPersistenceRequired();
-                this.level.addFreshEntityWithPassengers(m);
+                minion(p, type);
             }
         }
 
+        void minion(BlockPos p, EntityType<TempleMinion> type) {
+            TempleMinion m = type.create(this.level.getLevel());
+            if (m == null) {
+                return;
+            }
+            m.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, this.rnd.nextFloat() * 360, 0);
+            m.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(p), MobSpawnType.STRUCTURE, null);
+            m.setPersistenceRequired();
+            this.level.addFreshEntityWithPassengers(m);
+        }
+
+        /**
+         * A chest. Rank 0: plain (food, iron, flint, satetsu, sometimes a one-star scroll) everywhere but the top of the temples;
+         * 1: a small temple's shrine; 2: the floor before the lord (scrolls of two to four stars, diamonds, tamahagane); 3: the lord's
+         * hall (three to five stars, legendary cores, hihiirokane); 4: the Demon King's hall.
+         */
         void chest(int a, int h, int b, int rank) {
             BlockPos p = at(a, h, b);
             if (!inside(p)) {
@@ -751,25 +921,58 @@ public class TempleStructure extends Structure {
                 return;
             }
             RandomSource r = RandomSource.create(p.asLong() ^ 0x5EEDL);
-            int scrolls = 1 + r.nextInt(rank == 1 ? 1 : 2);
-            for (int i = 0; i < scrolls; i++) {
-                float x = r.nextFloat();
-                int stars = rank == 3 ? (x < 0.4F ? 4 : 3) : rank == 2 ? (x < 0.25F ? 3 : 2) : (x < 0.3F ? 2 : 1);
-                c.setItem(r.nextInt(27), TechniqueScrollItem.of(KLItems.TECHNIQUE_SCROLL.get(), Technique.random(stars, r)));
+            switch (rank) {
+                case 0, 1 -> {
+                    if (r.nextFloat() < (rank == 0 ? 0.35F : 0.7F)) {
+                        put(c, r, scroll(rank == 1 && r.nextFloat() < 0.35F ? 2 : 1, r));
+                    }
+                    put(c, r, new ItemStack(Items.FLINT, 2 + r.nextInt(4)));
+                    put(c, r, new ItemStack(Items.IRON_INGOT, 1 + r.nextInt(4)));
+                    put(c, r, new ItemStack(KLItems.RAW_SATETSU.get(), 1 + r.nextInt(4)));
+                    if (rank == 1) {
+                        put(c, r, new ItemStack(KLItems.TAMAHAGANE_INGOT.get(), 1 + r.nextInt(2)));
+                        put(c, r, new ItemStack(KLItems.WHETSTONE.get(), 1 + r.nextInt(2)));
+                    }
+                    put(c, r, new ItemStack(Items.BREAD, 2 + r.nextInt(5)));
+                    put(c, r, new ItemStack(Items.COOKED_BEEF, 1 + r.nextInt(4)));
+                    if (r.nextFloat() < 0.2F) {
+                        put(c, r, new ItemStack(Items.GOLDEN_APPLE));
+                    }
+                }
+                case 2 -> {
+                    for (int i = 0, n = 2 + r.nextInt(2); i < n; i++) {
+                        float x = r.nextFloat();
+                        put(c, r, scroll(x < 0.2F ? 4 : x < 0.6F ? 3 : 2, r));
+                    }
+                    put(c, r, new ItemStack(Items.DIAMOND, 2 + r.nextInt(3)));
+                    put(c, r, new ItemStack(KLItems.TAMAHAGANE_INGOT.get(), 3 + r.nextInt(4)));
+                    put(c, r, new ItemStack(KLItems.DIAMOND_WHETSTONE.get(), 1 + r.nextInt(2)));
+                    if (r.nextFloat() < 0.35F) {
+                        put(c, r, new ItemStack(KLItems.RAW_HIHIIROKANE.get(), 1 + r.nextInt(2)));
+                    }
+                    put(c, r, new ItemStack(Items.GOLDEN_APPLE, 2 + r.nextInt(2)));
+                    put(c, r, new ItemStack(Items.GOLD_INGOT, 4 + r.nextInt(6)));
+                }
+                default -> {
+                    for (int i = 0, n = 2 + r.nextInt(2); i < n; i++) {
+                        float x = r.nextFloat();
+                        put(c, r, scroll(rank >= 4 && i == 0 || x < 0.3F ? 5 : x < 0.7F ? 4 : 3, r));
+                    }
+                    put(c, r, new ItemStack(KLItems.LEGENDARY_CORE.get(), rank >= 4 ? 2 : 1));
+                    put(c, r, new ItemStack(KLItems.HIHIIROKANE_INGOT.get(), 2 + r.nextInt(3) + (rank >= 4 ? 3 : 0)));
+                    put(c, r, new ItemStack(KLItems.NETHERITE_WHETSTONE.get(), 1 + r.nextInt(2)));
+                    put(c, r, new ItemStack(Items.DIAMOND, 3 + r.nextInt(5)));
+                    put(c, r, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, rank >= 4 ? 2 : 1));
+                    put(c, r, new ItemStack(Items.GOLDEN_APPLE, 3 + r.nextInt(3)));
+                    if (rank >= 4) {
+                        put(c, r, new ItemStack(Items.NETHERITE_INGOT, 1 + r.nextInt(2)));
+                    }
+                }
             }
-            put(c, r, new ItemStack(KLItems.WHETSTONE.get(), 1 + r.nextInt(3)));
-            if (rank >= 2) {
-                put(c, r, new ItemStack(KLItems.DIAMOND_WHETSTONE.get(), 1 + r.nextInt(2)));
-                put(c, r, new ItemStack(Items.DIAMOND, 1 + r.nextInt(3)));
-            }
-            if (rank >= 3) {
-                put(c, r, new ItemStack(KLItems.NETHERITE_WHETSTONE.get()));
-                put(c, r, new ItemStack(KLItems.LEGENDARY_CORE.get()));
-                put(c, r, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
-            }
-            put(c, r, new ItemStack(Items.GOLD_INGOT, 2 + r.nextInt(6)));
-            put(c, r, new ItemStack(Items.GOLDEN_APPLE, 1 + r.nextInt(rank + 1)));
-            put(c, r, new ItemStack(Items.COOKED_BEEF, 4 + r.nextInt(8)));
+        }
+
+        static ItemStack scroll(int stars, RandomSource r) {
+            return TechniqueScrollItem.of(KLItems.TECHNIQUE_SCROLL.get(), Technique.random(stars, r));
         }
 
         static void put(ChestBlockEntity c, RandomSource r, ItemStack s) {
@@ -778,6 +981,53 @@ public class TempleStructure extends Structure {
                 if (c.getItem(slot).isEmpty()) {
                     c.setItem(slot, s);
                     return;
+                }
+            }
+        }
+
+        // ================================================================== the small temple
+
+        void buildMini() {
+            platform(MW, ML, ML + 4, 5, MTOP);
+            approach(ML + 4, 3, MSTAIRS);
+            // a low wall with a gate
+            for (int a = -MW; a <= MW; a++) {
+                for (int b = -ML; b <= ML; b++) {
+                    if (Math.abs(a) != MW && Math.abs(b) != ML || b == -ML && Math.abs(a) <= 2) {
+                        continue;
+                    }
+                    boolean post = Math.abs(b) == ML ? Math.abs(a) % 5 == 0 : Math.abs(b) % 5 == 0;
+                    for (int h = 1; h <= 4; h++) {
+                        set(a, h, b, post ? this.v.pillar : h == 4 ? this.v.planks : this.v.wall);
+                    }
+                    set(a, 5, b, this.v.roofSlab);
+                }
+            }
+            torii(-ML - 3, 3, 7);
+            for (int s : new int[] {-5, 5}) {
+                lantern(s, -17);
+                lantern(s, -3);
+            }
+            // the guardian of the land waits in the courtyard
+            BossKind kind = this.v.guardians.get(this.v.guardians.size() == 1 ? 0 : this.rnd.nextInt(this.v.guardians.size()));
+            altarDais(0, -9, kind);
+            // the shrine: two floors, a plain chest on each
+            int a0 = -9, a1 = 9, b0 = 4, b1 = 19;
+            walls(a0, a1, b0, b1, 0, 6, true);
+            storey(a0, a1, b0, b1, 6, 1);
+            walls(a0 + 1, a1 - 1, b0 + 1, b1 - 1, 6, 5, false);
+            staircase(a1 - 3, b0 + 3, 0, 6);
+            roof(a0 + 1, a1 - 1, b0 + 1, b1 - 1, 12, 4);
+            chest(a0 + 2, 1, b1 - 2, 0);
+            chest(0, 7, b1 - 2, 1);
+            hang(0, 5, 11);
+            hang(0, 11, 12);
+            spawner(-5, 1, 10, caged()[0]);
+            decorate(-13, 13, -20, 2, 24);
+            for (int i = 0; i < 5; i++) {
+                BlockPos p = at(-11 + this.rnd.nextInt(23), 1, -19 + this.rnd.nextInt(20));
+                if (inside(p) && this.level.getBlockState(p).isAir() && this.level.getBlockState(p.above()).isAir()) {
+                    minion(p, i % 2 == 0 ? KLEntities.YUMI.get() : this.v == Variant.SNOW ? KLEntities.SHINOBI.get() : KLEntities.ASHIGARU.get());
                 }
             }
         }

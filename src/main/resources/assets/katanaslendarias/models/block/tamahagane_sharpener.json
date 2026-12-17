@@ -1,0 +1,8 @@
+{
+ "parent": "katanaslendarias:block/sharpener",
+ "textures": {
+  "wheel": "katanaslendarias:block/tamahagane_block",
+  "base": "minecraft:block/smooth_stone",
+  "frame": "minecraft:block/dark_oak_planks"
+ }
+}

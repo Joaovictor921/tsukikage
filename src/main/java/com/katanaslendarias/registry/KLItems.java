@@ -65,6 +65,14 @@ public final class KLItems {
     public static final DeferredItem<Item> WHETSTONE = ITEMS.registerSimpleItem("whetstone", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> DIAMOND_WHETSTONE = ITEMS.registerSimpleItem("diamond_whetstone", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> NETHERITE_WHETSTONE = ITEMS.registerSimpleItem("netherite_whetstone", new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.RARE));
+    /** the ores of 2.1.0: satetsu (iron sand) becomes tamahagane, the steel of katanas; hihiirokane is the scarlet metal of legends */
+    public static final DeferredItem<Item> RAW_SATETSU = ITEMS.registerSimpleItem("raw_satetsu", new Item.Properties());
+    public static final DeferredItem<Item> TAMAHAGANE_INGOT = ITEMS.registerSimpleItem("tamahagane_ingot", new Item.Properties());
+    public static final DeferredItem<Item> RAW_HIHIIROKANE = ITEMS.registerSimpleItem("raw_hihiirokane", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> HIHIIROKANE_INGOT = ITEMS.registerSimpleItem("hihiirokane_ingot", new Item.Properties().fireResistant().rarity(Rarity.RARE));
+    /** what a fallen lord leaves behind: it calls him back, stronger */
+    public static final DeferredItem<com.katanaslendarias.item.BossSealItem> BOSS_SEAL = ITEMS.register("boss_seal",
+        () -> new com.katanaslendarias.item.BossSealItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
     /** a technique the Wanderer's Katana can learn */
     public static final DeferredItem<com.katanaslendarias.item.TechniqueScrollItem> TECHNIQUE_SCROLL = ITEMS.register("technique_scroll",
         () -> new com.katanaslendarias.item.TechniqueScrollItem(new Item.Properties().stacksTo(1)));
@@ -126,6 +134,20 @@ public final class KLItems {
                     }
                 }
             }
+            out.accept(KLBlocks.STONE_SHARPENER_ITEM.get());
+            out.accept(KLBlocks.IRON_SHARPENER_ITEM.get());
+            out.accept(KLBlocks.TAMAHAGANE_SHARPENER_ITEM.get());
+            out.accept(KLBlocks.DIAMOND_SHARPENER_ITEM.get());
+            out.accept(KLBlocks.HIHIIROKANE_SHARPENER_ITEM.get());
+            out.accept(KLBlocks.SATETSU_ORE_ITEM.get());
+            out.accept(KLBlocks.DEEPSLATE_SATETSU_ORE_ITEM.get());
+            out.accept(RAW_SATETSU.get());
+            out.accept(TAMAHAGANE_INGOT.get());
+            out.accept(KLBlocks.TAMAHAGANE_BLOCK_ITEM.get());
+            out.accept(KLBlocks.HIHIIROKANE_ORE_ITEM.get());
+            out.accept(RAW_HIHIIROKANE.get());
+            out.accept(HIHIIROKANE_INGOT.get());
+            out.accept(KLBlocks.HIHIIROKANE_BLOCK_ITEM.get());
             out.accept(WHETSTONE.get());
             out.accept(DIAMOND_WHETSTONE.get());
             out.accept(NETHERITE_WHETSTONE.get());
@@ -134,6 +156,11 @@ public final class KLItems {
             }
             out.accept(LEGENDARY_CORE.get());
             out.accept(SHOGUN_SEAL.get());
+            for (com.katanaslendarias.entity.BossKind k : com.katanaslendarias.entity.BossKind.values()) {
+                if (k.boss && k != com.katanaslendarias.entity.BossKind.SHUTEN) {
+                    out.accept(com.katanaslendarias.item.BossSealItem.of(BOSS_SEAL.get(), k));
+                }
+            }
             out.accept(DEMON_HEART.get());
             out.accept(SHOGUN_BOSS_EGG.get());
             out.accept(YUKIHIME_EGG.get());

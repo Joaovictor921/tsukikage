@@ -1,0 +1,9 @@
+{
+ "type": "katanaslendarias:temple",
+ "variant": "dragon",
+ "mini": true,
+ "biomes": "katanaslendarias:dragon_forest",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

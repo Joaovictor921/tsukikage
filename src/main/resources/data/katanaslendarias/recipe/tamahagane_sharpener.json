@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "MMM",
+  "/X/"
+ ],
+ "key": {
+  "M": {
+   "item": "katanaslendarias:tamahagane_ingot"
+  },
+  "X": {
+   "item": "katanaslendarias:iron_sharpener"
+  },
+  "/": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:tamahagane_sharpener",
+  "count": 1
+ }
+}

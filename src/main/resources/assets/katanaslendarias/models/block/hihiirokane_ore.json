@@ -1,0 +1,7 @@
+{
+ "parent": "katanaslendarias:block/ore_overlay",
+ "textures": {
+  "base": "minecraft:block/deepslate",
+  "ore": "katanaslendarias:block/hihiirokane_overlay"
+ }
+}
