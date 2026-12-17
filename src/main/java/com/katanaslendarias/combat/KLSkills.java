@@ -94,6 +94,10 @@ public final class KLSkills {
             {com.katanaslendarias.item.Theme.SUMI, "ink_circle", 1.8F},
             {com.katanaslendarias.item.Theme.ITO, "red_string", 1.9F},
             {com.katanaslendarias.item.Theme.HOSHI, "star_cut", 2.4F},
+            {com.katanaslendarias.item.Theme.HAGANE, "wanderer_cut", 1.4F},
+            {com.katanaslendarias.item.Theme.AKATSUKI, "blood_crescents", 2.4F},
+            {com.katanaslendarias.item.Theme.YUKI, "ice_flower", 2.2F},
+            {com.katanaslendarias.item.Theme.TENMA, "crown_of_blades", 2.8F},
         };
         for (Object[] d : list) {
             com.katanaslendarias.item.Theme t = (com.katanaslendarias.item.Theme) d[0];

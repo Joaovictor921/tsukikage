@@ -43,7 +43,7 @@ public final class KLHud {
     public static final KeyMapping ULTIMATE = new KeyMapping("key.katanaslendarias.ultimate", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CAT);
     /** powers of the armour, in order */
     public static final KeyMapping[] ARMOR = {armorKey("a", GLFW.GLFW_KEY_Z), armorKey("b", GLFW.GLFW_KEY_H), armorKey("c", GLFW.GLFW_KEY_J), armorKey("d", GLFW.GLFW_KEY_I)};
-    private static final String[] THEMES = {"aurum", "crimson", "storm", "void", "purple", "atomic", "frost", "inferno", "silent", "gravity", "terra", "dominion", "wind", "tide", "titan", "shadow", "nature", "dragon", "crystal", "venom", "lunar", "sakura", "bell", "phoenix", "chrono", "sumi", "ito", "hoshi"};
+    private static final String[] THEMES = {"aurum", "crimson", "storm", "void", "purple", "atomic", "frost", "inferno", "silent", "gravity", "terra", "dominion", "wind", "tide", "titan", "shadow", "nature", "dragon", "crystal", "venom", "lunar", "sakura", "bell", "phoenix", "chrono", "sumi", "ito", "hoshi", "hagane", "akatsuki", "yuki", "tenma"};
 
     private static float charge;
     /** client game time at which the in-air target choice ends (0 = not choosing) */
@@ -249,6 +249,16 @@ public final class KLHud {
         int x = 8;
         int y = g.guiHeight() - 34;
         String[] icons = {"dash", th + "_a", th + "_b"};
+        if (katana.theme() == com.katanaslendarias.item.Theme.HAGANE) {
+            // the Wanderer's Katana: the dash and the technique it learned, nothing else
+            com.katanaslendarias.item.Technique tech = com.katanaslendarias.item.WandererKatanaItem.technique(mc.player.getMainHandItem());
+            for (int i = 0; i < 2; i++) {
+                int left = (int) Math.max(0, END[i] - now);
+                slot(g, mc, i, x, y, i == 0 ? "dash" : tech == null ? "tech_none" : "tech_" + tech.id, left, TOTAL[i], new KeyMapping[] {DASH, POWER_A}[i], false);
+                x += 27;
+            }
+            return;
+        }
         KeyMapping[] keys = {DASH, POWER_A, POWER_B};
         for (int i = 0; i < 3; i++) {
             int left = (int) Math.max(0, END[i] - now);

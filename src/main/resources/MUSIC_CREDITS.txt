@@ -1,0 +1,19 @@
+Music in Tsukikage: Katanas Lendarias
+=====================================
+
+All music tracks in assets/katanaslendarias/sounds/music/ are by alkakrab
+https://alkakrab.itch.io
+
+  - Free 20 Asian Fantasy Tracks Music Pack
+    https://alkakrab.itch.io/free-20-asian-fantasy-tracks-music-pack-no-ai
+  - Fantasy Boss Battle Music Pack Vol. 2
+    https://alkakrab.itch.io/fantasy-boss-battle-music-pack-vol-2
+
+Used in this mod with the author's permission.
+
+Conditions:
+  - The tracks were only trimmed, looped, faded and adjusted in volume.
+  - The music is not offered as a separate download. Do not extract it from
+    this mod or redistribute it on its own; get it from the author's page.
+  - The music is not part of the mod's source code license and is not
+    included in the mod's public source repository.

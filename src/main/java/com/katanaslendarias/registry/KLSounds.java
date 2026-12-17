@@ -28,6 +28,11 @@ public final class KLSounds {
     private KLSounds() {
     }
 
+    /** the ambient music of the Sakura Plains (the biome plays it by itself) */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAKURA = reg("music.biome_sakura_plains", 0), MUSIC_SNOW = reg("music.biome_eternal_snow", 0),
+        MUSIC_BAMBOO = reg("music.biome_shadow_bamboo", 0), MUSIC_DRAGON = reg("music.biome_dragon_forest", 0), MUSIC_VOLCANO = reg("music.biome_volcanic_lands", 0),
+        MUSIC_DEMON = reg("music.biome_demon_land", 0);
+
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name, float range) {
         return SOUNDS.register(name, () -> range > 0 ? SoundEvent.createFixedRangeEvent(KatanasLendarias.id(name), range) : SoundEvent.createVariableRangeEvent(KatanasLendarias.id(name)));
     }

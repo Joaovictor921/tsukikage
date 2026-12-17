@@ -21,7 +21,12 @@ public final class KLClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(KLEntities.FALLING_BLADE.get(), FallingBladeRenderer::new);
-        event.registerEntityRenderer(KLEntities.SHOGUN_BOSS.get(), ShogunBossRenderer::new);
+        for (com.katanaslendarias.entity.BossKind k : com.katanaslendarias.entity.BossKind.values()) {
+            event.registerEntityRenderer(KLEntities.boss(k), ShogunBossRenderer::new);
+        }
+        event.registerEntityRenderer(KLEntities.ASHIGARU.get(), ShogunBossRenderer::new);
+        event.registerEntityRenderer(KLEntities.SHINOBI.get(), ShogunBossRenderer::new);
+        event.registerEntityRenderer(KLEntities.YUMI.get(), ShogunBossRenderer::new);
     }
 
     @SubscribeEvent

@@ -111,10 +111,18 @@ public final class FxClient {
             case FxPayload.GHOST -> Real.add(new ArmorFx.Ghost(p.pos(), p.vec(), (int) p.a(), com.katanaslendarias.armor.ArmorSet.byId((int) p.b()), t, life));
             case FxPayload.SPECTER -> {
                 ArmorFx.Specter sp = new ArmorFx.Specter(p.pos(), p.vec(), (int) p.a(), p.b() > 0, life);
-                if (t == com.katanaslendarias.item.Theme.CRIMSON.ordinal()) {
+                if (t == 1 || t == 33) {
                     sp.cr = 1;
                     sp.cg = 0.22F;
                     sp.cb = 0.26F;
+                } else if (t == 35 || t == 8) {
+                    sp.cr = 0.72F;
+                    sp.cg = 0.3F;
+                    sp.cb = 1;
+                } else if (t == 11) {
+                    sp.cr = 1;
+                    sp.cg = 0.5F;
+                    sp.cb = 0.15F;
                 }
                 Real.add(sp);
             }

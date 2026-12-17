@@ -279,6 +279,7 @@ public final class KLInnate {
             }
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.strike(e, level, t);
             case SUMI, ITO, HOSHI -> KLTrio.strike(e, level, t);
+            case HAGANE, AKATSUKI, YUKI, TENMA -> KLRelics.strike(e, level, t);
             default -> {
             }
         }

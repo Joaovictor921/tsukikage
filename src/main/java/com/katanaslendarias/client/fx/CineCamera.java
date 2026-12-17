@@ -345,7 +345,7 @@ public final class CineCamera {
         Minecraft mc = Minecraft.getInstance();
         target = at;
         impactAt = age;
-        int tier = theme.tier();
+        int tier = Math.min(3, theme.tier());
         impactLife = tier == 3 ? 92 : tier == 2 ? 66 : 44;
         double reach = mc.options.getEffectiveRenderDistance() * 16 * 0.72;
         double far = Math.min(Math.max(17, radius * (tier == 2 ? 3.0 : 2.35) + 10), Math.max(48, reach)), cloud = tier == 3 ? radius * 1.1 : radius * 0.6;

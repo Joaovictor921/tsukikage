@@ -10,7 +10,7 @@ logoFile="tsukikage_logo.png"
 logoBlur=true
 authors="Katanas Lendarias"
 description='''
-28 katanas, 12 armaduras e o chefe Kagemaru samurai para o Epic Fight, com bainha, poderes proprios e ultimates de cinema.
+32 katanas, 12 armaduras, templos antigos com chefes e servos, e a Planície das Cerejeiras samurai para o Epic Fight, com bainha, poderes proprios e ultimates de cinema.
 '''
 
 [[dependencies.${mod_id}]]

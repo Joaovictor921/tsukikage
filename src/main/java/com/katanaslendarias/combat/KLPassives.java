@@ -151,6 +151,7 @@ public final class KLPassives {
                 }
                 case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.passive(a, t, level, th, dealt);
                 case SUMI, ITO, HOSHI -> KLTrio.passive(a, t, level, th, dealt);
+                case AKATSUKI, YUKI, TENMA -> KLRelics.passive(a, t, level, th, dealt);
                 default -> {
                 }
             }

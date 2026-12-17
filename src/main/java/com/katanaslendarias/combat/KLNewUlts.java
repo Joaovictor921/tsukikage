@@ -70,7 +70,7 @@ public final class KLNewUlts {
     static void cataclysm(ServerLevel level, LivingEntity e, Vec3 at, Theme t) {
         Vec3 c = KLUltimates.below(level, at);
         double r = KLTerrain.impactRadius(t);
-        int tier = t.tier();
+        int tier = Math.min(3, t.tier());
         KLTerrain.impact(level, c, t);
         fx(level, BLAST, c, UP, (float) (tier == 1 ? 8.5 : tier == 2 ? r * 1.15 : r), tier, t, 0);
         for (LivingEntity x : around(e, c, r * 1.25 + 2)) {
@@ -188,6 +188,7 @@ public final class KLNewUlts {
             }
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.start(level, e, c, t);
             case SUMI, ITO, HOSHI -> KLTrio.start(level, e, c, t);
+            case AKATSUKI, YUKI, TENMA -> KLRelics.start(level, e, c, t);
             default -> {
             }
         }
@@ -215,6 +216,7 @@ public final class KLNewUlts {
             case LUNAR -> lunarBeat(level, e, c, i);
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.beat(level, e, c, t, i);
             case SUMI, ITO, HOSHI -> KLTrio.beat(level, e, c, t, i);
+            case AKATSUKI, YUKI, TENMA -> KLRelics.beat(level, e, c, t, i);
             default -> {
             }
         }
@@ -243,6 +245,7 @@ public final class KLNewUlts {
             case LUNAR -> lunarEnd(level, e, c);
             case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.finale(level, e, c, t);
             case SUMI, ITO, HOSHI -> KLTrio.finale(level, e, c, t);
+            case AKATSUKI, YUKI, TENMA -> KLRelics.finale(level, e, c, t);
             default -> {
             }
         }

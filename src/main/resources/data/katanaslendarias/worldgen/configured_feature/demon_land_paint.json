@@ -1,0 +1,23 @@
+{
+ "type": "katanaslendarias:surface_paint",
+ "config": {
+  "biome": "katanaslendarias:demon_land",
+  "top": [
+   {
+    "Name": "minecraft:blackstone"
+   },
+   {
+    "Name": "minecraft:crimson_nylium"
+   },
+   {
+    "Name": "minecraft:soul_soil"
+   },
+   {
+    "Name": "minecraft:podzol"
+   }
+  ],
+  "under": {
+   "Name": "minecraft:blackstone"
+  }
+ }
+}

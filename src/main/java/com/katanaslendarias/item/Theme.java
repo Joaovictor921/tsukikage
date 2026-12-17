@@ -35,7 +35,11 @@ public enum Theme {
     CHRONO(new Vector3f(0.4F, 0.9F, 0.85F), new Vector3f(0.92F, 0.76F, 0.4F)),
     SUMI(new Vector3f(0.16F, 0.17F, 0.22F), new Vector3f(0.75F, 0.78F, 0.85F)),
     ITO(new Vector3f(0.86F, 0.05F, 0.14F), new Vector3f(1.0F, 0.62F, 0.62F)),
-    HOSHI(new Vector3f(0.32F, 0.5F, 1.0F), new Vector3f(0.85F, 0.93F, 1.0F));
+    HOSHI(new Vector3f(0.32F, 0.5F, 1.0F), new Vector3f(0.85F, 0.93F, 1.0F)),
+    HAGANE(new Vector3f(0.78F, 0.82F, 0.88F), new Vector3f(0.42F, 0.62F, 0.95F)),
+    AKATSUKI(new Vector3f(0.95F, 0.08F, 0.12F), new Vector3f(0.12F, 0.02F, 0.04F)),
+    YUKI(new Vector3f(0.82F, 0.94F, 1.0F), new Vector3f(0.45F, 0.72F, 1.0F)),
+    TENMA(new Vector3f(0.55F, 0.1F, 0.85F), new Vector3f(1.0F, 0.72F, 0.2F));
 
     public final Vector3f primary;
     public final Vector3f secondary;
@@ -87,6 +91,10 @@ public enum Theme {
             case SUMI -> KLItems.SUMI_KATANA.get();
             case ITO -> KLItems.ITO_KATANA.get();
             case HOSHI -> KLItems.HOSHI_KATANA.get();
+            case HAGANE -> KLItems.HAGANE_KATANA.get();
+            case AKATSUKI -> KLItems.AKATSUKI_KATANA.get();
+            case YUKI -> KLItems.YUKI_KATANA.get();
+            case TENMA -> KLItems.TENMA_KATANA.get();
         };
     }
 
@@ -95,13 +103,20 @@ public enum Theme {
         return this.ordinal() < 4 ? this.ordinal() : this.ordinal() + 4;
     }
 
-    /** stars of the katana: 1, 2 or 3; decides how much an ultimate destroys */
+    /** stars of the katana: 1, 2, 3 or 4 (the Demon King's blade alone); decides how much an ultimate destroys */
     public int tier() {
         return switch (this) {
-            case STORM, FROST, INFERNO, WIND, TIDE, NATURE, CRYSTAL, SAKURA, SUMI -> 1;
+            case TENMA -> 4;
+            case STORM, FROST, INFERNO, WIND, TIDE, NATURE, CRYSTAL, SAKURA, SUMI, HAGANE -> 1;
+            case AKATSUKI, YUKI -> 3;
             case AURUM, VOID, PURPLE, ATOMIC, GRAVITY, DRAGON, LUNAR, PHOENIX, CHRONO, HOSHI -> 3;
             default -> 2;
         };
+    }
+
+    /** a katana that came from a boss: it cannot be crafted */
+    public boolean relic() {
+        return this == AKATSUKI || this == YUKI || this == TENMA;
     }
 
     public static Theme byId(int id) {

@@ -1,0 +1,26 @@
+{
+ "type": "katanaslendarias:surface_paint",
+ "config": {
+  "biome": "katanaslendarias:volcanic_lands",
+  "top": [
+   {
+    "Name": "minecraft:blackstone"
+   },
+   {
+    "Name": "minecraft:basalt"
+   },
+   {
+    "Name": "minecraft:blackstone"
+   },
+   {
+    "Name": "minecraft:coarse_dirt"
+   },
+   {
+    "Name": "minecraft:magma_block"
+   }
+  ],
+  "under": {
+   "Name": "minecraft:blackstone"
+  }
+ }
+}

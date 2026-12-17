@@ -1549,5 +1549,200 @@
     "attenuation_distance": 96
    }
   ]
+ },
+ "music.biome_sakura_plains": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/biome_sakura_plains_1",
+    "stream": true
+   },
+   {
+    "name": "katanaslendarias:music/biome_sakura_plains_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.biome_eternal_snow": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/biome_eternal_snow_1",
+    "stream": true
+   },
+   {
+    "name": "katanaslendarias:music/biome_eternal_snow_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.biome_shadow_bamboo": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/biome_shadow_bamboo_1",
+    "stream": true
+   },
+   {
+    "name": "katanaslendarias:music/biome_shadow_bamboo_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.biome_dragon_forest": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/biome_dragon_forest_1",
+    "stream": true
+   },
+   {
+    "name": "katanaslendarias:music/biome_dragon_forest_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.biome_volcanic_lands": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/biome_volcanic_lands_1",
+    "stream": true
+   },
+   {
+    "name": "katanaslendarias:music/biome_volcanic_lands_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.biome_demon_land": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/biome_demon_land_1",
+    "stream": true
+   },
+   {
+    "name": "katanaslendarias:music/biome_demon_land_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.dungeon_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/dungeon_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.dungeon_2": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/dungeon_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.dungeon_3": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/dungeon_3",
+    "stream": true
+   }
+  ]
+ },
+ "music.dungeon_4": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/dungeon_4",
+    "stream": true
+   }
+  ]
+ },
+ "music.guardian_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/guardian_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.guardian_2": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/guardian_2",
+    "stream": true
+   }
+  ]
+ },
+ "music.lord_shogun_boss_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/lord_shogun_boss_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.lord_yukihime_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/lord_yukihime_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.lord_hanzo_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/lord_hanzo_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.lord_ryuo_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/lord_ryuo_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.lord_suzaku_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/lord_suzaku_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.demon_king_1": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/demon_king_1",
+    "stream": true
+   }
+  ]
+ },
+ "music.demon_king_2": {
+  "category": "music",
+  "sounds": [
+   {
+    "name": "katanaslendarias:music/demon_king_2",
+    "stream": true
+   }
+  ]
  }
 }

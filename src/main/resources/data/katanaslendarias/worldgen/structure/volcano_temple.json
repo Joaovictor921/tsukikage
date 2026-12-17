@@ -1,0 +1,8 @@
+{
+ "type": "katanaslendarias:temple",
+ "variant": "volcano",
+ "biomes": "katanaslendarias:volcanic_lands",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "beard_thin"
+}

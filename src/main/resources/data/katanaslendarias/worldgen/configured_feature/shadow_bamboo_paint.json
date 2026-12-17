@@ -1,0 +1,20 @@
+{
+ "type": "katanaslendarias:surface_paint",
+ "config": {
+  "biome": "katanaslendarias:shadow_bamboo",
+  "top": [
+   {
+    "Name": "minecraft:podzol"
+   },
+   {
+    "Name": "minecraft:moss_block"
+   },
+   {
+    "Name": "minecraft:grass_block"
+   }
+  ],
+  "under": {
+   "Name": "minecraft:dirt"
+  }
+ }
+}

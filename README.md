@@ -142,6 +142,28 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Mais força**: o bônus de dano das katanas passou para ★ +9, ★★ +14 e ★★★ +20, e cada peça de armadura corta 7%, 9,5% ou 12,5% de todo golpe.
 - Corrigido: em alguns poderes (Vento, Maré, Lunar) e habilidades inatas (Infernal, Maré, Dragão, Veneno, Lunar) o corte saía invisível ou gigante.
 
+## Novidades da 2.0.0
+- **Seis biomas novos**, cada um com seu templo, sua música e seu senhor, sem repetir:
+
+| Bioma | Senhor (deixa a espada dele) | Guardião |
+|---|---|---|
+| Planície das Cerejeiras | Kagemaru → Akatsuki ★★★ | Akaoni |
+| Vale da Neve Eterna | Yukihime → Yukikaze ★★★ | Aooni |
+| Bambuzal das Sombras | Hanzo, o Mestre do Vazio → Katana do Vazio ★★★ | Kuzunoha |
+| Floresta do Dragão | Ryuo, o Rei Dragão → Katana do Dragão ★★★ | Karasu |
+| Terras Vulcânicas | Suzaku, a Fênix Imortal → Katana da Fênix ★★★ | Kasha |
+| **Terra do Rei Demônio** | **Shuten, o Rei Demônio** → **Tenma ★★★★** | os cinco guardiões |
+
+- **Templos enormes** (61 x 93 blocos): muralha com torii gigante, pátio com torres de vigia e gaiolas de servos, segunda muralha com portão, pátio do meio com lagos e salões de dois andares, e um **pagode de três andares** (servos no primeiro, guardião e mais servos no segundo, o senhor no terceiro). Use `/locate structure katanaslendarias:sakura_temple` (ou snow, bamboo, dragon, volcano, demon).
+- **Shuten só existe um no mundo**. Derrotado, deixa o **Coração do Rei Demônio**, que o traz de volta.
+- **Servos**: Ashigaru Amaldiçoado, Shinobi das Sombras e Arqueiro Fantasma. Na Terra do Rei Demônio eles andam soltos.
+- **Katana do Andarilho**: fácil de fazer (2 ferros e 1 graveto), começa com 10 de dano e é afiada com Pedras de Amolar até +15 (40 de dano).
+- **Técnicas de 1 a 5 estrelas** em pergaminhos (chefes e baús). A Katana do Andarilho aprende uma; só troca por uma de mais estrelas.
+- **Níveis** em todas as katanas: a descrição mostra as estrelas, e o menu criativo e o livro estão separados por nível.
+- **Músicas**: cada bioma tem a sua, cada senhor tem a sua de batalha, e o Rei Demônio tem uma só dele (veja os créditos abaixo).
+- **Botão do meio do mouse** marca o inimigo. O jogo fica sempre em 3ª pessoa, onde as animações aparecem certas.
+- Quem é arremessado por um chefe não morre da queda.
+
 ## Novidades da 1.8.0
 - **Primeiro chefe: Kagemaru, o Shogun Caído.** Um samurai gigante (quase 4 blocos) com 900 de vida e barra de chefe. A luta tem três fases:
   - **Fase 1:** corte relâmpago (iai) que atravessa você, ondas de corte carmesim pelo chão e um salto que cai como meteoro.
@@ -171,3 +193,10 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 
 - **Receitas das armaduras**: Lobo na bancada (peça de diamante, 4 blocos de osso e 4 couros); Raijin ← Lobo + para-raios; Amaterasu ← Raijin + Totem da Imortalidade e Núcleo Lendário.
 - **Receitas das katanas**: Tinta na bancada (bolsa de tinta brilhante, bloco de diamante, bolsas de tinta e vara de breeze); Fio do Destino ← Tinta + teia de aranha; Constelação ← Fio do Destino + luneta e Núcleo Lendário.
+
+## Créditos das músicas
+As músicas são de **[alkakrab](https://alkakrab.itch.io)**: [Free 20 Asian Fantasy Tracks Music Pack](https://alkakrab.itch.io/free-20-asian-fantasy-tracks-music-pack-no-ai) e [Fantasy Boss Battle Music Pack Vol. 2](https://alkakrab.itch.io/fantasy-boss-battle-music-pack-vol-2), usadas no mod com a permissão do autor.
+
+- As faixas foram só cortadas, repetidas em loop, com fade e ajuste de volume.
+- As músicas não são oferecidas para baixar separadas. Não extraia do mod nem redistribua; pegue na página do autor.
+- As músicas não fazem parte da licença do código do mod e não estão neste repositório (só no arquivo do mod publicado).

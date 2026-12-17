@@ -43,6 +43,9 @@ final class UltSounds {
             case CHRONO -> KLSounds.GEARS;
             case SUMI -> KLSounds.SPECTER;
             case HOSHI -> KLSounds.CRYSTAL;
+            case AKATSUKI -> KLSounds.DREAD;
+            case YUKI -> KLSounds.BLIZZARD;
+            case TENMA -> KLSounds.RISER;
             default -> null;  // sun, moon and tide have a score of their own
         };
         if (bed != null) {
@@ -55,7 +58,7 @@ final class UltSounds {
             at(l, end - 62, c, KLSounds.RISER, 5, 1);
         }
         // the blade itself is heard before anything else
-        at(l, 2, caster, KLSounds.CUT_GIANT, 2, t.tier() == 3 ? 0.8F : 1.0F);
+        at(l, 2, caster, KLSounds.CUT_GIANT, 2, t.tier() >= 3 ? 0.8F : 1.0F);
     }
 
     /** layers of the blow that depend on what hits the ground */
@@ -73,6 +76,18 @@ final class UltSounds {
             case ITO -> {
                 at(l, 0, c, KLSounds.SWORD_GIANT, 5, 0.9F);
                 at(l, 2, c, KLSounds.SNAP, 5, 0.8F);
+            }
+            case AKATSUKI -> {
+                at(l, 0, c, KLSounds.SWORD_GIANT, 8, 0.7F);
+                at(l, 2, c, KLSounds.MOON_HIT, 6, 1.1F);
+            }
+            case YUKI -> {
+                at(l, 0, c, KLSounds.ICE, 8, 0.6F);
+                at(l, 20, c, KLSounds.SHATTER, 9, 0.6F);
+            }
+            case TENMA -> {
+                at(l, 14, c, KLSounds.NOVA, 10, 0.7F);
+                at(l, 15, c, KLSounds.BOOM_BIG, 10, 0.6F);
             }
             case HOSHI -> {
                 at(l, 0, c, KLSounds.NOVA, 9, 1.05F);

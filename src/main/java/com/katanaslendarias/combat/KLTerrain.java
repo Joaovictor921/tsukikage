@@ -32,7 +32,7 @@ public final class KLTerrain {
             return;
         }
         // one star barely scratches the ground, three stars tear it open
-        double radius = Math.min(r * (t.tier() == 1 ? 0.7 : t.tier() == 2 ? 1.0 : 1.4), 26.0);
+        double radius = Math.min(r * (t.tier() == 1 ? 0.7 : t.tier() == 2 ? 1.0 : t.tier() == 3 ? 1.4 : 1.7), 30.0);
         if (radius <= 6.0) {
             carve(level, c, radius, t, 0.0, radius + 1);
             return;
@@ -51,7 +51,7 @@ public final class KLTerrain {
 
     /** crater radius of an ultimate: 1 star tiny, 2 stars medium, 3 stars giant, the falling moon the biggest */
     public static double impactRadius(Theme t) {
-        return t == Theme.LUNAR ? 60 : t.tier() == 3 ? 44 : t.tier() == 2 ? 17 : 6;
+        return t == Theme.LUNAR ? 60 : t.tier() == 4 ? 54 : t.tier() == 3 ? 44 : t.tier() == 2 ? 17 : 6;
     }
 
     /**
@@ -63,7 +63,7 @@ public final class KLTerrain {
             return;
         }
         double r = impactRadius(t);
-        int reach = Mth.ceil(r * (t.tier() == 3 ? 2.1 : t.tier() == 2 ? 1.45 : 1.15));
+        int reach = Mth.ceil(r * (t.tier() >= 3 ? 2.1 : t.tier() == 2 ? 1.45 : 1.15));
         BlockPos o = BlockPos.containing(c);
         java.util.List<java.util.List<int[]>> rings = new java.util.ArrayList<>();
         for (int i = 0; i <= reach; i++) {
@@ -223,6 +223,9 @@ public final class KLTerrain {
             case SUMI -> new Block[] {Blocks.COAL_BLOCK, Blocks.BLACK_CONCRETE_POWDER, Blocks.BLACKSTONE, Blocks.COARSE_DIRT};
             case ITO -> new Block[] {Blocks.RED_TERRACOTTA, Blocks.COARSE_DIRT, Blocks.RED_NETHER_BRICKS, Blocks.STONE};
             case HOSHI -> new Block[] {Blocks.CRYING_OBSIDIAN, Blocks.SMOOTH_BASALT, Blocks.CALCITE, Blocks.DEEPSLATE, Blocks.TUFF};
+            case AKATSUKI -> new Block[] {Blocks.RED_TERRACOTTA, Blocks.NETHERRACK, Blocks.BLACKSTONE, Blocks.COARSE_DIRT};
+            case YUKI -> new Block[] {Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.BLUE_ICE, Blocks.SNOW_BLOCK};
+            case TENMA -> new Block[] {Blocks.BLACKSTONE, Blocks.CRYING_OBSIDIAN, Blocks.OBSIDIAN, Blocks.GILDED_BLACKSTONE, Blocks.SMOOTH_BASALT};
             case SAKURA -> new Block[] {Blocks.MOSS_BLOCK, Blocks.PINK_TERRACOTTA, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT};
             case CHRONO -> new Block[] {Blocks.DEEPSLATE, Blocks.SMOOTH_BASALT, Blocks.CUT_SANDSTONE, Blocks.TUFF, Blocks.OXIDIZED_COPPER};
             case NATURE -> new Block[] {Blocks.MOSS_BLOCK, Blocks.ROOTED_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL};

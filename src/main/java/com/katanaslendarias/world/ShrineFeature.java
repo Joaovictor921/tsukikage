@@ -30,6 +30,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ShrineFeature extends Feature<NoneFeatureConfiguration> {
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, KatanasLendarias.MODID);
     public static final DeferredHolder<Feature<?>, ShrineFeature> SHRINE = FEATURES.register("sealed_shrine", () -> new ShrineFeature());
+    public static final DeferredHolder<Feature<?>, SurfacePaintFeature> SURFACE_PAINT = FEATURES.register("surface_paint", SurfacePaintFeature::new);
 
     public ShrineFeature() {
         super(NoneFeatureConfiguration.CODEC);

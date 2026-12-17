@@ -1,0 +1,23 @@
+{
+ "type": "katanaslendarias:surface_paint",
+ "config": {
+  "biome": "katanaslendarias:dragon_forest",
+  "top": [
+   {
+    "Name": "minecraft:moss_block"
+   },
+   {
+    "Name": "minecraft:grass_block"
+   },
+   {
+    "Name": "minecraft:grass_block"
+   },
+   {
+    "Name": "minecraft:mud"
+   }
+  ],
+  "under": {
+   "Name": "minecraft:dirt"
+  }
+ }
+}

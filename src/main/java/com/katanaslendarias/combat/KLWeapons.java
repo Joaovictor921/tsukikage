@@ -55,6 +55,10 @@ public final class KLWeapons {
     public static final DeferredWeapon SUMI = PRESETS.registerWeapon("sumi_katana", () -> katana(KLMovesets.SUMI, KLMovesets.SHEATHED.get(Theme.SUMI), 0.9F));
     public static final DeferredWeapon ITO = PRESETS.registerWeapon("ito_katana", () -> katana(KLMovesets.ITO, KLMovesets.SHEATHED.get(Theme.ITO), 0.8F));
     public static final DeferredWeapon HOSHI = PRESETS.registerWeapon("hoshi_katana", () -> katana(KLMovesets.HOSHI, KLMovesets.SHEATHED.get(Theme.HOSHI), 1.2F));
+    public static final DeferredWeapon HAGANE = PRESETS.registerWeapon("hagane_katana", () -> katana(KLMovesets.HAGANE, KLMovesets.SHEATHED.get(Theme.HAGANE), 0.6F));
+    public static final DeferredWeapon AKATSUKI = PRESETS.registerWeapon("akatsuki_katana", () -> katana(KLMovesets.AKATSUKI, KLMovesets.SHEATHED.get(Theme.AKATSUKI), 1.3F));
+    public static final DeferredWeapon YUKI = PRESETS.registerWeapon("yuki_katana", () -> katana(KLMovesets.YUKI, KLMovesets.SHEATHED.get(Theme.YUKI), 1.1F));
+    public static final DeferredWeapon TENMA = PRESETS.registerWeapon("tenma_katana", () -> katana(KLMovesets.TENMA, KLMovesets.SHEATHED.get(Theme.TENMA), 1.6F));
 
     private static WeaponCapability.Builder katana(DeferredMoveset moveset, DeferredMoveset sheathed, float impact) {
         return WeaponCapability.builder()

@@ -2,7 +2,8 @@ package com.katanaslendarias.item;
 
 import static com.katanaslendarias.net.FxPayload.*;
 
-import com.katanaslendarias.entity.ShogunBoss;
+import com.katanaslendarias.entity.BossKind;
+import com.katanaslendarias.entity.TempleBoss;
 import com.katanaslendarias.net.KLNetwork;
 import com.katanaslendarias.registry.KLEntities;
 import com.katanaslendarias.registry.KLSounds;
@@ -38,7 +39,7 @@ public class ShogunSealItem extends Item {
         }
         Vec3 at = Vec3.atBottomCenterOf(ctx.getClickedPos().above());
         Player p = ctx.getPlayer();
-        if (!level.getEntitiesOfClass(ShogunBoss.class, new AABB(at, at).inflate(128)).isEmpty()) {
+        if (!level.getEntitiesOfClass(TempleBoss.class, new AABB(at, at).inflate(128), b -> b.kind == BossKind.KAGEMARU).isEmpty()) {
             if (p != null) {
                 p.displayClientMessage(Component.translatable("item.katanaslendarias.shogun_seal.busy").withStyle(ChatFormatting.RED), true);
             }
@@ -51,44 +52,8 @@ public class ShogunSealItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    /** five seconds: the circle opens, the bell tolls three times, lightning, and he stands there */
     public static void ritual(ServerLevel level, Vec3 at) {
-        KLNetwork.fx(level, GATE, at.add(0, 0.1, 0), UP, 5.5F, 0, Theme.CRIMSON, 110);
-        KLNetwork.fx(level, MIST, at, UP, 12.0F, 2.5F, Theme.CRIMSON, 140);
-        KLNetwork.fx(level, TINT, at, UP, 0.3F, 0, Theme.CRIMSON, 110);
-        for (int i = 0; i < 3; i++) {
-            final int k = i;
-            com.katanaslendarias.combat.KLPowers.later(level, i * 30, () -> {
-                level.playSound(null, at.x, at.y, at.z, KLSounds.BELL_BIG.get(), SoundSource.HOSTILE, 6.0F, 0.55F + k * 0.05F);
-                KLNetwork.fx(level, RING, at.add(0, 0.3, 0), UP, 10.0F + k * 2, 0, Theme.CRIMSON, 18);
-                for (int q = 0; q < 4; q++) {
-                    double a = q * Math.PI / 2 + k * 0.4;
-                    KLNetwork.fx(level, PILLAR, at.add(Math.cos(a) * 5, 0, Math.sin(a) * 5), UP, 16.0F + k * 6, 0.5F, Theme.CRIMSON, 30);
-                }
-            });
-        }
-        com.katanaslendarias.combat.KLPowers.later(level, 92, () -> {
-            for (int i = 0; i < 3; i++) {
-                LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
-                if (bolt != null) {
-                    bolt.moveTo(at.x + (i - 1) * 3, at.y, at.z + (i % 2) * 2);
-                    bolt.setVisualOnly(true);
-                    level.addFreshEntity(bolt);
-                }
-            }
-            ShogunBoss boss = KLEntities.SHOGUN_BOSS.get().create(level);
-            if (boss == null) {
-                return;
-            }
-            boss.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360, 0);
-            boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.EVENT, null);
-            boss.rise();
-            level.addFreshEntity(boss);
-            KLNetwork.fx(level, BLAST, at, UP, 7.0F, 1, Theme.CRIMSON, 0);
-            KLNetwork.fx(level, SHAKE, at, UP, 3.0F, 0, Theme.CRIMSON, 0);
-            KLNetwork.fx(level, AURA, at, UP, 2.4F, 0, Theme.CRIMSON, 50);
-            level.playSound(null, at.x, at.y, at.z, KLSounds.BOOM_BIG.get(), SoundSource.HOSTILE, 5.0F, 0.8F);
-        });
+        TempleBoss.ritual(level, at, BossKind.KAGEMARU, true);
     }
 
     @Override

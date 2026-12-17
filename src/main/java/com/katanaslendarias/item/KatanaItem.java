@@ -26,8 +26,18 @@ public class KatanaItem extends SwordItem {
     private final Theme theme;
 
     public KatanaItem(Theme theme, Properties properties) {
-        super(LEGENDARY, properties);
+        this(theme, properties, LEGENDARY);
+    }
+
+    protected KatanaItem(Theme theme, Properties properties, Tier tier) {
+        super(tier, properties);
         this.theme = theme;
+    }
+
+    /** "Nível ★★★" in the colour of the katana's level; the bosses' blades say where they came from */
+    public static Component level(Theme t) {
+        return Component.translatable("katanaslendarias.tooltip.level").withStyle(ChatFormatting.GRAY).append(Technique.stars(t.tier()))
+            .append(t.relic() ? Component.translatable("katanaslendarias.tooltip.relic").withStyle(ChatFormatting.DARK_RED) : Component.empty());
     }
 
     public Theme theme() {
@@ -42,6 +52,7 @@ public class KatanaItem extends SwordItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         String key = stack.getDescriptionId();
+        tooltip.add(level(this.theme));
         tooltip.add(Component.translatable(key + ".lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("katanaslendarias.tooltip.skill").withStyle(ChatFormatting.GOLD)
             .append(Component.translatable(key + ".skill").withStyle(ChatFormatting.YELLOW)));

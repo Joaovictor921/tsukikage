@@ -562,7 +562,7 @@ public final class KLFour {
 
     static void finale(ServerLevel level, LivingEntity e, Vec3 c, Theme t) {
         KLUltimates.fx(level, FLASH, c, UP, 0.7F, 0, KLUltimates.WHITE, 0);
-        fx(level, SHAKE, c, UP, t.tier() == 3 ? 6.0F : 3.5F, 0, t, 0);
+        fx(level, SHAKE, c, UP, t.tier() >= 3 ? 6.0F : 3.5F, 0, t, 0);
         KLNewUlts.cataclysm(level, e, c, t);
         switch (t) {
             case SAKURA -> {

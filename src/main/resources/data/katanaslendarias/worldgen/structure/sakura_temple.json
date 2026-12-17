@@ -1,0 +1,8 @@
+{
+ "type": "katanaslendarias:temple",
+ "variant": "sakura",
+ "biomes": "katanaslendarias:sakura_plains",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "beard_thin"
+}

@@ -105,7 +105,7 @@ public final class KLUltimates {
             && t != Theme.SHADOW && t != Theme.NATURE && t != Theme.DRAGON
             && t != Theme.CRYSTAL && t != Theme.VENOM && t != Theme.LUNAR && t != Theme.GRAVITY
             && t != Theme.SAKURA && t != Theme.BELL && t != Theme.PHOENIX && t != Theme.CHRONO
-            && t != Theme.SUMI && t != Theme.ITO && t != Theme.HOSHI;  // the rest have a God Wand skill
+            && t != Theme.SUMI && t != Theme.ITO && t != Theme.HOSHI && t != Theme.HAGANE && t != Theme.AKATSUKI && t != Theme.YUKI && t != Theme.TENMA;  // the rest have a God Wand skill
     }
 
     /** where the locked-on enemy is while an ultimate is running, else null */
@@ -189,6 +189,10 @@ public final class KLUltimates {
             return;
         }
         if (!(sp.getMainHandItem().getItem() instanceof KatanaItem katana) || inUltimate(sp) || targetId != -1) {
+            return;
+        }
+        if (katana.theme() == Theme.HAGANE) {
+            sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("katanaslendarias.msg.no_ultimate").withStyle(net.minecraft.ChatFormatting.GRAY), true);
             return;
         }
         if (!sp.isCreative() && charge(sp) < MAX) {
@@ -296,6 +300,9 @@ public final class KLUltimates {
             case SUMI -> { anim = KLAnimations.ULT_SUMI; ticks = 185; }
             case ITO -> { anim = KLAnimations.ULT_ITO; ticks = 185; }
             case HOSHI -> { anim = KLAnimations.ULT_HOSHI; ticks = 205; }
+            case AKATSUKI -> { anim = KLAnimations.ULT_AKATSUKI; ticks = 190; }
+            case YUKI -> { anim = KLAnimations.ULT_YUKI; ticks = 195; }
+            case TENMA -> { anim = KLAnimations.ULT_TENMA; ticks = 215; }
             default -> { anim = KLAnimations.ULT_STORM; ticks = 164; }
         }
         pd.putLong(UNTIL, sp.level().getGameTime() + ticks);
@@ -331,6 +338,9 @@ public final class KLUltimates {
             case DRAGON -> 7.2 + 0.4;
             case PHOENIX -> 7.3;
             case HOSHI -> 7.0;
+            case AKATSUKI -> 6.6;
+            case YUKI -> 6.6 + 1.0;
+            case TENMA -> 7.4 + 0.7;
             case ITO -> 6.4 + 0.2;
             case LUNAR -> 5.4;
             default -> 6.4;
@@ -344,7 +354,7 @@ public final class KLUltimates {
         if (e instanceof ServerPlayer sp) {
             KLNetwork.cine(sp, 1, c, radius, t, 0);
             if (inUltimate(sp)) {
-                long safe = sp.level().getGameTime() + (t.tier() == 3 ? 118 : t.tier() == 2 ? 80 : 58);
+                long safe = sp.level().getGameTime() + (t.tier() >= 3 ? 118 : t.tier() == 2 ? 80 : 58);
                 sp.getPersistentData().putLong(UNTIL, Math.max(sp.getPersistentData().getLong(UNTIL), safe));
             }
         }

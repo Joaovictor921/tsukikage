@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /** Every player gets a guide book the first time they join a world. */
 @EventBusSubscriber(modid = KatanasLendarias.MODID)
 public final class GuideBook {
-    private static final String GIVEN = "katanaslendarias_book_v8";
+    private static final String GIVEN = "katanaslendarias_book_v10";
 
     /** how each katana is forged: tier 1 crafting, tier 2 upgrade of a tier-1 katana, tier 3 upgrade of a tier-2 katana */
     private record Recipe(Theme theme, int tier, Theme base, String[] vanilla, String vanguard) {
@@ -96,12 +96,22 @@ public final class GuideBook {
         pages.add(Filterable.passThrough(t("§l§6Tsukikage§r\n§oKatanas Lendárias§r\n\n")
             .append(t("Cada katana tem seus próprios combos, habilidade inata, poderes e ultimate.\n\n"))
             .append(t("Quanto mais forte, mais difícil de forjar: §2★§r se cria na bancada, §6★★§r evolui de uma ★, §5★★★§r evolui de uma ★★."))));
-        pages.add(Filterable.passThrough(t("§lControles§r\n\n§2X§r  Dash\n§2B§r  Poder 1\n§2N§r  Poder 2\n§2V§r  Ultimate\n§2Segurar clique§r  Habilidade inata\n\n")
+        pages.add(Filterable.passThrough(t("§lControles§r\n\n§2X§r  Dash\n§2B§r  Poder 1\n§2N§r  Poder 2\n§2V§r  Ultimate\n§2Segurar clique§r  Habilidade inata\n§2Botão do meio§r  Marcar inimigo\n\nO jogo fica sempre em 3ª pessoa.\n\n")
             .append(t("Na ultimate você sobe no ar e tem 8s para escolher o alvo: §2clique esquerdo§r solta. Sem dano de queda."))));
+        pages.add(Filterable.passThrough(t("§l§7Katana do Andarilho§r\n§2★§r  10 de dano\n\n§lBancada§r (diagonal)\n2 Lingotes de Ferro e 1 Graveto\n\nNa bancada, junte a katana com uma §lPedra de Amolar§r: +1 de afiação, até 15 (40 de dano).")));
+        pages.add(Filterable.passThrough(t("§l§7Pedras de Amolar§r\n\n§fFerro§r (afiação 1-5, +1 cada)\nSílex + Ferro + Pedra Lisa\n\n§bDiamante§r (6-10, +2)\nPedra + 2 Diamantes\n\n§8Netherite§r (11-15, +3)\nPedra de Diamante + 2 Fragmentos de Netherite")));
+        pages.add(Filterable.passThrough(t("§l§6Técnicas§r\n\nA Katana do Andarilho aprende uma técnica de um §lPergaminho§r: junte os dois na bancada. Use com §2Z§r.\n\nEla guarda §lsó uma§r: a técnica só troca por outra de §lmais estrelas§r.\n\nPergaminhos vêm de chefes e dos baús dos templos.")));
+        pages.add(Filterable.passThrough(t("§l§6Técnicas por nível§r\n\n§2★§r Iaijutsu, Lâmina de Vento\n§6★★§r Corte Flamejante, Passo das Sombras\n§d★★★§r Fúria do Trovão, Chuva de Espadas\n§c★★★★§r Ciclone de Aço, Lua Crescente\n§b★★★★★§r Espectro Gigante, Juízo Celestial")));
+        pages.add(Filterable.passThrough(t("§l§4Templos Antigos§r\n\nRaros e escondidos. Servos guardam o pátio, gaiolas criam mais servos, um §6guardião§r acorda no altar do pátio e o §4senhor§r no altar do salão.\n\nDerrote o senhor e ganhe §la espada dele§r.")));
+        pages.add(Filterable.passThrough(t("§l§4Biomas e Senhores§r\n\n§dCerejeiras§r Kagemaru\n§bNeve Eterna§r Yukihime\n§5Bambuzal das Sombras§r Hanzo\n§3Floresta do Dragão§r Ryuo\n§6Terras Vulcânicas§r Suzaku\n\nCada senhor deixa a própria espada.")));
+        pages.add(Filterable.passThrough(t("§l§5Terra do Rei Demônio§r\n\nUm só templo no mundo. Cinco guardiões, muitos servos e, no topo do pagode, §5Shuten§r, em quatro fases.\n\n→ §5Tenma§r §c★★★★§r\n\nO §5Coração do Rei Demônio§r, usado no chão, traz Shuten de volta.")));
         pages.add(Filterable.passThrough(t("§l§4Kagemaru§r\n§oo Shogun Caído§r\n\nQuebre o §4Selo do Shogun Caído§r no chão e ele volta. São três fases: lâminas que chovem do céu, um espectro gigante e, no fim, a Lua de Sangue.\n\nDerrotado, deixa §52 Núcleos Lendários§r e o selo de volta.")));
         pages.add(Filterable.passThrough(t("§l§4Selo do Shogun Caído§r\n\nBancada:\ncantos: Fragmento de Netherite\nem cima e embaixo: Crânio de Esqueleto Wither\nlados: Bloco de Ouro\ncentro: Olho do Fim")));
         pages.add(Filterable.passThrough(t("§l§5Núcleo Lendário§r\n\nNecessário para as katanas ★★★.\n\nBancada:\ncantos: Lingote de Netherite\nlados: Bloco de Diamante\ncentro: Estrela do Nether")));
-        for (Recipe r : RECIPES) {
+        // the katanas, from one star to three
+        java.util.List<Recipe> sorted = new java.util.ArrayList<>(java.util.List.of(RECIPES));
+        sorted.sort(java.util.Comparator.comparingInt(Recipe::tier));
+        for (Recipe r : sorted) {
             String key = r.theme().item().getDescriptionId();
             String stars = r.tier() == 1 ? "§2★" : r.tier() == 2 ? "§6★★" : "§5★★★";
             MutableComponent page = Component.empty().append(Component.translatable(key).withStyle(st -> st.withBold(true)))
@@ -122,6 +132,7 @@ public final class GuideBook {
             }
             pages.add(Filterable.passThrough(page));
         }
+        pages.add(Filterable.passThrough(t("§l§4Espadas dos chefes§r\n\nNão se forjam: só caem do senhor do templo.\n\n§5★★★§r Akatsuki (Kagemaru)\n§5★★★§r Yukikaze (Yukihime)\n§c★★★★§r Tenma (Shuten)")));
         pages.add(Filterable.passThrough(t("§l§6Armaduras§r\n\nVista as 4 peças para ter os poderes.\n\n§2Z H J I§r  Poderes 1 a 4\n\n§2★§r 2 poderes\n§6★★§r 3 poderes\n§5★★★§r 4 poderes\n\nCada poder tem a própria recarga: quanto mais forte, mais demora.")));
         pages.add(Filterable.passThrough(t("§l§6Forjar armaduras§r\n\n§2★§r Bancada: peça de diamante no meio e os materiais em volta.\n\n§6★★§r Ferraria: molde de netherite + peça ★ + material.\n\n§5★★★§r Ferraria: Núcleo Lendário + peça ★★ + material.")));
         String[][] mats = {{"phantom_membrane", "feather"}, {"ender_pearl", "iron_ingot"}, {"turtle_scute", "leather"}, {"wither_skeleton_skull"}, {"netherite_ingot"}, {"echo_shard"}, {"dragon_breath"}, {"end_crystal"}, {"netherite_block"},

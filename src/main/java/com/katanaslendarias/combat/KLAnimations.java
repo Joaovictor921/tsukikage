@@ -88,7 +88,7 @@ public final class KLAnimations {
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_DRAGON;
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_CRYSTAL;
     public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_VENOM;
-    public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_LUNAR, ULT_SAKURA, ULT_BELL, ULT_PHOENIX, ULT_CHRONO, ULT_SUMI, ULT_ITO, ULT_HOSHI;
+    public static AnimationManager.AnimationAccessor<AttackAnimation> ULT_LUNAR, ULT_SAKURA, ULT_BELL, ULT_PHOENIX, ULT_CHRONO, ULT_SUMI, ULT_ITO, ULT_HOSHI, ULT_AKATSUKI, ULT_YUKI, ULT_TENMA;
     public static final java.util.Map<com.katanaslendarias.item.Theme, AnimationManager.AnimationAccessor<AttackAnimation>> INNATE =
         new java.util.EnumMap<>(com.katanaslendarias.item.Theme.class);
     public static AnimationManager.AnimationAccessor<AttackAnimation> GW_SINGULARITY;
@@ -421,6 +421,9 @@ public final class KLAnimations {
         ULT_SUMI = ult(builder, "biped/skill/ult_sumi", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.SUMI, 12, 0.45F, 6.4F));
         ULT_ITO = ult(builder, "biped/skill/ult_ito", root, 6.2F, 6.4F, 8.6F, 9.0F, false, sig(com.katanaslendarias.item.Theme.ITO, 10, 0.52F, 6.4F));
         ULT_HOSHI = ult(builder, "biped/skill/ult_hoshi", root, 6.8F, 7.0F, 9.6F, 10.0F, false, sig(com.katanaslendarias.item.Theme.HOSHI, 14, 0.42F, 7.0F));
+        ULT_AKATSUKI = ult(builder, "biped/skill/ult_akatsuki", root, 6.4F, 6.6F, 9.0F, 9.4F, false, sig(com.katanaslendarias.item.Theme.AKATSUKI, 12, 0.46F, 6.6F));
+        ULT_YUKI = ult(builder, "biped/skill/ult_yuki", root, 6.4F, 6.6F, 9.2F, 9.6F, false, sig(com.katanaslendarias.item.Theme.YUKI, 14, 0.4F, 6.6F));
+        ULT_TENMA = ult(builder, "biped/skill/ult_tenma", root, 7.2F, 7.4F, 10.4F, 10.8F, false, sig(com.katanaslendarias.item.Theme.TENMA, 16, 0.4F, 7.4F));
 
         // one innate per newer katana: (theme, clip copy, antic, pre-delay, contact, recovery, joint, collider)
         Object[][] innate = {
@@ -447,6 +450,10 @@ public final class KLAnimations {
             {com.katanaslendarias.item.Theme.SUMI, 0.40F, 0.42F, 0.58F, 1.10F, root, ColliderPreset.BATTOJUTSU},
             {com.katanaslendarias.item.Theme.ITO, 0.48F, 0.50F, 0.64F, 1.30F, root, ColliderPreset.BATTOJUTSU_DASH},
             {com.katanaslendarias.item.Theme.HOSHI, 0.30F, 0.32F, 0.50F, 1.20F, root, ColliderPreset.BATTOJUTSU},
+            {com.katanaslendarias.item.Theme.HAGANE, 0.20F, 0.22F, 0.36F, 0.70F, root, ColliderPreset.BATTOJUTSU_DASH},
+            {com.katanaslendarias.item.Theme.AKATSUKI, 0.36F, 0.38F, 0.52F, 1.10F, root, ColliderPreset.BATTOJUTSU},
+            {com.katanaslendarias.item.Theme.YUKI, 0.34F, 0.36F, 0.52F, 1.10F, root, ColliderPreset.BATTOJUTSU},
+            {com.katanaslendarias.item.Theme.TENMA, 0.40F, 0.42F, 0.58F, 1.30F, root, ColliderPreset.BATTOJUTSU},
             {com.katanaslendarias.item.Theme.LUNAR, 1.18F, 1.20F, 1.34F, 2.10F, root, ColliderPreset.BATTOJUTSU},
         };
         for (Object[] d : innate) {

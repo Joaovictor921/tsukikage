@@ -112,7 +112,7 @@ public final class KLPowers {
     }
 
     /** the enemy closest to the crosshair */
-    private static LivingEntity target(ServerPlayer p, double reach) {
+    static LivingEntity target(ServerPlayer p, double reach) {
         Vec3 eye = p.getEyePosition();
         Vec3 look = p.getLookAngle();
         return KLEffects.enemiesAround(p, eye.add(look.scale(reach * 0.5)), reach * 0.6).stream()
@@ -135,6 +135,19 @@ public final class KLPowers {
         }
         ServerLevel level = p.serverLevel();
         Theme t = katana.theme();
+        if (t == Theme.HAGANE && slot != DASH) {
+            // the Wanderer's Katana has one technique, learned from a scroll, on the first power key
+            com.katanaslendarias.item.Technique tech = com.katanaslendarias.item.WandererKatanaItem.technique(p.getMainHandItem());
+            if (slot != POWER_A || tech == null) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable(tech == null ? "katanaslendarias.msg.no_technique" : "katanaslendarias.msg.one_technique")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                return;
+            }
+            KLTechniques.use(p, level, tech);
+            p.getPersistentData().putLong(CD + slot, p.level().getGameTime() + tech.cooldown);
+            PacketDistributor.sendToPlayer(p, new PowerPayloads.Cooldown(slot, tech.cooldown, tech.cooldown));
+            return;
+        }
         switch (slot) {
             case DASH -> dash(p, level, t);
             case POWER_A -> {
@@ -162,6 +175,9 @@ public final class KLPowers {
                     case LUNAR -> moonBeam(p, level);
                     case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.powerA(p, level, t);
                     case SUMI, ITO, HOSHI -> KLTrio.powerA(p, level, t);
+                    case AKATSUKI, YUKI, TENMA -> KLRelics.powerA(p, level, t);
+                    case HAGANE -> {
+                    }
                 }
             }
             default -> {
@@ -189,6 +205,9 @@ public final class KLPowers {
                     case LUNAR -> lunarEclipse(p, level);
                     case SAKURA, BELL, PHOENIX, CHRONO -> KLFour.powerB(p, level, t);
                     case SUMI, ITO, HOSHI -> KLTrio.powerB(p, level, t);
+                    case AKATSUKI, YUKI, TENMA -> KLRelics.powerB(p, level, t);
+                    case HAGANE -> {
+                    }
                 }
             }
         }

@@ -1,0 +1,8 @@
+{
+ "type": "katanaslendarias:temple",
+ "variant": "snow",
+ "biomes": "katanaslendarias:eternal_snow",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "beard_thin"
+}
