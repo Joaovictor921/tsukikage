@@ -57,6 +57,10 @@ public final class ComboArts {
         int airCuts;
         /** which string the last click belonged to: 0 normal, 1 crouch, 2 back */
         int string;
+        long airReadyAt = -100;
+        long lastAirAt = -100;
+        boolean airQueued;
+        AnimationManager.AnimationAccessor<? extends AttackAnimation> lastAirAnim;
     }
 
     private ComboArts() {
@@ -95,11 +99,13 @@ public final class ComboArts {
             s.chain = 0;
         }
         s.string = string;
-        if (!p.onGround() && now - s.launchAt < 40 && a != KLMovesets.airOf(t).get()) {
-            // after the launcher every click in the air is an air cut, up to three
-            if (s.airCuts++ < 3) {
-                log(p, "air", anim);
-                KLPowers.later(level, 1, () -> KLPowers.play(p, KLMovesets.airOf(t)));
+        if (!p.onGround() && airWindow(p, s, now)) {
+            // in the air the click belongs to the air string
+            if (now - s.lastAirAt <= 2 && s.lastAirAnim != null) {
+                var keep = s.lastAirAnim;
+                KLPowers.later(level, 1, () -> KLPowers.play(p, keep));
+            } else {
+                airStrike(p, t, false);
             }
             return;
         }
@@ -128,8 +134,86 @@ public final class ComboArts {
         }
     }
 
+    /** the air string: the style's air cut, three different slashes and a diving finisher that drives the enemy into the ground */
+    @SuppressWarnings("unchecked")
+    static AnimationManager.AnimationAccessor<? extends AttackAnimation>[] airString(Theme t) {
+        return new AnimationManager.AnimationAccessor[] {KLMovesets.airOf(t), Animations.TACHI_AUTO2, Animations.SWORD_AUTO3, Animations.UCHIGATANA_AUTO2, KLAnimations.CLEAVE};
+    }
+
+    private static boolean airWindow(ServerPlayer p, State s, long now) {
+        return now - s.launchAt <= 100 || Juggle.airborneNear(p, 7);
+    }
+
+    /** a click in the air, sent by the client (Epic Fight allows one air attack per jump) */
+    public static void airClick(ServerPlayer p) {
+        if (!(p.getMainHandItem().getItem() instanceof KatanaItem k) || p.onGround() || Juggle.trapped(p)) {
+            return;
+        }
+        State s = state(p);
+        long now = p.level().getGameTime();
+        if (now - s.lastAirAt <= 2 || now - s.basicAt <= 1 || !airWindow(p, s, now)) {
+            return;
+        }
+        airStrike(p, k.theme(), true);
+    }
+
+    private static void airStrike(ServerPlayer p, Theme t, boolean direct) {
+        State s = state(p);
+        ServerLevel level = p.serverLevel();
+        long now = level.getGameTime();
+        if (now < s.airReadyAt) {
+            s.airQueued = true;
+            return;
+        }
+        var string = airString(t);
+        if (s.airCuts >= string.length) {
+            return;
+        }
+        int idx = s.airCuts++;
+        boolean last = idx == string.length - 1;
+        var anim = string[idx];
+        s.airQueued = false;
+        s.lastAirAt = now;
+        s.lastAirAnim = anim;
+        s.airReadyAt = now + (last ? 16 : 8);
+        if (direct) {
+            KLPowers.play(p, anim);
+        } else {
+            KLPowers.later(level, 1, () -> KLPowers.play(p, anim));
+        }
+        // hang in the air with the enemy
+        Vec3 v = p.getDeltaMovement();
+        p.setDeltaMovement(v.x * 0.5, Math.max(v.y, last ? 0.3 : 0.18), v.z * 0.5);
+        p.hurtMarked = true;
+        p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 14, 0, false, false));
+        for (LivingEntity e : Juggle.caughtNear(p, 6)) {
+            if (!last) {
+                Juggle.bump(e, p);
+            }
+        }
+        if (last) {
+            KLPowers.later(level, 5, () -> {
+                if (!p.isAlive()) {
+                    return;
+                }
+                for (LivingEntity e : Juggle.caughtNear(p, 7)) {
+                    Juggle.slam(e, p);
+                }
+                p.setDeltaMovement(p.getDeltaMovement().multiply(0.3, 0, 0.3).add(0, -1.3, 0));
+                p.hurtMarked = true;
+                p.getPersistentData().putBoolean("katanaslendarias_nofall", true);
+                KLNetwork.fx(level, FxPayload.STREAK, p.position().add(0, 1, 0), p.position().add(0, -4, 0), 0.1F, 0, t, 10);
+            });
+        }
+        log(p, last ? "air-finisher" : "air" + idx, anim);
+    }
+
     /** the dash key: when it breaks a strike, it comes back much sooner and the string can go on */
     public static void dash(ServerPlayer p, Runnable use) {
+        if (Juggle.tryEscape(p)) {
+            // caught in a combo: the dash key is the katana's escape
+            return;
+        }
         State s = state(p);
         long now = p.level().getGameTime();
         boolean breaking = s.attacking || now - s.basicAt < 12;
@@ -179,11 +263,10 @@ public final class ComboArts {
         ServerLevel level = p.serverLevel();
         Vec3 f = KLEffects.forward(p);
         Vec3 c = p.position().add(f.scale(2.0)).add(0, 0.8, 0);
-        var up = KLEffects.enemiesAround(p, c, 3.2);
+        // by the body, not the feet: big bosses stand further away than their reach
+        var up = level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(c, c).inflate(3.0, 1.8, 3.0), e -> KLEffects.isEnemy(p, e));
         for (LivingEntity e : up) {
-            e.setDeltaMovement(e.getDeltaMovement().multiply(0.3, 0, 0.3).add(0, 0.95, 0));
-            e.hurtMarked = true;
-            e.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
+            Juggle.launch(e, p, e instanceof com.katanaslendarias.entity.TempleBoss ? 0.9 : 0.95);
         }
         KLNetwork.fx(level, FxPayload.RING, p.position().add(f.scale(1.5)).add(0, 0.1, 0), new Vec3(0, 1, 0), 3.5F, 0, t, 10);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.7F);
@@ -223,6 +306,22 @@ public final class ComboArts {
             s.idleSince = -1;
         }
         s.attacking = attacking;
+        long now = p.level().getGameTime();
+        if (p.onGround()) {
+            if (now - s.lastAirAt > 4) {
+                s.airCuts = 0;
+                s.airQueued = false;
+            }
+        } else {
+            if (s.airQueued && now >= s.airReadyAt && p.getMainHandItem().getItem() instanceof KatanaItem k) {
+                airStrike(p, k.theme(), true);
+            }
+            if (now - s.lastAirAt < 12 && p.getDeltaMovement().y < -0.06 && s.airCuts < airString(Theme.HAGANE).length) {
+                Vec3 v = p.getDeltaMovement();
+                p.setDeltaMovement(v.x, -0.06, v.z);
+                p.hurtMarked = true;
+            }
+        }
     }
 
     private static void log(ServerPlayer p, String what, AnimationManager.AnimationAccessor<? extends StaticAnimation> anim) {

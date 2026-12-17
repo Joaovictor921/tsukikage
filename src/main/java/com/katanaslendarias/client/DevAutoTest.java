@@ -709,6 +709,68 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 120 + checks * 15 + 20;
                 continue;
             }
+            if (set.startsWith("juggle_")) {
+                // juggle_<boss>_<katana>: launch a boss, air string on it; then let it catch the player and escape
+                String rest = set.substring(7);
+                String bossId = rest.substring(0, rest.lastIndexOf('_')), kat = rest.substring(rest.lastIndexOf('_') + 1);
+                Runnable click = () -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey());
+                Runnable airClick = () -> {
+                    net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey());
+                    Minecraft.getInstance().options.keyAttack.setDown(true);
+                };
+                Runnable up = () -> Minecraft.getInstance().options.keyAttack.setDown(false);
+                java.util.function.Consumer<String> look = tag -> server(sp -> {
+                    var l = sp.serverLevel().getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class, sp.getBoundingBox().inflate(40));
+                    String b2 = l.isEmpty() ? "none" : String.format("y=%.2f hp=%d caught=%s ground=%s", l.get(0).getY() - sp.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) l.get(0).getX(), (int) l.get(0).getZ()), (int) l.get(0).getHealth(), com.katanaslendarias.combat.Juggle.trapped(l.get(0)), l.get(0).onGround());
+                    KatanasLendarias.LOGGER.info("KLTEST juggle {} {} boss[{}] player[y={} caught={} hp={}]", bossId, tag, b2, String.format("%.2f", sp.getY()), com.katanaslendarias.combat.Juggle.trapped(sp), (int) sp.getHealth());
+                });
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("effect give @s minecraft:resistance infinite 2 true");
+                    cmd("effect give @s minecraft:regeneration infinite 1 true");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:" + kat + "_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                    server(sp -> sp.getPersistentData().remove("katanaslendarias_escape_cd"));
+                });
+                at(b + 4, () -> cmd("summon katanaslendarias:" + bossId + " ^ ^ ^3.2 {NoAI:1b}"));
+                int l0 = b + 30;
+                at(l0 - 2, () -> Minecraft.getInstance().options.keyDown.setDown(true));
+                at(l0 - 14, click);
+                for (int k = 0; k < 3; k++) {
+                    at(l0 + k * 14, click);
+                }
+                at(l0 + 2 * 14 + 6, () -> Minecraft.getInstance().options.keyDown.setDown(false));
+                for (int k = 0; k < 14; k++) {
+                    final int n = k;
+                    at(l0 + 2 * 14 + 2 + k * 4, () -> look.accept("t" + n));
+                }
+                for (int k = 0; k < 6; k++) {
+                    at(l0 + 2 * 14 + 14 + k * 9, airClick);
+                    at(l0 + 2 * 14 + 15 + k * 9, up);
+                    final int n = k;
+                    at(l0 + 2 * 14 + 18 + k * 9, () -> shot(String.format("juggle_%s_air%d", bossId, n)));
+                }
+                int c0 = l0 + 2 * 14 + 14 + 6 * 9 + 30;
+                at(c0 - 6, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class, sp.getBoundingBox().inflate(40)).forEach(x -> {
+                    x.setNoAi(false);
+                    x.teleportTo(sp.getX() + 2, sp.getY(), sp.getZ() + 2);
+                    x.setTarget(sp);
+                })));
+                for (int k = 0; k < 20; k++) {
+                    final int n = k;
+                    at(c0 + k * 5, () -> look.accept("c" + n));
+                    at(c0 + k * 5 + 1, () -> {
+                        if (com.katanaslendarias.combat.Juggle.trapped(Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID()))) {
+                            net.minecraft.client.KeyMapping.click(com.katanaslendarias.client.KLHud.DASH.getKey());
+                            shot(String.format("juggle_%s_escape%d", bossId, n));
+                        }
+                    });
+                }
+                t = c0 + 20 * 5 + 10;
+                continue;
+            }
             if (set.startsWith("arts_")) {
                 // rhythm pause, phantom finisher (crouch string), launcher (back string) with an air cut, dash cancel
                 String kat = set.substring(5);

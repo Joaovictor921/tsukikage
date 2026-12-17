@@ -149,6 +149,9 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Ritmo**: no meio de uma sequência, espere um instante (0,6 a 1,5 s) e clique de novo: sai um saque iai seguido de um corte fantasma em X.
 - **Lançar e seguir no ar**: o 3º golpe da sequência pesada joga os inimigos para o alto e você salta atrás deles; cada clique no ar vira um corte aéreo (até 3).
 - **Cancelar com o dash**: o dash interrompe qualquer golpe, e usado assim volta em 1 s em vez de 2,5 s.
+- **Preso no combo**: quem é lançado ou apanha no ar fica preso, com uma reação diferente a cada golpe (recua, dobra, gira, rola, rodopia no ar ou cai estendido) e não consegue revidar; o mergulho final crava o inimigo no chão. Vale para chefes e guardiões, por pouco tempo.
+- **Combo aéreo**: depois de lançar, até 5 golpes no ar (o corte aéreo do estilo, três cortes diferentes e um mergulho), você e o inimigo flutuando juntos.
+- **Os golpes dos chefes e servos também prendem o jogador.** Para sair, aperte o dash: é a **fuga** da katana, que funciona como o poder dela (teleporte, explosão, prender os atacantes ou salto) e volta em 2 minutos. Os chefes têm a fuga do elemento deles.
 - **Mais realismo**: sons de corte e impacto próprios para cada katana, gritos dos chefes, animações dos poderes e das armaduras refinadas, novos efeitos de fumaça e vapor.
 
 ## Novidades da 2.0.0

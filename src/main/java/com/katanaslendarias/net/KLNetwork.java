@@ -26,6 +26,10 @@ public final class KLNetwork {
         registrar.playToServer(PowerPayloads.Request.TYPE, PowerPayloads.Request.CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    if (payload.slot() != 0 && com.katanaslendarias.combat.Juggle.trapped(sp)) {
+                        // caught in a combo: only the escape (dash key) works
+                        return;
+                    }
                     if (payload.slot() >= 3 && payload.slot() < 7) {
                         com.katanaslendarias.combat.ArmorPowers.use(sp, payload.slot() - 3);
                     } else {
@@ -37,12 +41,22 @@ public final class KLNetwork {
                     }
                 }
             }));
+        registrar.playToClient(JugglePayload.TYPE, JugglePayload.CODEC,
+            (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.client.JuggleClient.receive(payload)));
+        registrar.playToServer(AirPayload.TYPE, AirPayload.CODEC,
+            (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.katanaslendarias.combat.ComboArts.airClick(sp);
+                }
+            }));
         registrar.playToServer(StancePayload.TYPE, StancePayload.CODEC,
             (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.combat.Stance.set(context.player(), payload.back())));
         registrar.playToServer(UltPayloads.Request.TYPE, UltPayloads.Request.CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                    com.katanaslendarias.combat.KLUltimates.tryUltimate(sp, payload.target());
+                    if (!com.katanaslendarias.combat.Juggle.trapped(sp)) {
+                        com.katanaslendarias.combat.KLUltimates.tryUltimate(sp, payload.target());
+                    }
                 }
             }));
     }
