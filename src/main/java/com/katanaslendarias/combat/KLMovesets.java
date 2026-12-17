@@ -63,34 +63,111 @@ public final class KLMovesets {
     /** every katana has its own combo order (0 cut1, 1 cut2, 2 cut3, 3 dash cut, 4 cleave) and its own innate skill */
     private static DeferredMoveset set(String name, Supplier<? extends Skill> innate, int... combo) {
         SHEATHED.put(Theme.valueOf(name.replace("_katana", "").toUpperCase(java.util.Locale.ROOT)), MOVESETS.registerMoveset(name + "_sheathed", () -> sheathed(innate)));
-        return MOVESETS.registerMoveset(name, () -> base(innate, combo));
+        return MOVESETS.registerMoveset(name, () -> base(name, innate, combo));
+    }
+
+    /** fighting styles: each katana mixes its own cuts with a family of Epic Fight strikes, like a fighting-game string */
+    private enum Style {
+        /** fast draws and returns */
+        IAIDO,
+        /** quick one-handed slashes and stabs */
+        TEMPEST,
+        /** heavy two-handed blows */
+        MOUNTAIN,
+        /** flowing long-sword turns */
+        DANCE,
+        /** wide sweeps and spinning cuts */
+        FURY
+    }
+
+    private static Style style(String name) {
+        return switch (name) {
+            case "storm_katana", "silent_katana", "shadow_katana", "venom_katana", "wind_katana", "ito_katana", "hagane_katana" -> Style.TEMPEST;
+            case "terra_katana", "titan_katana", "atomic_katana", "bell_katana", "gravity_katana", "tenma_katana" -> Style.MOUNTAIN;
+            case "sakura_katana", "tide_katana", "nature_katana", "lunar_katana", "sumi_katana", "yuki_katana", "frost_katana" -> Style.DANCE;
+            case "crimson_katana", "inferno_katana", "dragon_katana", "phoenix_katana", "akatsuki_katana", "void_katana" -> Style.FURY;
+            default -> Style.IAIDO;
+        };
     }
 
     @SuppressWarnings("unchecked")
-    private static Moveset.Builder base(Supplier<? extends Skill> innate, int[] combo) {
+    private static AnimationManager.AnimationAccessor<? extends AttackAnimation>[] strikes(Style s) {
+        return switch (s) {
+            case IAIDO -> new AnimationManager.AnimationAccessor[] {Animations.UCHIGATANA_AUTO1, Animations.UCHIGATANA_AUTO2, Animations.TACHI_AUTO1, Animations.UCHIGATANA_AUTO3, Animations.TACHI_AUTO3};
+            case TEMPEST -> new AnimationManager.AnimationAccessor[] {Animations.SWORD_AUTO1, Animations.DAGGER_AUTO1, Animations.SWORD_AUTO2, Animations.DAGGER_AUTO3, Animations.SWORD_AUTO3};
+            case MOUNTAIN -> new AnimationManager.AnimationAccessor[] {Animations.LONGSWORD_AUTO1, Animations.GREATSWORD_AUTO1, Animations.LONGSWORD_AUTO2, Animations.LONGSWORD_AUTO3, Animations.GREATSWORD_AUTO2};
+            case DANCE -> new AnimationManager.AnimationAccessor[] {Animations.TACHI_AUTO1, Animations.LONGSWORD_LIECHTENAUER_AUTO1, Animations.TACHI_AUTO2, Animations.LONGSWORD_LIECHTENAUER_AUTO2, Animations.LONGSWORD_LIECHTENAUER_AUTO3};
+            case FURY -> new AnimationManager.AnimationAccessor[] {Animations.AXE_AUTO1, Animations.TACHI_AUTO2, Animations.AXE_AUTO2, Animations.SPEAR_TWOHAND_AUTO1, Animations.TACHI_AUTO3};
+        };
+    }
+
+    private static AnimationManager.AnimationAccessor<? extends AttackAnimation> dash(Style s) {
+        return switch (s) {
+            case IAIDO -> Animations.UCHIGATANA_DASH;
+            case TEMPEST -> Animations.SWORD_DASH;
+            case MOUNTAIN -> Animations.GREATSWORD_DASH;
+            case DANCE -> Animations.TACHI_DASH;
+            case FURY -> KLAnimations.DASH;
+        };
+    }
+
+    private static AnimationManager.AnimationAccessor<? extends AttackAnimation> air(Style s) {
+        return switch (s) {
+            case IAIDO -> Animations.UCHIGATANA_AIR_SLASH;
+            case TEMPEST -> Animations.SWORD_AIR_SLASH;
+            case MOUNTAIN -> Animations.GREATSWORD_AIR_SLASH;
+            case DANCE -> Animations.LONGSWORD_AIR_SLASH;
+            case FURY -> KLAnimations.AIR;
+        };
+    }
+
+    /**
+     * The full string: the katana's own opening (3 cuts), three strikes of its style, the rest of its own cuts,
+     * the last two strikes of its style and the cleave as finisher. Pause and the string starts again.
+     */
+    @SuppressWarnings("unchecked")
+    static java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> chain(String name, int[] combo) {
         AnimationManager.AnimationAccessor<? extends AttackAnimation>[] pool = new AnimationManager.AnimationAccessor[] {
             KLAnimations.CUT1, KLAnimations.CUT2, KLAnimations.CUT3, KLAnimations.DASH_CUT, KLAnimations.CLEAVE};
-        // the katana's own opening, then the chain goes on until eight cuts, never the same cut twice in a row, the cleave last
-        java.util.List<Integer> chain = new java.util.ArrayList<>();
-        for (int c : combo) {
-            chain.add(c);
-        }
-        int[] more = {0, 2, 1, 3, 0, 1, 2};
-        for (int k = 0; chain.size() < 7; k++) {
-            int c = more[(k + combo.length) % more.length];
-            if (c != chain.get(chain.size() - 1)) {
-                chain.add(c);
+        AnimationManager.AnimationAccessor<? extends AttackAnimation>[] own = strikes(style(name));
+        java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> chain = new java.util.ArrayList<>();
+        java.util.function.Consumer<AnimationManager.AnimationAccessor<? extends AttackAnimation>> add = a -> {
+            if (chain.isEmpty() || chain.get(chain.size() - 1) != a) {
+                chain.add(a);
+            }
+        };
+        int n = Math.min(3, combo.length);
+        for (int i = 0; i < n; i++) {
+            if (combo[i] != 4) {
+                add.accept(pool[combo[i]]);
             }
         }
-        chain.add(chain.get(chain.size() - 1) == 4 ? 2 : 4);
-        AnimationManager.AnimationAccessor<? extends AttackAnimation>[] list = new AnimationManager.AnimationAccessor[chain.size() + 2];
-        for (int i = 0; i < chain.size(); i++) {
-            list[i] = pool[chain.get(i)];
+        if (chain.isEmpty()) {
+            add.accept(pool[0]);
         }
-        list[chain.size()] = KLAnimations.DASH;
-        list[chain.size() + 1] = KLAnimations.AIR;
+        for (int i = 0; i < 3; i++) {
+            add.accept(own[i]);
+        }
+        for (int i = n; i < combo.length; i++) {
+            if (combo[i] != 4) {
+                add.accept(pool[combo[i]]);
+            }
+        }
+        add.accept(pool[(combo[0] + 1) % 4]);
+        add.accept(own[3]);
+        add.accept(own[4]);
+        add.accept(KLAnimations.CLEAVE);
+        return chain;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Moveset.Builder base(String name, Supplier<? extends Skill> innate, int[] combo) {
+        java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> chain = chain(name, combo);
+        Style s = style(name);
+        chain.add(dash(s));
+        chain.add(air(s));
         return Moveset.builder()
-            .addComboAttacks(list)
+            .addComboAttacks(chain.toArray(new AnimationManager.AnimationAccessor[0]))
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
             .addLivingMotionsRecursive(KLAnimations.IDLE, LivingMotions.IDLE, LivingMotions.KNEEL, LivingMotions.SWIM, LivingMotions.FALL, LivingMotions.FLOAT)
             .addLivingMotionsRecursive(KLAnimations.WALK, LivingMotions.CHASE, LivingMotions.WALK, LivingMotions.SNEAK)

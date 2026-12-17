@@ -709,6 +709,41 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 120 + checks * 15 + 20;
                 continue;
             }
+            if (set.startsWith("combo_")) {
+                // the left-click string of one katana: real attack clicks, logging which strike plays each time
+                String kat = set.substring(6);
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode creative");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:" + kat + "_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                at(b + 4, () -> {
+                    cmd("summon zombie ^ ^ ^3 {NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}]}");
+                    cmd("summon husk ^1.5 ^ ^4 {NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}]}");
+                    cmd("summon husk ^-1.5 ^ ^4 {NoAI:1b,PersistenceRequired:1b,Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}]}");
+                });
+                for (int k = 0; k < 15; k++) {
+                    final int n = k;
+                    at(b + 20 + k * 11, () -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyAttack.getKey()));
+                    at(b + 26 + k * 11, () -> server(sp -> {
+                        ServerPlayerPatch patch = EpicFightCapabilities.getEntityPatch(sp, ServerPlayerPatch.class);
+                        String a = "?";
+                        try {
+                            a = String.valueOf(patch.getAnimator().getPlayerFor(null).getRealAnimation().get());
+                        } catch (Exception e) {
+                            a = "err " + e;
+                        }
+                        KatanasLendarias.LOGGER.info("KLTEST combo {} click{} anim={}", kat, n, a);
+                    }));
+                    if (k % 2 == 0) {
+                        at(b + 25 + k * 11, () -> shot(String.format("combo_%s_%02d", kat, n)));
+                    }
+                }
+                t = b + 20 + 15 * 11 + 20;
+                continue;
+            }
             if (set.equals("wanderer")) {
                 // the Wanderer's Katana: sharpened through the crafting rule, each technique learned in turn and used on dummies
                 at(b, () -> {
