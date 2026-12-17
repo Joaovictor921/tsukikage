@@ -33,6 +33,8 @@ public final class KLNetwork {
                     }
                 }
             }));
+        registrar.playToServer(StancePayload.TYPE, StancePayload.CODEC,
+            (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.combat.Stance.set(context.player(), payload.back())));
         registrar.playToServer(UltPayloads.Request.TYPE, UltPayloads.Request.CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {

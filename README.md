@@ -144,6 +144,7 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 
 ## Novidades da 2.1.0
 - **Combos de luta no botão esquerdo**: cada katana encadeia 11 golpes diferentes, misturando os cortes dela com um dos cinco estilos de luta (Iaido, Tempestade, Montanha, Dança e Fúria). Pare de atacar e a sequência recomeça; o ataque correndo e o ataque no ar também seguem o estilo.
+- **Combos como nos jogos de luta**: agachado + clique abre a sequência rápida (7 golpes curtos e estocadas); para trás + clique abre a sequência pesada (4 golpes fortes que terminam no corte vertical).
 - **Mais realismo**: sons de corte e impacto próprios para cada katana, gritos dos chefes, animações dos poderes e das armaduras refinadas, novos efeitos de fumaça e vapor.
 
 ## Novidades da 2.0.0

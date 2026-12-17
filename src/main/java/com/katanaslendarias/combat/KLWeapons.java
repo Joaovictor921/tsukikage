@@ -26,6 +26,13 @@ public final class KLWeapons {
     public static final DeferredConditional SHEATHED = CONDITIONALS.registerConditional("katana_sheathed",
         () -> ProviderConditional.createCustom(CapabilityItem.Styles.SHEATH, patch -> Samurai.sheathed(patch.getOriginal()), false));
 
+    /** crouching: the quick string */
+    public static final DeferredConditional LOW = CONDITIONALS.registerConditional("katana_low",
+        () -> ProviderConditional.createCustom(CapabilityItem.Styles.OCHS, patch -> Stance.low(patch.getOriginal()), false));
+    /** stepping back: the heavy string */
+    public static final DeferredConditional BACK = CONDITIONALS.registerConditional("katana_back",
+        () -> ProviderConditional.createCustom(CapabilityItem.Styles.RANGED, patch -> Stance.back(patch.getOriginal()), false));
+
     public static final DeferredWeapon AURUM = PRESETS.registerWeapon("aurum_katana", () -> katana(KLMovesets.AURUM, KLMovesets.SHEATHED.get(Theme.AURUM), 1.0F));
     public static final DeferredWeapon CRIMSON = PRESETS.registerWeapon("crimson_katana", () -> katana(KLMovesets.CRIMSON, KLMovesets.SHEATHED.get(Theme.CRIMSON), 0.8F));
     public static final DeferredWeapon STORM = PRESETS.registerWeapon("storm_katana", () -> katana(KLMovesets.STORM, KLMovesets.SHEATHED.get(Theme.STORM), 0.6F));
@@ -72,7 +79,9 @@ public final class KLWeapons {
             .setTierValues(12.0, 0.0, impact, 0.0)
             .addMoveset(CapabilityItem.Styles.TWO_HAND, moveset)
             .addMoveset(CapabilityItem.Styles.SHEATH, sheathed)
-            .addConditionals(SHEATHED, EpicFightProviderConditionals.DEFAULT_2H_WIELD_STYLE);
+            .addMoveset(CapabilityItem.Styles.OCHS, KLMovesets.LOW.get(moveset))
+            .addMoveset(CapabilityItem.Styles.RANGED, KLMovesets.HEAVY.get(moveset))
+            .addConditionals(SHEATHED, LOW, BACK, EpicFightProviderConditionals.DEFAULT_2H_WIELD_STYLE);
     }
 
     private KLWeapons() {

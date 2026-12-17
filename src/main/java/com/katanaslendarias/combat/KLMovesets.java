@@ -21,6 +21,10 @@ public final class KLMovesets {
 
     /** the same katanas while they rest in the scabbard */
     public static final java.util.Map<Theme, DeferredMoveset> SHEATHED = new java.util.EnumMap<>(Theme.class);
+    /** crouch + click: the quick string of each katana, keyed by its main moveset */
+    public static final java.util.Map<DeferredMoveset, DeferredMoveset> LOW = new java.util.IdentityHashMap<>();
+    /** back + click: the heavy string */
+    public static final java.util.Map<DeferredMoveset, DeferredMoveset> HEAVY = new java.util.IdentityHashMap<>();
 
     public static final DeferredMoveset AURUM = set("aurum_katana", () -> KLSkills.GOLDEN_GATE.get(), 0, 1, 2, 3, 4);
     public static final DeferredMoveset CRIMSON = set("crimson_katana", () -> KLSkills.CRIMSON_CRESCENT.get(), 3, 0, 3, 1, 4);
@@ -63,7 +67,10 @@ public final class KLMovesets {
     /** every katana has its own combo order (0 cut1, 1 cut2, 2 cut3, 3 dash cut, 4 cleave) and its own innate skill */
     private static DeferredMoveset set(String name, Supplier<? extends Skill> innate, int... combo) {
         SHEATHED.put(Theme.valueOf(name.replace("_katana", "").toUpperCase(java.util.Locale.ROOT)), MOVESETS.registerMoveset(name + "_sheathed", () -> sheathed(innate)));
-        return MOVESETS.registerMoveset(name, () -> base(name, innate, combo));
+        DeferredMoveset main = MOVESETS.registerMoveset(name, () -> base(name, innate, combo));
+        LOW.put(main, MOVESETS.registerMoveset(name + "_low", () -> stance(name, innate, quick(name, combo))));
+        HEAVY.put(main, MOVESETS.registerMoveset(name + "_heavy", () -> stance(name, innate, heavy(name))));
+        return main;
     }
 
     /** fighting styles: each katana mixes its own cuts with a family of Epic Fight strikes, like a fighting-game string */
@@ -160,12 +167,63 @@ public final class KLMovesets {
         return chain;
     }
 
+    /** crouch + click: seven quick strikes, the katana's light cuts between stabs and short slashes of the next style */
+    @SuppressWarnings("unchecked")
+    static java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> quick(String name, int[] combo) {
+        Style s = style(name);
+        AnimationManager.AnimationAccessor<? extends AttackAnimation>[] fast = s == Style.TEMPEST
+            ? new AnimationManager.AnimationAccessor[] {Animations.UCHIGATANA_AUTO1, Animations.TACHI_AUTO1, Animations.UCHIGATANA_AUTO2}
+            : new AnimationManager.AnimationAccessor[] {Animations.DAGGER_AUTO1, Animations.DAGGER_AUTO2, Animations.DAGGER_AUTO3};
+        AnimationManager.AnimationAccessor<? extends AttackAnimation> light = combo[0] == 1 ? KLAnimations.CUT2 : KLAnimations.CUT1;
+        AnimationManager.AnimationAccessor<? extends AttackAnimation> other = light == KLAnimations.CUT1 ? KLAnimations.CUT2 : KLAnimations.CUT1;
+        java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> l = new java.util.ArrayList<>();
+        l.add(fast[0]);
+        l.add(light);
+        l.add(fast[1]);
+        l.add(other);
+        l.add(fast[2]);
+        l.add(s == Style.TEMPEST ? Animations.SWORD_AUTO1 : Animations.SWORD_AUTO2);
+        l.add(KLAnimations.DASH_CUT);
+        return l;
+    }
+
+    /** back + click: four heavy blows that end in the cleave */
+    @SuppressWarnings("unchecked")
+    static java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> heavy(String name) {
+        java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> l = new java.util.ArrayList<>();
+        if (style(name) == Style.MOUNTAIN) {
+            l.add(Animations.AXE_AUTO1);
+            l.add(Animations.SPEAR_TWOHAND_AUTO2);
+            l.add(Animations.AXE_AUTO2);
+        } else {
+            l.add(Animations.GREATSWORD_AUTO1);
+            l.add(Animations.LONGSWORD_AUTO3);
+            l.add(Animations.GREATSWORD_AUTO2);
+        }
+        l.add(KLAnimations.CLEAVE);
+        return l;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Moveset.Builder stance(String name, Supplier<? extends Skill> innate, java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> chain) {
+        Style s = style(name);
+        chain = new java.util.ArrayList<>(chain);
+        chain.add(dash(s));
+        chain.add(air(s));
+        return moves(chain, innate);
+    }
+
     @SuppressWarnings("unchecked")
     private static Moveset.Builder base(String name, Supplier<? extends Skill> innate, int[] combo) {
         java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> chain = chain(name, combo);
         Style s = style(name);
         chain.add(dash(s));
         chain.add(air(s));
+        return moves(chain, innate);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Moveset.Builder moves(java.util.List<AnimationManager.AnimationAccessor<? extends AttackAnimation>> chain, Supplier<? extends Skill> innate) {
         return Moveset.builder()
             .addComboAttacks(chain.toArray(new AnimationManager.AnimationAccessor[0]))
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)

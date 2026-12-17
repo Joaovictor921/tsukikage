@@ -711,7 +711,17 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
             }
             if (set.startsWith("combo_")) {
                 // the left-click string of one katana: real attack clicks, logging which strike plays each time
-                String kat = set.substring(6);
+                String rest = set.substring(6);
+                String mode = rest.startsWith("low_") ? "low" : rest.startsWith("back_") ? "back" : "";
+                String kat = mode.isEmpty() ? rest : rest.substring(mode.length() + 1);
+                at(b + 18, () -> {
+                    Minecraft.getInstance().options.keyShift.setDown(mode.equals("low"));
+                    Minecraft.getInstance().options.keyDown.setDown(mode.equals("back"));
+                });
+                at(b + 20 + 15 * 11 + 5, () -> {
+                    Minecraft.getInstance().options.keyShift.setDown(false);
+                    Minecraft.getInstance().options.keyDown.setDown(false);
+                });
                 at(b, () -> {
                     arena();
                     cmd("kill @e[type=!player]");
@@ -735,10 +745,10 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                         } catch (Exception e) {
                             a = "err " + e;
                         }
-                        KatanasLendarias.LOGGER.info("KLTEST combo {} click{} anim={}", kat, n, a);
+                        KatanasLendarias.LOGGER.info("KLTEST combo {}{} click{} anim={}", mode, kat, n, a);
                     }));
                     if (k % 2 == 0) {
-                        at(b + 25 + k * 11, () -> shot(String.format("combo_%s_%02d", kat, n)));
+                        at(b + 25 + k * 11, () -> shot(String.format("combo_%s%s_%02d", mode, kat, n)));
                     }
                 }
                 t = b + 20 + 15 * 11 + 20;
