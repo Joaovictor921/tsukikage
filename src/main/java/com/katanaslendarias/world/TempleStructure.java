@@ -471,8 +471,25 @@ public class TempleStructure extends Structure {
             }
             BlockPos p = at(a, 2, b);
             if (inside(p)) {
-                SealedAltarBlock.place(this.level, p, kind);
+                if (kind.boss) {
+                    SealedAltarBlock.place(this.level, p, kind);
+                } else {
+                    // a guardian needs no altar: it already stands on its dais when the temple is found
+                    guardian(p, kind);
+                }
             }
+        }
+
+        /** a guardian standing where it keeps watch; it stays there until someone comes */
+        void guardian(BlockPos p, BossKind kind) {
+            com.katanaslendarias.entity.TempleBoss g = KLEntities.boss(kind).create(this.level.getLevel());
+            if (g == null) {
+                return;
+            }
+            g.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, this.face.getOpposite().toYRot(), 0);
+            g.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(p), MobSpawnType.STRUCTURE, null);
+            g.setPersistenceRequired();
+            this.level.addFreshEntityWithPassengers(g);
         }
 
         void cage(int a, int b, int which) {
@@ -662,7 +679,7 @@ public class TempleStructure extends Structure {
                 // the last guardian waits on the second floor, in front of the stairs to the lord
                 BlockPos g = at(0, fh + 1, 24);
                 if (inside(g)) {
-                    SealedAltarBlock.place(this.level, g, this.v.guardians.get(4));
+                    guardian(g, this.v.guardians.get(4));
                 }
             }
             spawner(0, fh + 1, 34, this.v == Variant.SNOW ? KLEntities.SHINOBI.get() : KLEntities.ASHIGARU.get());

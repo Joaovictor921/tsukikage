@@ -599,6 +599,8 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                             spawners += st.is(net.minecraft.world.level.block.Blocks.SPAWNER) ? 1 : 0;
                             stairs += st.getBlock() instanceof net.minecraft.world.level.block.StairBlock ? 1 : 0;
                         }
+                        KatanasLendarias.LOGGER.info("KLTEST find {} guardians: {}", kind, l.getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class,
+                            new net.minecraft.world.phys.AABB(where[0]).inflate(60)).stream().map(x -> x.kind.name()).toList());
                         KatanasLendarias.LOGGER.info("KLTEST find {} built: minions={} altars={} chests={} spawners={} stairs={}", kind,
                             l.getEntitiesOfClass(com.katanaslendarias.entity.TempleMinion.class, new net.minecraft.world.phys.AABB(where[0]).inflate(60)).size(), altars, chests, spawners, stairs);
                     });
