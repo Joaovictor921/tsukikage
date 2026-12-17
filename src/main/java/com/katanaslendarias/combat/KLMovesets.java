@@ -70,12 +70,25 @@ public final class KLMovesets {
     private static Moveset.Builder base(Supplier<? extends Skill> innate, int[] combo) {
         AnimationManager.AnimationAccessor<? extends AttackAnimation>[] pool = new AnimationManager.AnimationAccessor[] {
             KLAnimations.CUT1, KLAnimations.CUT2, KLAnimations.CUT3, KLAnimations.DASH_CUT, KLAnimations.CLEAVE};
-        AnimationManager.AnimationAccessor<? extends AttackAnimation>[] list = new AnimationManager.AnimationAccessor[combo.length + 2];
-        for (int i = 0; i < combo.length; i++) {
-            list[i] = pool[combo[i]];
+        // the katana's own opening, then the chain goes on until eight cuts, never the same cut twice in a row, the cleave last
+        java.util.List<Integer> chain = new java.util.ArrayList<>();
+        for (int c : combo) {
+            chain.add(c);
         }
-        list[combo.length] = KLAnimations.DASH;
-        list[combo.length + 1] = KLAnimations.AIR;
+        int[] more = {0, 2, 1, 3, 0, 1, 2};
+        for (int k = 0; chain.size() < 7; k++) {
+            int c = more[(k + combo.length) % more.length];
+            if (c != chain.get(chain.size() - 1)) {
+                chain.add(c);
+            }
+        }
+        chain.add(chain.get(chain.size() - 1) == 4 ? 2 : 4);
+        AnimationManager.AnimationAccessor<? extends AttackAnimation>[] list = new AnimationManager.AnimationAccessor[chain.size() + 2];
+        for (int i = 0; i < chain.size(); i++) {
+            list[i] = pool[chain.get(i)];
+        }
+        list[chain.size()] = KLAnimations.DASH;
+        list[chain.size() + 1] = KLAnimations.AIR;
         return Moveset.builder()
             .addComboAttacks(list)
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)

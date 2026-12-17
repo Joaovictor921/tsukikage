@@ -353,6 +353,7 @@ public class TempleBoss extends Monster {
 
     private static boolean inReach(Move m, double d) {
         return switch (m) {
+            case COMBO -> d < 5.5;
             case DASH -> d < 20;
             case CRESCENTS -> d < 18;
             case LEAP -> d < 16;
@@ -365,6 +366,7 @@ public class TempleBoss extends Monster {
 
     private void use(Move m, LivingEntity t) {
         switch (m) {
+            case COMBO -> combo(t);
             case DASH -> iaiDash(t);
             case CRESCENTS -> crescents(t, this.phase == 1 ? 3 : 5);
             case LEAP -> leap(t);
@@ -383,6 +385,42 @@ public class TempleBoss extends Monster {
 
     // ------------------------------------------------------------------ moves
 
+    /** a chain of cuts, each a step forward: three in the first phase, more in each phase after, the last one heavier */
+    private void combo(LivingEntity t) {
+        int n = Math.min(6, 2 + this.phase + (this.kind.boss ? 1 : 0));
+        take(n * 7 + 8, false);
+        if (!net.neoforged.fml.loading.FMLEnvironment.production) {
+            com.katanaslendarias.KatanasLendarias.LOGGER.info("KLTEST combo {} phase {} cuts {}", this.kind, this.phase, n);
+        }
+        for (int i = 0; i < n; i++) {
+            final int k = i;
+            final boolean last = i == n - 1;
+            later(3 + i * 7, () -> {
+                if (!t.isAlive()) {
+                    return;
+                }
+                this.lookAt(t, 360, 360);
+                Vec3 f = t.position().subtract(this.position()).multiply(1, 0, 1).normalize();
+                if (this.distanceTo(t) > 2.5) {
+                    this.setDeltaMovement(f.x * 0.55, this.getDeltaMovement().y, f.z * 0.55);
+                    this.hurtMarked = true;
+                }
+                this.swing(k % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
+                Vec3 at = this.position().add(0, this.getBbHeight() * 0.45, 0).add(f.scale(1.6 + this.kind.scale * 0.4));
+                fx(SLASH, at, f, k % 2 == 0 ? -35 : 35, last ? 3.4F : 2.4F, th(), 7);
+                this.sound(at, last ? KLSounds.CUT_GIANT.get() : KLSounds.SWING.get(), last ? 2.0F : 1.4F, 0.8F + k * 0.07F);
+                for (LivingEntity e : foes(at, 2.6 + this.kind.scale * 0.4)) {
+                    hit(e, last ? 1.0 : 0.5);
+                    if (last) {
+                        push(e, f.scale(1.1).add(0, 0.35, 0));
+                        afflict(e, 40);
+                        fx(CUT_X, e.position().add(0, 1, 0), f, 1.8F, 0, th(), 9);
+                    }
+                }
+            });
+        }
+    }
+
     /** a flash step through the target, the cut arrives after the light */
     private void iaiDash(LivingEntity t) {
         take(18, false);
@@ -400,6 +438,8 @@ public class TempleBoss extends Monster {
         Vec3 from = this.position();
         this.sound(from, KLSounds.DRAW.get(), 3.0F, 0.7F);
         fx(AURA, from, UP, 1.6F, 0, th(), 12);
+        // after the draw the combo follows at once
+        this.ready.put(Move.COMBO, 0F);
         later(10, () -> {
             Vec3 to0 = t.position(), dir = to0.subtract(from).multiply(1, 0, 1).normalize(), to = to0.add(dir.scale(4));
             if (!this.level().noCollision(this, this.getBoundingBox().move(to.subtract(this.position())))) {

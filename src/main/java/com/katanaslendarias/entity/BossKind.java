@@ -58,7 +58,7 @@ public enum BossKind {
     }
 
     public enum Move {
-        DASH(90), CRESCENTS(110), LEAP(170), RAIN(190), SPECTER(260), FINALE(300), NOVA(150), BLIZZARD(280), FOXFIRE(120), CLONES(320), ROAR(220), SUMMON(420),
+        COMBO(60), DASH(90), CRESCENTS(110), LEAP(170), RAIN(190), SPECTER(260), FINALE(300), NOVA(150), BLIZZARD(280), FOXFIRE(120), CLONES(320), ROAR(220), SUMMON(420),
         PILLARS(230);
 
         public final int cooldown;
@@ -94,7 +94,14 @@ public enum BossKind {
         this.theme = theme;
         this.bar = bar;
         this.phases = phases;
-        this.moves = moves;
+        // everyone fights up close with a chain of cuts: it comes right after the finale in every phase
+        Move[][] withCombo = new Move[moves.length][];
+        for (int i = 0; i < moves.length; i++) {
+            java.util.List<Move> l = new java.util.ArrayList<>(java.util.List.of(moves[i]));
+            l.add(l.contains(Move.FINALE) ? 1 : 0, Move.COMBO);
+            withCombo[i] = l.toArray(new Move[0]);
+        }
+        this.moves = withCombo;
     }
 
     /** how much of each blow reaches them: the game caps life at 1024, so the Demon King is harder to cut instead */
