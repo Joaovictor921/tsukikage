@@ -142,6 +142,10 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Mais força**: o bônus de dano das katanas passou para ★ +9, ★★ +14 e ★★★ +20, e cada peça de armadura corta 7%, 9,5% ou 12,5% de todo golpe.
 - Corrigido: em alguns poderes (Vento, Maré, Lunar) e habilidades inatas (Infernal, Maré, Dragão, Veneno, Lunar) o corte saía invisível ou gigante.
 
+## Novidades da 2.1.0
+- **Combos de luta no botão esquerdo**: cada katana encadeia 11 golpes diferentes, misturando os cortes dela com um dos cinco estilos de luta (Iaido, Tempestade, Montanha, Dança e Fúria). Pare de atacar e a sequência recomeça; o ataque correndo e o ataque no ar também seguem o estilo.
+- **Mais realismo**: sons de corte e impacto próprios para cada katana, gritos dos chefes, animações dos poderes e das armaduras refinadas, novos efeitos de fumaça e vapor.
+
 ## Novidades da 2.0.0
 - **Seis biomas novos**, cada um com seu templo, sua música e seu senhor, sem repetir:
 
