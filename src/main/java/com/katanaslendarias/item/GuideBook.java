@@ -136,14 +136,16 @@ public final class GuideBook {
             pages.add(Filterable.passThrough(page));
         }
         pages.add(Filterable.passThrough(t("§l§4Espadas dos chefes§r\n\nNão se forjam: só caem do senhor do templo.\n\n§5★★★§r Akatsuki (Kagemaru)\n§5★★★§r Yukikaze (Yukihime)\n§c★★★★§r Tenma (Shuten)")));
-        pages.add(Filterable.passThrough(t("§l§6Armaduras§r\n\nVista as 4 peças para ter os poderes.\n\n§2Z H J I§r  Poderes 1 a 4\n\n§2★§r 2 poderes\n§6★★§r 3 poderes\n§5★★★§r 4 poderes\n\nCada poder tem a própria recarga: quanto mais forte, mais demora.")));
+        pages.add(Filterable.passThrough(t("§l§6Armaduras§r\n\nVista as 4 peças para ter os poderes.\n\n§2Z H J I K§r  Poderes 1 a 5\n\n§2★§r 2 poderes\n§6★★§r 3 poderes\n§5★★★§r 4 poderes\n§c★★★★§r 5 poderes\n\nCada poder tem a própria recarga: quanto mais forte, mais demora.")));
         pages.add(Filterable.passThrough(t("§l§6Forjar armaduras§r\n\n§2★§r Bancada: peça de diamante no meio e os materiais em volta.\n\n§6★★§r Ferraria: molde de netherite + peça ★ + material.\n\n§5★★★§r Ferraria: Núcleo Lendário + peça ★★ + material.")));
         String[][] mats = {{"phantom_membrane", "feather"}, {"ender_pearl", "iron_ingot"}, {"turtle_scute", "leather"}, {"wither_skeleton_skull"}, {"netherite_ingot"}, {"echo_shard"}, {"dragon_breath"}, {"end_crystal"}, {"netherite_block"},
-            {"bone_block", "leather"}, {"lightning_rod"}, {"totem_of_undying"}};
+            {"bone_block", "leather"}, {"lightning_rod"}, {"totem_of_undying"}, {"katanaslendarias:tamahagane_ingot", "minecraft:iron_block"}, {"katanaslendarias:tamahagane_block"},
+            {"diamond_block"}, {"katanaslendarias:hihiirokane_block"}};
         com.katanaslendarias.armor.ArmorSet[] base = {null, null, null, com.katanaslendarias.armor.ArmorSet.TSUBAME, com.katanaslendarias.armor.ArmorSet.KAME, com.katanaslendarias.armor.ArmorSet.KIRI,
-            com.katanaslendarias.armor.ArmorSet.TENGU, com.katanaslendarias.armor.ArmorSet.KITSUNE, com.katanaslendarias.armor.ArmorSet.ONI, null, com.katanaslendarias.armor.ArmorSet.OKAMI, com.katanaslendarias.armor.ArmorSet.RAIJIN};
+            com.katanaslendarias.armor.ArmorSet.TENGU, com.katanaslendarias.armor.ArmorSet.KITSUNE, com.katanaslendarias.armor.ArmorSet.ONI, null, com.katanaslendarias.armor.ArmorSet.OKAMI, com.katanaslendarias.armor.ArmorSet.RAIJIN, null,
+            com.katanaslendarias.armor.ArmorSet.TATE, com.katanaslendarias.armor.ArmorSet.TETSU, com.katanaslendarias.armor.ArmorSet.KONGO};
         for (com.katanaslendarias.armor.ArmorSet a : com.katanaslendarias.armor.ArmorSet.values()) {
-            String key = "armor.katanaslendarias." + a.id(), stars = a.tier == 1 ? "§2★" : a.tier == 2 ? "§6★★" : "§5★★★";
+            String key = "armor.katanaslendarias." + a.id(), stars = a.tier == 1 ? "§2★" : a.tier == 2 ? "§6★★" : a.tier == 3 ? "§5★★★" : "§c★★★★";
             MutableComponent page = Component.empty().append(Component.translatable(key).withStyle(st -> st.withBold(true))).append(t("\n" + stars + "§r\n"));
             for (int i = 0; i < a.powers(); i++) {
                 page.append(Component.keybind("key.katanaslendarias.armor_" + (char) ('a' + i)).withStyle(net.minecraft.ChatFormatting.DARK_GREEN)).append(t(" ")).append(Component.translatable(key + ".power" + i)).append(t(" §8" + String.format(java.util.Locale.ROOT, "%.1f", a.cooldown[i] / 20.0F).replace(".0", "") + "s§r\n"));

@@ -24,7 +24,12 @@ public class SamuraiArmorItem extends ArmorItem {
 
     /** share of every blow that one piece stops, on top of the normal armour points */
     public static float guard(int tier) {
-        return tier == 3 ? 0.125F : tier == 2 ? 0.095F : 0.07F;
+        return tier >= 4 ? 0.15F : tier == 3 ? 0.125F : tier == 2 ? 0.095F : 0.07F;
+    }
+
+    /** the same for one set: the heavy armours stop a little more */
+    public static float guard(ArmorSet set) {
+        return guard(set.tier) + (set.heavy() ? 0.025F : 0);
     }
 
     public ArmorSet set() {
@@ -39,10 +44,14 @@ public class SamuraiArmorItem extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         String key = "armor.katanaslendarias." + this.set.id();
-        ChatFormatting star = this.set.tier == 1 ? ChatFormatting.GREEN : this.set.tier == 2 ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE;
+        ChatFormatting star = this.set.tier == 1 ? ChatFormatting.GREEN : this.set.tier == 2 ? ChatFormatting.GOLD : this.set.tier == 3 ? ChatFormatting.LIGHT_PURPLE
+            : ChatFormatting.RED;
         tooltip.add(Component.literal("★".repeat(this.set.tier) + " ").withStyle(star).append(Component.translatable(key).withStyle(ChatFormatting.GRAY)));
         tooltip.add(Component.translatable("katanaslendarias.tooltip.set").withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.translatable("katanaslendarias.tooltip.guard", String.format(java.util.Locale.ROOT, "%.1f", guard(this.set.tier) * 100).replace(".0", "")).withStyle(ChatFormatting.BLUE));
+        tooltip.add(Component.translatable("katanaslendarias.tooltip.guard", String.format(java.util.Locale.ROOT, "%.1f", guard(this.set) * 100).replace(".0", "")).withStyle(ChatFormatting.BLUE));
+        if (this.set.heavy()) {
+            tooltip.add(Component.translatable("katanaslendarias.tooltip.heavy").withStyle(ChatFormatting.DARK_AQUA));
+        }
         tooltip.add(Component.translatable("katanaslendarias.tooltip.passive").withStyle(ChatFormatting.BLUE).append(Component.translatable(key + ".passive")));
         for (int i = 0; i < this.set.powers(); i++) {
             tooltip.add(Component.literal("[").append(Component.keybind("key.katanaslendarias.armor_" + (char) ('a' + i))).append("] ").withStyle(ChatFormatting.YELLOW)

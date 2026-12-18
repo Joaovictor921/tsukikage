@@ -131,11 +131,18 @@ public final class ArmorPowers {
             case SHOGUN -> i == 0 ? specter(p, level) : i == 1 ? guard(p, level) : i == 2 ? ArmorArts.rush(p, level) : ArmorArts.spears(p, level);
             case OKAMI, RAIJIN -> ArmorTrio.use(p, level, s, i);
             case AMATERASU -> i == 0 ? fly(p, level, s, KLAnimations.ARMS.get("amaterasu_rise"), 200, 28, 1.0) : ArmorTrio.use(p, level, s, i);
+            case SUSANOO -> i == 0 ? fly(p, level, s, KLAnimations.ARMS.get("amaterasu_rise"), 240, 32, 1.1) : ArmorBulwark.use(p, level, s, i);
+            case TATE, TETSU, KONGO -> ArmorBulwark.use(p, level, s, i);
         };
         if (done) {
             p.getPersistentData().putLong(key, now + s.cooldown[i]);
-            PacketDistributor.sendToPlayer(p, new PowerPayloads.Cooldown(3 + i, s.cooldown[i], s.cooldown[i]));
+            PacketDistributor.sendToPlayer(p, new PowerPayloads.Cooldown(slot(i), s.cooldown[i], s.cooldown[i]));
         }
+    }
+
+    /** the cooldown slot of the HUD for power i of an armour: 3 to 6, and 9 for the fifth */
+    public static int slot(int i) {
+        return i < 4 ? 3 + i : 9;
     }
 
     // ------------------------------------------------------------------ flight
@@ -307,7 +314,7 @@ public final class ArmorPowers {
         float stopped = 0;
         for (net.minecraft.world.item.ItemStack s : event.getEntity().getArmorSlots()) {
             if (s.getItem() instanceof com.katanaslendarias.item.SamuraiArmorItem a) {
-                stopped += com.katanaslendarias.item.SamuraiArmorItem.guard(a.set().tier);
+                stopped += com.katanaslendarias.item.SamuraiArmorItem.guard(a.set());
             }
         }
         if (stopped > 0) {
@@ -504,7 +511,7 @@ public final class ArmorPowers {
         if (s != st.worn) {
             st.worn = s;
             for (int i = 0; s != null && i < s.powers(); i++) {
-                PacketDistributor.sendToPlayer(p, new PowerPayloads.Cooldown(3 + i, left(p, s, i), s.cooldown[i]));
+                PacketDistributor.sendToPlayer(p, new PowerPayloads.Cooldown(slot(i), left(p, s, i), s.cooldown[i]));
             }
         }
         if (s == null) {
@@ -551,6 +558,24 @@ public final class ArmorPowers {
             case SHOGUN -> {
                 keep(p, MobEffects.DAMAGE_BOOST, 1);
                 keep(p, MobEffects.DAMAGE_RESISTANCE, 0);
+            }
+            case TATE -> keep(p, MobEffects.DAMAGE_RESISTANCE, 0);
+            case TETSU -> {
+                keep(p, MobEffects.DAMAGE_RESISTANCE, 0);
+                keep(p, MobEffects.HEALTH_BOOST, 1);
+            }
+            case KONGO -> {
+                keep(p, MobEffects.DAMAGE_RESISTANCE, 1);
+                keep(p, MobEffects.HEALTH_BOOST, 2);
+            }
+            case SUSANOO -> {
+                keep(p, MobEffects.DAMAGE_RESISTANCE, 1);
+                keep(p, MobEffects.DAMAGE_BOOST, 1);
+                keep(p, MobEffects.FIRE_RESISTANCE, 0);
+                keep(p, MobEffects.HEALTH_BOOST, 3);
+                if (p.getHealth() < p.getMaxHealth() * 0.5F) {
+                    keep(p, MobEffects.REGENERATION, 1);
+                }
             }
             default -> {
             }

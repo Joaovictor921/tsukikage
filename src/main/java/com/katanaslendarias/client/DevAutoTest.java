@@ -827,6 +827,34 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 580;
                 continue;
             }
+            if (set.equals("tenmac")) {
+                // the third power of the four-star katana, from its key (M)
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("effect give @s minecraft:resistance infinite 4 true");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:tenma_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                at(b + 4, () -> {
+                    for (String m : new String[] {"husk ^ ^ ^9", "husk ^3 ^ ^11", "husk ^-3 ^ ^11", "husk ^5 ^ ^14", "husk ^-5 ^ ^7"}) {
+                        cmd("summon " + m + " {NoAI:1b,PersistenceRequired:1b,Health:400f,attributes:[{id:\"minecraft:generic.max_health\",base:400}]}");
+                    }
+                });
+                at(b + 12, () -> shot("tenmac_hud"));
+                at(b + 14, () -> net.minecraft.client.KeyMapping.click(com.katanaslendarias.client.KLHud.POWER_C.getKey()));
+                for (int k = 0; k < 4; k++) {
+                    final int n = k;
+                    at(b + 30 + k * 16, () -> shot("tenmac_" + n));
+                }
+                at(b + 100, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST tenmac foes {}", sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class,
+                    sp.getBoundingBox().inflate(30), z -> z.isAlive()).stream().map(z -> (int) z.getHealth() + "@" + (int) z.distanceTo(sp)).toList())));
+                at(b + 102, () -> net.minecraft.client.KeyMapping.click(com.katanaslendarias.client.KLHud.POWER_C.getKey()));
+                at(b + 106, () -> shot("tenmac_cooldown"));
+                t = b + 120;
+                continue;
+            }
             if (set.startsWith("launchhit_")) {
                 // the launcher only lifts what it really hits: one dummy in front, one beside the samurai, one a little too far
                 String kat = set.substring(10);

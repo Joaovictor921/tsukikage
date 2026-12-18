@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "katanaslendarias:legendary_core"
+ },
+ "base": {
+  "item": "katanaslendarias:kongo_helmet"
+ },
+ "addition": {
+  "item": "katanaslendarias:hihiirokane_block"
+ },
+ "result": {
+  "id": "katanaslendarias:susanoo_helmet",
+  "count": 1
+ }
+}

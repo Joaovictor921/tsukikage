@@ -56,6 +56,11 @@ public class KatanaItem extends SwordItem {
         tooltip.add(Component.translatable(key + ".lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("katanaslendarias.tooltip.skill").withStyle(ChatFormatting.GOLD)
             .append(Component.translatable(key + ".skill").withStyle(ChatFormatting.YELLOW)));
+        if (this.theme.tier() >= 4) {
+            tooltip.add(Component.translatable("katanaslendarias.tooltip.power_c").withStyle(ChatFormatting.DARK_PURPLE)
+                .append(Component.translatable(key + ".power_c").withStyle(ChatFormatting.LIGHT_PURPLE)).append(Component.literal(" [M]").withStyle(ChatFormatting.DARK_GRAY)));
+            tooltip.add(Component.literal("  ").append(Component.translatable(key + ".power_c.desc")).withStyle(ChatFormatting.GRAY));
+        }
         tooltip.add(Component.translatable("katanaslendarias.tooltip.ult").withStyle(ChatFormatting.RED)
             .append(Component.translatable(key + ".ult").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
             .append(Component.literal(" [V]").withStyle(ChatFormatting.DARK_GRAY)));

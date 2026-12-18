@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "katanaslendarias:legendary_core"
+ },
+ "base": {
+  "item": "katanaslendarias:kongo_leggings"
+ },
+ "addition": {
+  "item": "katanaslendarias:hihiirokane_block"
+ },
+ "result": {
+  "id": "katanaslendarias:susanoo_leggings",
+  "count": 1
+ }
+}

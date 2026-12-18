@@ -33,8 +33,14 @@ public final class KLNetwork {
                     if (com.katanaslendarias.combat.WandererArts.holding(sp) && (payload.slot() == 1 || payload.slot() == 2 || payload.slot() == 7)) {
                         // the Wanderer's Katana: its four slots of techniques
                         com.katanaslendarias.combat.WandererArts.use(sp, payload.slot());
+                    } else if (payload.slot() == com.katanaslendarias.combat.TenmaArts.KEY && com.katanaslendarias.combat.TenmaArts.holding(sp)) {
+                        // the third power of the four-star katanas
+                        com.katanaslendarias.combat.TenmaArts.use(sp);
                     } else if (payload.slot() >= 3 && payload.slot() < 7) {
                         com.katanaslendarias.combat.ArmorPowers.use(sp, payload.slot() - 3);
+                    } else if (payload.slot() == 9) {
+                        // the fifth power of the four-star armour
+                        com.katanaslendarias.combat.ArmorPowers.use(sp, 4);
                     } else {
                         if (payload.slot() == 0) {
                             com.katanaslendarias.combat.ComboArts.dash(sp, () -> com.katanaslendarias.combat.KLPowers.use(sp, 0));

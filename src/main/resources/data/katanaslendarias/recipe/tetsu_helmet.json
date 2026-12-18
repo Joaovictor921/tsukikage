@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smithing_transform",
+ "template": {
+  "item": "minecraft:netherite_upgrade_smithing_template"
+ },
+ "base": {
+  "item": "katanaslendarias:tate_helmet"
+ },
+ "addition": {
+  "item": "katanaslendarias:tamahagane_block"
+ },
+ "result": {
+  "id": "katanaslendarias:tetsu_helmet",
+  "count": 1
+ }
+}

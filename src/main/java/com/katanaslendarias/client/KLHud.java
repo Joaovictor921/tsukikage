@@ -6,6 +6,7 @@ import com.katanaslendarias.item.KatanaItem;
 import com.katanaslendarias.net.PowerPayloads;
 import com.katanaslendarias.net.UltPayloads;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -44,7 +45,8 @@ public final class KLHud {
     public static final KeyMapping POWER_C = new KeyMapping("key.katanaslendarias.power_c", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CAT);
     public static final KeyMapping ULTIMATE = new KeyMapping("key.katanaslendarias.ultimate", net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CAT);
     /** powers of the armour, in order */
-    public static final KeyMapping[] ARMOR = {armorKey("a", GLFW.GLFW_KEY_Z), armorKey("b", GLFW.GLFW_KEY_H), armorKey("c", GLFW.GLFW_KEY_J), armorKey("d", GLFW.GLFW_KEY_I)};
+    public static final KeyMapping[] ARMOR = {armorKey("a", GLFW.GLFW_KEY_Z), armorKey("b", GLFW.GLFW_KEY_H), armorKey("c", GLFW.GLFW_KEY_J), armorKey("d", GLFW.GLFW_KEY_I),
+        armorKey("e", GLFW.GLFW_KEY_K)};
     private static final String[] THEMES = {"aurum", "crimson", "storm", "void", "purple", "atomic", "frost", "inferno", "silent", "gravity", "terra", "dominion", "wind", "tide", "titan", "shadow", "nature", "dragon", "crystal", "venom", "lunar", "sakura", "bell", "phoenix", "chrono", "sumi", "ito", "hoshi", "hagane", "akatsuki", "yuki", "tenma"};
 
     private static float charge;
@@ -52,11 +54,11 @@ public final class KLHud {
     private static long aimEnd;
     /** the enemy under the reticle while choosing, or -1 */
     private static int candidate = -1;
-    /** cooldowns: 0 dash, 1-2 powers, 3-6 armour, 7-8 the Wanderer's M and V */
-    private static final long[] END = new long[9];
-    private static final int[] TOTAL = {1, 1, 1, 1, 1, 1, 1, 1, 1};
-    private static final int[] FLASH = {-100, -100, -100, -100, -100, -100, -100, -100, -100, -100};
-    private static final boolean[] WAS_READY = {true, true, true, true, true, true, true, true, true, true};
+    /** cooldowns: 0 dash, 1-2 powers, 3-6 armour, 7-8 the Wanderer's M (or the third power of the four-star katanas) and V, 9 the fifth armour power */
+    private static final long[] END = new long[10];
+    private static final int[] TOTAL = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    private static final int[] FLASH = {-100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100};
+    private static final boolean[] WAS_READY = {true, true, true, true, true, true, true, true, true, true, true, true, true};
 
     private KLHud() {
     }
@@ -141,7 +143,7 @@ public final class KLHud {
         }
         for (int i = 0; i < ARMOR.length; i++) {
             while (ARMOR[i].consumeClick()) {
-                PacketDistributor.sendToServer(new PowerPayloads.Request(3 + i));
+                PacketDistributor.sendToServer(new PowerPayloads.Request(i < 4 ? 3 + i : 9));
             }
         }
         while (ULTIMATE.consumeClick()) {
@@ -248,16 +250,45 @@ public final class KLHud {
             return;
         }
         GuiGraphics g = event.getGuiGraphics();
-        armor(g, mc, mc.player.getMainHandItem().getItem() instanceof KatanaItem ? 64 : 34);
-        if (!(mc.player.getMainHandItem().getItem() instanceof KatanaItem katana)) {
-            return;
+        List<Spec> k = mc.player.getMainHandItem().getItem() instanceof KatanaItem katana ? katana(mc, katana) : List.of();
+        int rows = layout(g, mc, k, 0);
+        armor(g, mc, k.isEmpty() ? 0 : rows);
+        if (!k.isEmpty()) {
+            reticle(g, mc);
         }
-        reticle(g, mc);
+    }
+
+    /** one button of the HUD */
+    private record Spec(int id, String icon, int left, int total, KeyMapping key, boolean ult, String label) {
+    }
+
+    /** how many buttons fit in a row left of the hotbar */
+    private static int perRow(GuiGraphics g) {
+        return Math.max(3, (g.guiWidth() / 2 - 91 - 10) / 27);
+    }
+
+    /** lays the buttons out in rows from the bottom left, starting this many rows up; returns the rows used */
+    private static int layout(GuiGraphics g, Minecraft mc, List<Spec> specs, int firstRow) {
+        int per = perRow(g);
+        for (int i = 0; i < specs.size(); i++) {
+            Spec sp = specs.get(i);
+            int x = 8 + (i % per) * 27, y = g.guiHeight() - 34 - (firstRow + i / per) * 30;
+            slot(g, mc, sp.id, x, y, sp.icon, sp.left, sp.total, sp.key, sp.ult);
+            if (sp.label != null) {
+                g.pose().pushPose();
+                g.pose().translate(x + 12, y - 5, 220);
+                g.pose().scale(0.5F, 0.5F, 1);
+                g.drawCenteredString(mc.font, Component.translatable(sp.label), 0, 0, 0xFFE8E0D0);
+                g.pose().popPose();
+            }
+        }
+        return specs.isEmpty() ? 0 : (specs.size() + per - 1) / per;
+    }
+
+    private static List<Spec> katana(Minecraft mc, KatanaItem katana) {
+        List<Spec> l = new java.util.ArrayList<>();
         String th = THEMES[katana.theme().ordinal()];
         long now = mc.level.getGameTime();
-        int x = 8;
-        int y = g.guiHeight() - 34;
-        String[] icons = {"dash", th + "_a", th + "_b"};
         if (katana.theme() == com.katanaslendarias.item.Theme.HAGANE) {
             // the Wanderer's Katana: the dash and its four techniques (B basic, N and M intermediate, V ultimate)
             com.katanaslendarias.item.Technique[] techs = com.katanaslendarias.item.WandererKatanaItem.slots(mc.player.getMainHandItem());
@@ -273,34 +304,46 @@ public final class KLHud {
                     left = Math.round(100 - charge);
                     total = 100;
                 }
-                slot(g, mc, ids[i], x, y, i == 0 ? "dash" : tech == null ? "tech_none" : "tech_" + tech.id, left, total, wk[i], ult);
-                x += 27;
+                l.add(new Spec(ids[i], i == 0 ? "dash" : tech == null ? "tech_none" : "tech_" + tech.id, left, total, wk[i], ult, null));
             }
-            return;
+        } else {
+            String[] icons = {"dash", th + "_a", th + "_b"};
+            KeyMapping[] keys = {DASH, POWER_A, POWER_B};
+            for (int i = 0; i < 3; i++) {
+                l.add(new Spec(i, icons[i], (int) Math.max(0, END[i] - now), TOTAL[i], keys[i], false, null));
+            }
+            if (katana.theme().tier() >= 4) {
+                // the four-star katanas have a third power, on M
+                l.add(new Spec(10, th + "_c", (int) Math.max(0, END[7] - now), TOTAL[7], POWER_C, false, null));
+            }
+            boolean full = mc.player.isCreative() || charge >= 100.0F;
+            l.add(new Spec(3, th + "_ult", full ? 0 : Math.round(100 - charge), 100, ULTIMATE, true, null));
         }
-        KeyMapping[] keys = {DASH, POWER_A, POWER_B};
-        for (int i = 0; i < 3; i++) {
-            int left = (int) Math.max(0, END[i] - now);
-            slot(g, mc, i, x, y, icons[i], left, TOTAL[i], keys[i], false);
-            x += 27;
+        // the guard of Epic Fight, so everybody knows which button defends (and parries, at the last instant)
+        KeyMapping guard = null;
+        try {
+            guard = yesman.epicfight.api.client.input.action.EpicFightInputAction.GUARD.keyMapping();
+        } catch (Throwable ignored) {
         }
-        boolean full = mc.player.isCreative() || charge >= 100.0F;
-        int missing = full ? 0 : Math.round(100 - charge);
-        slot(g, mc, 3, x, y, th + "_ult", missing, 100, ULTIMATE, true);
+        if (guard != null) {
+            l.add(new Spec(12, "guard", 0, 1, guard, false, "hud.katanaslendarias.guard"));
+        }
+        return l;
     }
 
-    /** powers of the full armour set, and the time left in the air */
-    private static void armor(GuiGraphics g, Minecraft mc, int up) {
+    /** powers of the full armour set, above the katana's rows, and the time left in the air */
+    private static void armor(GuiGraphics g, Minecraft mc, int firstRow) {
         ArmorSet set = ArmorSet.worn(mc.player);
         if (set == null) {
             return;
         }
         long now = mc.level.getGameTime();
-        int x = 8, y = g.guiHeight() - up;
+        List<Spec> l = new java.util.ArrayList<>();
         for (int i = 0; i < set.powers(); i++) {
-            int left = (int) Math.max(0, END[3 + i] - now);
-            slot(g, mc, 4 + i, x + i * 27, y, "armor_" + set.id() + "_" + i, left, Math.max(TOTAL[3 + i], 1), ARMOR[i], false);
+            int c = i < 4 ? 3 + i : 9;
+            l.add(new Spec(i < 4 ? 4 + i : 11, "armor_" + set.id() + "_" + i, (int) Math.max(0, END[c] - now), Math.max(TOTAL[c], 1), ARMOR[i], false, null));
         }
+        layout(g, mc, l, firstRow);
         float air = SamuraiClient.flightLeft(mc.player, mc.getTimer().getGameTimeDeltaPartialTick(false));
         if (air > 0) {
             int w = 82, cx = g.guiWidth() / 2 - w / 2, cy = g.guiHeight() - 62;
@@ -352,6 +395,11 @@ public final class KLHud {
 
     private static void keycap(GuiGraphics g, Minecraft mc, int right, int bottom, KeyMapping k) {
         String label = k.isUnbound() ? "-" : k.getTranslatedKeyMessage().getString();
+        if (!k.isUnbound() && k.getKey().getType() == InputConstants.Type.MOUSE) {
+            // mouse buttons in a few letters: left, right, middle
+            int b = k.getKey().getValue();
+            label = Component.translatable("hud.katanaslendarias.mouse_" + (b <= 2 ? b : 9), b + 1).getString();
+        }
         if (label.length() > 4) {
             label = label.substring(0, 4);
         }
