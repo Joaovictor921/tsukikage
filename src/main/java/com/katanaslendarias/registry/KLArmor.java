@@ -62,6 +62,8 @@ public final class KLArmor {
                     out.accept(piece(s, type));
                 }
             }
+            // the clothes without armour
+            KLClothes.all().forEach(out::accept);
         })
         .build());
 

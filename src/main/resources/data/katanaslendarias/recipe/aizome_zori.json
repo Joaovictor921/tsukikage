@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "S S",
+  "H H",
+  " D "
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:string"
+  },
+  "H": {
+   "item": "minecraft:wheat"
+  },
+  "D": {
+   "item": "minecraft:blue_dye"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:aizome_zori",
+  "count": 1
+ }
+}

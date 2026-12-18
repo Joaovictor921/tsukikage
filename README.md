@@ -142,6 +142,16 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Mais força**: o bônus de dano das katanas passou para ★ +9, ★★ +14 e ★★★ +20, e cada peça de armadura corta 7%, 9,5% ou 12,5% de todo golpe.
 - Corrigido: em alguns poderes (Vento, Maré, Lunar) e habilidades inatas (Infernal, Maré, Dragão, Veneno, Lunar) o corte saía invisível ou gigante.
 
+## Novidades da 2.2.0
+- **Armaduras pesadas**, feitas para aguentar golpes (mais defesa, resistência, proteção própria e não são empurradas): **Tate** ★ (escudo), **Tetsu** ★★ (ferro negro) e **Kongō** ★★★ (diamante).
+- **Susanoo ★★★★**, a armadura do deus da tempestade, com **5 poderes** (o 5º na tecla **K**): voo, gigante espectral, Kusanagi, égide do céu e fúria da tempestade.
+- **Tenma** ganhou um 3º poder na tecla **M**: a Lua Negra do Rei Demônio.
+- **Parry perfeito**: aperte defender um instante antes do golpe; ele é anulado, o inimigo fica aberto por 2 s e você contra-ataca com um iai. O botão de defender agora aparece na tela.
+- **Árvore do Samurai** (tecla **U**): lutar dá experiência e níveis; cada nível dá um ponto para os caminhos da Espada, Defesa, Velocidade e Espírito.
+- **Clima de batalha**: na luta contra um senhor cai chuva com pétalas e raios; no golpe final o mundo fica em câmera lenta.
+- **Quimonos e hakamas**: roupas sem armadura (hachimaki, quimono, hakama e zori) em quatro cores.
+- **Vilas japonesas** nas terras dos templos: praça com cerejeira, casas, santuário e a forja do **ferreiro**, que vende itens de forja e amola a Katana do Andarilho por esmeraldas. Os aldeões usam quimono.
+
 ## Novidades da 2.1.0
 - **Combos de luta no botão esquerdo**: cada katana encadeia 11 golpes diferentes, misturando os cortes dela com um dos cinco estilos de luta (Iaido, Tempestade, Montanha, Dança e Fúria). Pare de atacar e a sequência recomeça; o ataque correndo e o ataque no ar também seguem o estilo.
 - **Combos como nos jogos de luta**: agachado + clique abre a sequência rápida (7 golpes curtos e estocadas); para trás + clique abre a sequência pesada (4 golpes fortes que terminam no corte vertical).

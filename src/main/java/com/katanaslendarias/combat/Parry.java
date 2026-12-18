@@ -56,7 +56,7 @@ public final class Parry {
         }
         CompoundTag pd = p.getPersistentData();
         long now = p.level().getGameTime();
-        if (now - pd.getLong(AT) > WINDOW || pd.getLong(AT) == 0) {
+        if (now - pd.getLong(AT) > com.katanaslendarias.skill.SamuraiSkills.parryWindow(p) || pd.getLong(AT) == 0) {
             return;
         }
         // only what comes from in front can be parried

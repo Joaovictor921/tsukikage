@@ -23,31 +23,19 @@ public final class KLNetwork {
             (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.client.KLHud.cooldown(payload.slot(), payload.left(), payload.total())));
         registrar.playToClient(SamuraiPayload.TYPE, SamuraiPayload.CODEC,
             (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.client.SamuraiClient.receive(payload)));
+        registrar.playToClient(SkillPayloads.Sync.TYPE, SkillPayloads.Sync.CODEC,
+            (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.client.SkillClient.receive(payload.data())));
+        registrar.playToServer(SkillPayloads.Learn.TYPE, SkillPayloads.Learn.CODEC,
+            (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.katanaslendarias.skill.SamuraiSkills.learn(sp, payload.node());
+                }
+            }));
         registrar.playToServer(PowerPayloads.Request.TYPE, PowerPayloads.Request.CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
-                    if (payload.slot() != 0 && com.katanaslendarias.combat.Juggle.trapped(sp)) {
-                        // caught in a combo: only the escape (dash key) works
-                        return;
-                    }
-                    if (com.katanaslendarias.combat.WandererArts.holding(sp) && (payload.slot() == 1 || payload.slot() == 2 || payload.slot() == 7)) {
-                        // the Wanderer's Katana: its four slots of techniques
-                        com.katanaslendarias.combat.WandererArts.use(sp, payload.slot());
-                    } else if (payload.slot() == com.katanaslendarias.combat.TenmaArts.KEY && com.katanaslendarias.combat.TenmaArts.holding(sp)) {
-                        // the third power of the four-star katanas
-                        com.katanaslendarias.combat.TenmaArts.use(sp);
-                    } else if (payload.slot() >= 3 && payload.slot() < 7) {
-                        com.katanaslendarias.combat.ArmorPowers.use(sp, payload.slot() - 3);
-                    } else if (payload.slot() == 9) {
-                        // the fifth power of the four-star armour
-                        com.katanaslendarias.combat.ArmorPowers.use(sp, 4);
-                    } else {
-                        if (payload.slot() == 0) {
-                            com.katanaslendarias.combat.ComboArts.dash(sp, () -> com.katanaslendarias.combat.KLPowers.use(sp, 0));
-                        } else {
-                            com.katanaslendarias.combat.KLPowers.use(sp, payload.slot());
-                        }
-                    }
+                    // every power key: the skill tree may shorten the cooldown it starts
+                    com.katanaslendarias.skill.SamuraiSkills.around(sp, () -> request(sp, payload.slot()));
                 }
             }));
         registrar.playToClient(JugglePayload.TYPE, JugglePayload.CODEC,
@@ -73,12 +61,38 @@ public final class KLNetwork {
                         return;
                     }
                     if (payload.target() == -1 && com.katanaslendarias.combat.WandererArts.holding(sp)) {
-                        com.katanaslendarias.combat.WandererArts.use(sp, com.katanaslendarias.combat.WandererArts.KEY_V);
+                        com.katanaslendarias.skill.SamuraiSkills.around(sp, () -> com.katanaslendarias.combat.WandererArts.use(sp, com.katanaslendarias.combat.WandererArts.KEY_V));
                     } else {
                         com.katanaslendarias.combat.KLUltimates.tryUltimate(sp, payload.target());
                     }
                 }
             }));
+    }
+
+    /** a power key from the client: dash, katana powers, armour powers */
+    private static void request(net.minecraft.server.level.ServerPlayer sp, int slot) {
+        if (slot != 0 && com.katanaslendarias.combat.Juggle.trapped(sp)) {
+            // caught in a combo: only the escape (dash key) works
+            return;
+        }
+        if (com.katanaslendarias.combat.WandererArts.holding(sp) && (slot == 1 || slot == 2 || slot == 7)) {
+            // the Wanderer's Katana: its four slots of techniques
+            com.katanaslendarias.combat.WandererArts.use(sp, slot);
+        } else if (slot == com.katanaslendarias.combat.TenmaArts.KEY && com.katanaslendarias.combat.TenmaArts.holding(sp)) {
+            // the third power of the four-star katanas
+            com.katanaslendarias.combat.TenmaArts.use(sp);
+        } else if (slot >= 3 && slot < 7) {
+            com.katanaslendarias.combat.ArmorPowers.use(sp, slot - 3);
+        } else if (slot == 9) {
+            // the fifth power of the four-star armour
+            com.katanaslendarias.combat.ArmorPowers.use(sp, 4);
+        } else {
+            if (slot == 0) {
+                com.katanaslendarias.combat.ComboArts.dash(sp, () -> com.katanaslendarias.combat.KLPowers.use(sp, 0));
+            } else {
+                com.katanaslendarias.combat.KLPowers.use(sp, slot);
+            }
+        }
     }
 
     public static void fx(ServerLevel level, int kind, Vec3 pos, Vec3 vec, float a, float b, Theme theme, int life) {

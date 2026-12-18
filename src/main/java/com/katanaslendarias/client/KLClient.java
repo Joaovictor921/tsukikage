@@ -27,6 +27,7 @@ public final class KLClient {
         event.registerEntityRenderer(KLEntities.ASHIGARU.get(), ShogunBossRenderer::new);
         event.registerEntityRenderer(KLEntities.SHINOBI.get(), ShogunBossRenderer::new);
         event.registerEntityRenderer(KLEntities.YUMI.get(), ShogunBossRenderer::new);
+        event.registerEntityRenderer(KLEntities.SMITH.get(), SmithRenderer::new);
     }
 
     @SubscribeEvent

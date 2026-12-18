@@ -898,6 +898,167 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 290;
                 continue;
             }
+            if (set.equals("skills")) {
+                // the skill tree: levels from a fight, steps learned, their effects, the screen, a shorter dash
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:sakura_katana");
+                });
+                at(b + 4, () -> server(sp -> {
+                    var d = com.katanaslendarias.skill.SamuraiSkills.data(sp);
+                    d.putInt("level", 0);
+                    d.putInt("xp", 0);
+                    for (var n : com.katanaslendarias.skill.SamuraiSkills.Node.values()) {
+                        d.remove(n.id());
+                    }
+                    sp.setData(com.katanaslendarias.skill.SamuraiSkills.DATA, d);
+                    com.katanaslendarias.skill.SamuraiSkills.apply(sp);
+                    KatanasLendarias.LOGGER.info("KLTEST skills before dmg={} hp={} speed={}", sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE),
+                        sp.getMaxHealth(), sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+                }));
+                at(b + 6, () -> cmd("summon zombie ^ ^ ^3 {NoAI:1b,Health:4f}"));
+                at(b + 10, () -> server(sp -> {
+                    var z = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, sp.getBoundingBox().inflate(8)).stream().findFirst().orElse(null);
+                    if (z != null) {
+                        z.hurt(sp.damageSources().playerAttack(sp), 50);
+                    }
+                }));
+                at(b + 16, () -> server(sp -> {
+                    var d = com.katanaslendarias.skill.SamuraiSkills.data(sp);
+                    KatanasLendarias.LOGGER.info("KLTEST skills after kill level={} xp={}", d.getInt("level"), d.getInt("xp"));
+                    com.katanaslendarias.skill.SamuraiSkills.grantLevels(sp, 12);
+                    for (var n : new com.katanaslendarias.skill.SamuraiSkills.Node[] {com.katanaslendarias.skill.SamuraiSkills.Node.SWORD_1,
+                        com.katanaslendarias.skill.SamuraiSkills.Node.SWORD_3, com.katanaslendarias.skill.SamuraiSkills.Node.SWORD_2,
+                        com.katanaslendarias.skill.SamuraiSkills.Node.SWORD_3, com.katanaslendarias.skill.SamuraiSkills.Node.GUARD_1,
+                        com.katanaslendarias.skill.SamuraiSkills.Node.GUARD_2, com.katanaslendarias.skill.SamuraiSkills.Node.SPEED_1,
+                        com.katanaslendarias.skill.SamuraiSkills.Node.SPEED_2, com.katanaslendarias.skill.SamuraiSkills.Node.SPEED_3,
+                        com.katanaslendarias.skill.SamuraiSkills.Node.SPIRIT_1}) {
+                        com.katanaslendarias.skill.SamuraiSkills.learn(sp, n.ordinal());
+                    }
+                    KatanasLendarias.LOGGER.info("KLTEST skills learned dmg={} hp={} armor={} speed={} points={}",
+                        sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), sp.getMaxHealth(),
+                        sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR),
+                        sp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED),
+                        com.katanaslendarias.skill.SamuraiSkills.points(com.katanaslendarias.skill.SamuraiSkills.data(sp)));
+                }));
+                at(b + 24, () -> net.minecraft.client.KeyMapping.click(com.katanaslendarias.client.KLHud.DASH.getKey()));
+                at(b + 30, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST skills dash cooldown left={}",
+                    sp.getPersistentData().getLong("katanaslendarias_cd_0") - sp.level().getGameTime())));
+                at(b + 34, com.katanaslendarias.client.SkillClient::open);
+                at(b + 44, () -> shot("skills_screen"));
+                at(b + 46, () -> Minecraft.getInstance().setScreen(null));
+                t = b + 60;
+                continue;
+            }
+            if (set.equals("weather")) {
+                // a lord's fight: rain with petals, lightning; his fall: the world slows down
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode creative");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:sakura_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                at(b + 6, () -> server(sp -> com.katanaslendarias.entity.TempleBoss.ritual(sp.serverLevel(), sp.position().add(0, 0, 12), com.katanaslendarias.entity.BossKind.HANZO, false)));
+                at(b + 200, () -> shot("weather_fight"));
+                at(b + 204, () -> KatanasLendarias.LOGGER.info("KLTEST weather strength={}", com.katanaslendarias.client.BattleWeatherClient.strength()));
+                at(b + 210, () -> server(sp -> sp.serverLevel().getEntitiesOfClass(com.katanaslendarias.entity.TempleBoss.class, sp.getBoundingBox().inflate(60)).forEach(x -> x.kill())));
+                at(b + 214, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST weather tickrate after blow={}", sp.server.tickRateManager().tickrate())));
+                at(b + 216, () -> shot("weather_final"));
+                at(b + 300, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST weather tickrate later={}", sp.server.tickRateManager().tickrate())));
+                t = b + 320;
+                continue;
+            }
+            if (set.startsWith("clothes_")) {
+                String color = set.substring(8);
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("item replace entity @s armor.head with katanaslendarias:" + color + "_hachimaki");
+                    cmd("item replace entity @s armor.chest with katanaslendarias:" + color + "_kimono");
+                    cmd("item replace entity @s armor.legs with katanaslendarias:" + color + "_hakama");
+                    cmd("item replace entity @s armor.feet with katanaslendarias:" + color + "_zori");
+                    camera(CameraType.THIRD_PERSON_FRONT);
+                });
+                at(b + 14, () -> shot("clothes_" + color + "_front"));
+                at(b + 15, () -> camera(CameraType.THIRD_PERSON_BACK));
+                at(b + 22, () -> shot("clothes_" + color + "_back"));
+                at(b + 24, () -> server(sp -> KatanasLendarias.LOGGER.info("KLTEST clothes {} armor={}", color, sp.getArmorValue())));
+                t = b + 30;
+                continue;
+            }
+            if (set.equals("village")) {
+                // the nearest village: built, its people, and the smith sharpening a Wanderer's Katana
+                final net.minecraft.core.BlockPos[] where = new net.minecraft.core.BlockPos[1];
+                at(b, () -> {
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode creative");
+                    cmd("time set 1000");
+                    server(sp -> {
+                        var l = sp.serverLevel();
+                        var reg = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+                        var holder = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, KatanasLendarias.id("japanese_village")));
+                        var found = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(holder), sp.blockPosition(), 60, false);
+                        KatanasLendarias.LOGGER.info("KLTEST village at {}", found == null ? "none" : found.getFirst() + " dist " + (int) Math.sqrt(found.getFirst().distSqr(sp.blockPosition())));
+                        if (found == null) {
+                            return;
+                        }
+                        where[0] = found.getFirst();
+                        for (int cx = (where[0].getX() - 48) >> 4; cx <= (where[0].getX() + 48) >> 4; cx++) {
+                            for (int cz = (where[0].getZ() - 48) >> 4; cz <= (where[0].getZ() + 48) >> 4; cz++) {
+                                l.getChunk(cx, cz);
+                            }
+                        }
+                        int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, where[0].getX(), where[0].getZ());
+                        where[0] = new net.minecraft.core.BlockPos(where[0].getX(), y, where[0].getZ());
+                        sp.teleportTo(l, where[0].getX() + 0.5, y + 40, where[0].getZ() + 0.5, 0, 90);
+                    });
+                });
+                for (int k = 0; k < 4; k++) {
+                    final int n = k;
+                    at(b + 200 + k * 30, () -> {
+                        if (where[0] == null) {
+                            return;
+                        }
+                        double ang = n * Math.PI / 2 + 0.6;
+                        net.minecraft.world.phys.Vec3 c = net.minecraft.world.phys.Vec3.atCenterOf(where[0]), eye = n == 3 ? c.add(1, 70, 1) : c.add(Math.cos(ang) * 50, 28, Math.sin(ang) * 50), d = c.subtract(eye);
+                        server(sp -> sp.teleportTo(sp.serverLevel(), eye.x, eye.y, eye.z, 0, 0));
+                        float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)));
+                        com.katanaslendarias.client.fx.CineCamera.photo = () -> new com.katanaslendarias.client.fx.CineCamera.View(eye, yaw, pitch, 0);
+                    });
+                    at(b + 225 + k * 30, () -> shot("village_" + n));
+                }
+                at(b + 330, () -> {
+                    com.katanaslendarias.client.fx.CineCamera.photo = null;
+                    if (where[0] == null) {
+                        return;
+                    }
+                    server(sp -> {
+                        var l = sp.serverLevel();
+                        var box = new net.minecraft.world.phys.AABB(where[0]).inflate(48);
+                        var smiths = l.getEntitiesOfClass(com.katanaslendarias.entity.SmithEntity.class, box);
+                        var villagers = l.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, box);
+                        KatanasLendarias.LOGGER.info("KLTEST village smiths={} villagers={} types={} offers={}", smiths.size(), villagers.size(),
+                            villagers.stream().map(v -> net.minecraft.core.registries.BuiltInRegistries.VILLAGER_TYPE.getKey(v.getVillagerData().getType()).toString()).distinct().toList(),
+                            smiths.isEmpty() ? 0 : smiths.get(0).getOffers().size());
+                        if (!smiths.isEmpty()) {
+                            var smith = smiths.get(0);
+                            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                            sp.teleportTo(l, smith.getX() + 1.5, smith.getY(), smith.getZ(), 90, 0);
+                            var katana = new net.minecraft.world.item.ItemStack(com.katanaslendarias.registry.KLItems.HAGANE_KATANA.get());
+                            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, katana);
+                            sp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 20));
+                            boolean a = smith.sharpen(sp, sp.getMainHandItem()), c = smith.sharpen(sp, sp.getMainHandItem());
+                            KatanasLendarias.LOGGER.info("KLTEST village smith sharpened {} {} -> level {}", a, c, com.katanaslendarias.item.WandererKatanaItem.sharpness(sp.getMainHandItem()));
+                        }
+                    });
+                });
+                at(b + 336, () -> shot("village_smith"));
+                t = b + 350;
+                continue;
+            }
             if (set.startsWith("launchhit_")) {
                 // the launcher only lifts what it really hits: one dummy in front, one beside the samurai, one a little too far
                 String kat = set.substring(10);

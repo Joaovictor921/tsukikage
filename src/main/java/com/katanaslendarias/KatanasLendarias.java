@@ -23,18 +23,23 @@ public class KatanasLendarias {
     public KatanasLendarias(IEventBus modBus) {
         com.katanaslendarias.registry.KLArmor.init();
         com.katanaslendarias.registry.KLArmor.MATERIALS.register(modBus);
+        com.katanaslendarias.registry.KLClothes.init();
+        com.katanaslendarias.registry.KLClothes.MATERIALS.register(modBus);
         com.katanaslendarias.registry.KLSounds.SOUNDS.register(modBus);
         com.katanaslendarias.registry.KLData.COMPONENTS.register(modBus);
+        com.katanaslendarias.skill.SamuraiSkills.ATTACHMENTS.register(modBus);
         com.katanaslendarias.item.WandererForgeRecipe.SERIALIZERS.register(modBus);
         KLItems.ITEMS.register(modBus);
         com.katanaslendarias.registry.KLBlocks.BLOCKS.register(modBus);
         com.katanaslendarias.world.SakuraPlains.enabled = true;
         KLItems.TABS.register(modBus);
         KLEntities.ENTITIES.register(modBus);
+        KLEntities.VILLAGER_TYPES.register(modBus);
         com.katanaslendarias.world.SealedAltarBlock.BLOCKS.register(modBus);
         com.katanaslendarias.world.SealedAltarBlock.BLOCK_ENTITIES.register(modBus);
         com.katanaslendarias.world.ShrineFeature.FEATURES.register(modBus);
         com.katanaslendarias.world.TempleStructure.TYPES.register(modBus);
+        com.katanaslendarias.world.VillageStructure.init();
         com.katanaslendarias.world.TempleStructure.PIECES.register(modBus);
         com.katanaslendarias.world.LandPlacement.TYPES.register(modBus);
         KLParticles.PARTICLES.register(modBus);

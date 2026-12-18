@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "WWW",
+  "W W",
+  "W W"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:brown_wool"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:beni_hakama",
+  "count": 1
+ }
+}

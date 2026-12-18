@@ -1,0 +1,7 @@
+{
+ "type": "katanaslendarias:village",
+ "biomes": "#katanaslendarias:village_lands",
+ "step": "surface_structures",
+ "spawn_overrides": {},
+ "terrain_adaptation": "none"
+}

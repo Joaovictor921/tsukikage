@@ -1,0 +1,22 @@
+{
+ "values": {
+  "katanaslendarias:sakura_plains": {
+   "villager_type": "katanaslendarias:japanese"
+  },
+  "katanaslendarias:eternal_snow": {
+   "villager_type": "katanaslendarias:japanese"
+  },
+  "katanaslendarias:shadow_bamboo": {
+   "villager_type": "katanaslendarias:japanese"
+  },
+  "katanaslendarias:dragon_forest": {
+   "villager_type": "katanaslendarias:japanese"
+  },
+  "katanaslendarias:volcanic_lands": {
+   "villager_type": "katanaslendarias:japanese"
+  },
+  "katanaslendarias:demon_land": {
+   "villager_type": "katanaslendarias:japanese"
+  }
+ }
+}

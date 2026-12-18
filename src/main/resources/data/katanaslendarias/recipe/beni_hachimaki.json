@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "WSW",
+  " D "
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:white_wool"
+  },
+  "S": {
+   "item": "minecraft:red_dye"
+  },
+  "D": {
+   "item": "minecraft:red_dye"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:beni_hachimaki",
+  "count": 1
+ }
+}

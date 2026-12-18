@@ -40,6 +40,15 @@ public final class KLEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<TempleMinion>> SHINOBI = minion("shinobi", TempleMinion.Kind.SHINOBI);
     public static final DeferredHolder<EntityType<?>, EntityType<TempleMinion>> YUMI = minion("yumi", TempleMinion.Kind.YUMI);
 
+    /** the smith of the Japanese villages */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.katanaslendarias.entity.SmithEntity>> SMITH = ENTITIES.register("smith",
+        () -> EntityType.Builder.<com.katanaslendarias.entity.SmithEntity>of(com.katanaslendarias.entity.SmithEntity::new, MobCategory.MISC)
+            .sized(0.6F, 1.95F).clientTrackingRange(10).build("smith"));
+    /** the villagers of the six lands wear kimono */
+    public static final DeferredRegister<net.minecraft.world.entity.npc.VillagerType> VILLAGER_TYPES = DeferredRegister.create(Registries.VILLAGER_TYPE, KatanasLendarias.MODID);
+    public static final DeferredHolder<net.minecraft.world.entity.npc.VillagerType, net.minecraft.world.entity.npc.VillagerType> JAPANESE = VILLAGER_TYPES.register("japanese",
+        () -> new net.minecraft.world.entity.npc.VillagerType("japanese"));
+
     private static DeferredHolder<EntityType<?>, EntityType<TempleBoss>> boss(BossKind k, float w, float h) {
         return ENTITIES.register(k.id, () -> EntityType.Builder.<TempleBoss>of((t, l) -> new TempleBoss(t, l, k), MobCategory.MONSTER)
             .sized(w, h).clientTrackingRange(16).fireImmune().build(k.id));
@@ -87,6 +96,7 @@ public final class KLEntities {
             event.put(ASHIGARU.get(), TempleMinion.attributes(TempleMinion.Kind.ASHIGARU).build());
             event.put(SHINOBI.get(), TempleMinion.attributes(TempleMinion.Kind.SHINOBI).build());
             event.put(YUMI.get(), TempleMinion.attributes(TempleMinion.Kind.YUMI).build());
+            event.put(SMITH.get(), com.katanaslendarias.entity.SmithEntity.attributes().build());
         }
     }
 

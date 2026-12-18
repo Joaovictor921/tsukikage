@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "WWW",
+  "W W",
+  "W W"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:red_wool"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:shiro_hakama",
+  "count": 1
+ }
+}

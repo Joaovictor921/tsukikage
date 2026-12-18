@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "S S",
+  "H H"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:string"
+  },
+  "H": {
+   "item": "minecraft:wheat"
+  }
+ },
+ "result": {
+  "id": "katanaslendarias:shiro_zori",
+  "count": 1
+ }
+}
