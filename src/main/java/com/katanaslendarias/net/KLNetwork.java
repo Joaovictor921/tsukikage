@@ -1,5 +1,6 @@
 package com.katanaslendarias.net;
 
+import com.katanaslendarias.combat.Juggle;
 import com.katanaslendarias.item.Theme;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -13,6 +14,8 @@ public final class KLNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(LessonPayload.TYPE, LessonPayload.CODEC,
+            (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.client.LessonHud.receive(payload.step())));
         registrar.playToClient(FxPayload.TYPE, FxPayload.CODEC,
             (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.client.fx.FxClient.spawn(payload)));
         registrar.playToClient(UltPayloads.Sync.TYPE, UltPayloads.Sync.CODEC,
@@ -34,8 +37,18 @@ public final class KLNetwork {
         registrar.playToServer(PowerPayloads.Request.TYPE, PowerPayloads.Request.CODEC,
             (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    if (payload.slot() >= 11 && payload.slot() <= 18) {
+                        com.katanaslendarias.combat.Training.input(sp, payload.slot());
+                        return;
+                    }
                     // every power key: the skill tree may shorten the cooldown it starts
                     com.katanaslendarias.skill.SamuraiSkills.around(sp, () -> request(sp, payload.slot()));
+                    if (payload.slot() == 0 || payload.slot() == Juggle.BREAKAWAY_SLOT) {
+                        long left = sp.getPersistentData().getLong("katanaslendarias_escape_cd") - sp.level().getGameTime();
+                        if (left > 0 && left <= 300) {
+                            PacketDistributor.sendToPlayer(sp, new PowerPayloads.Cooldown(10, (int) left, 300));
+                        }
+                    }
                 }
             }));
         registrar.playToClient(JugglePayload.TYPE, JugglePayload.CODEC,
@@ -71,8 +84,12 @@ public final class KLNetwork {
 
     /** a power key from the client: dash, katana powers, armour powers */
     private static void request(net.minecraft.server.level.ServerPlayer sp, int slot) {
-        if (slot != 0 && com.katanaslendarias.combat.Juggle.trapped(sp)) {
-            // caught in a combo: only the escape (dash key) works
+        if (slot == Juggle.BREAKAWAY_SLOT) {
+            Juggle.breakaway(sp);
+            return;
+        }
+        if (slot != 0 && Juggle.trapped(sp)) {
+            // While caught, allow only the dedicated escape or the katana escape.
             return;
         }
         if (com.katanaslendarias.combat.WandererArts.holding(sp) && (slot == 1 || slot == 2 || slot == 7)) {

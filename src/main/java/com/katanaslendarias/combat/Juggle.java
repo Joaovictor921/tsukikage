@@ -45,11 +45,14 @@ import yesman.epicfight.api.event.EpicFightEventHooks;
  * reels with a different reaction for each blow, hangs in the air while the blows keep coming,
  * is slammed to the ground and cannot strike back. Players are caught too, by the temple bosses
  * and their servants, and break free with the escape of their katana (the dash key), which works
- * like the katana's own power and comes back after two minutes. Bosses and guardians escape the same way.
+ * like the katana's own power. The dedicated breakaway key works without a weapon, too.
  */
 @EventBusSubscriber(modid = KatanasLendarias.MODID)
 public final class Juggle {
-    public static final int ESCAPE_COOLDOWN = 2400;
+    public static final int ESCAPE_COOLDOWN = 2400; // bosses
+    public static final int BREAKAWAY_SLOT = 10;
+    private static final int PLAYER_ESCAPE = 300;
+    private static final String EVADING = "katanaslendarias_evading";
     static final String ESCAPE = "katanaslendarias_escape_cd";
     static final String IMMUNE = "katanaslendarias_juggle_immune";
     static final String IFRAME = "katanaslendarias_iframe";
@@ -147,7 +150,7 @@ public final class Juggle {
         if (t == null || t.e != e) {
             t = new Trap(e);
             t.start = now;
-            t.maxEnd = now + longest(e);
+            t.maxEnd = now + (e instanceof Player && temple(by) ? 16 : longest(e));
             if (e instanceof Mob m) {
                 t.sim = true;
                 t.vel = e.getDeltaMovement();
@@ -163,6 +166,10 @@ public final class Juggle {
                 KatanasLendarias.LOGGER.info("KLTEST juggle caught {} by {}", e.getName().getString(), by == null ? "-" : by.getName().getString());
             }
             if (e instanceof ServerPlayer sp) {
+                if (temple(by) && escapeLeft(sp) <= 0) {
+                    sp.displayClientMessage(Component.translatable("katanaslendarias.msg.breakaway_hint",
+                        Component.keybind("key.katanaslendarias.breakaway")).withStyle(net.minecraft.ChatFormatting.AQUA), true);
+                }
                 Deque<Long> d = CAUGHT.computeIfAbsent(sp.getUUID(), k -> new ArrayDeque<>());
                 d.addLast(now);
                 while (!d.isEmpty() && now - d.peekFirst() > 100) {
@@ -308,7 +315,7 @@ public final class Juggle {
         }
         if (e instanceof ServerPlayer && temple) {
             // the bosses' blows stagger players
-            Trap n = catchIt(e, by, by instanceof TempleBoss ? 14 : 9);
+            Trap n = catchIt(e, by, by instanceof TempleBoss ? 10 : 7);
             if (n != null) {
                 n.lastHit = now;
                 n.hits++;
@@ -406,7 +413,8 @@ public final class Juggle {
                     e.hurtMarked = true;
                 }
             }
-            boolean done = now >= t.maxEnd || (now >= t.until && (e.onGround() || now - t.lastHit > 30) && now >= t.downUntil);
+            boolean done = (e instanceof Player && temple(t.by) && now >= t.until && now >= t.downUntil)
+                || now >= t.maxEnd || (now >= t.until && (e.onGround() || now - t.lastHit > 30) && now >= t.downUntil);
             if (done) {
                 release(t, e instanceof TempleBoss && now >= t.maxEnd);
             }
@@ -421,6 +429,9 @@ public final class Juggle {
         }
         if (t.held) {
             hold(e, false);
+        }
+        if (e instanceof ServerPlayer && temple(t.by) && e.isAlive()) {
+            protect(e, IMMUNE, now(e) + 28);
         }
         if (worn) {
             // a boss juggled to the end shakes it off for a while
@@ -438,17 +449,111 @@ public final class Juggle {
         if (!trapped(p)) {
             return false;
         }
-        long left = p.getPersistentData().getLong(ESCAPE) - now(p);
+        if (waiting(p)) {
+            return true;
+        }
+        elementalEscape(p);
+        return true;
+    }
+
+    private static boolean temple(LivingEntity e) {
+        return e instanceof TempleBoss || e instanceof TempleMinion;
+    }
+
+    public static boolean evading(LivingEntity e) {
+        return e instanceof Player && e.getPersistentData().getLong(EVADING) > now(e);
+    }
+
+    private static void protect(LivingEntity e, String key, long until) {
+        e.getPersistentData().putLong(key, Math.max(until, e.getPersistentData().getLong(key)));
+    }
+
+    private static long escapeLeft(ServerPlayer p) {
+        // Cap any remaining two-minute timer from a previous version once on migration.
+        long time = now(p);
+        long left = p.getPersistentData().getLong(ESCAPE) - time;
+        if (left > PLAYER_ESCAPE) {
+            left = PLAYER_ESCAPE;
+            p.getPersistentData().putLong(ESCAPE, time + left);
+        }
+        return left;
+    }
+
+    private static boolean waiting(ServerPlayer p) {
+        long left = escapeLeft(p);
         if (left > 0) {
             p.displayClientMessage(Component.translatableWithFallback("katanaslendarias.msg.escape_wait", "Fuga em %s s", (left + 19) / 20)
                 .withStyle(net.minecraft.ChatFormatting.GRAY), true);
             return true;
         }
+        return false;
+    }
+
+    private static void elementalEscape(ServerPlayer p) {
         Theme t = p.getMainHandItem().getItem() instanceof KatanaItem k ? k.theme() : Theme.HAGANE;
         Trap trap = TRAPS.get(p.getId());
         escape(p, t, trap == null ? null : trap.by);
         p.displayClientMessage(Component.translatableWithFallback("katanaslendarias.msg.escape", "Fuga!").withStyle(net.minecraft.ChatFormatting.GOLD), true);
-        return true;
+    }
+
+    private static void playerProtection(ServerPlayer p, long time) {
+        p.getPersistentData().putLong(ESCAPE, time + PLAYER_ESCAPE);
+        protect(p, IFRAME, time + 20);
+        protect(p, EVADING, time + 20);
+        protect(p, IMMUNE, time + 60);
+        p.fallDistance = 0;
+    }
+
+    /** An unarmed escape. Also usable before the first cut if a temple enemy is close. */
+    public static void breakaway(ServerPlayer p) {
+        if (!p.isAlive() || p.isSpectator() || p.isPassenger() || p.isSleeping() || waiting(p)) {
+            return;
+        }
+        Trap trap = TRAPS.get(p.getId());
+        if (trap != null && trap.e != p) {
+            trap = null;
+        }
+        LivingEntity foe = trap == null ? null : trap.by;
+        if (foe == null || !foe.isAlive() || foe.level() != p.level()) {
+            foe = null;
+            for (LivingEntity other : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(10),
+                    e -> temple(e) && !Training.partner(e) && e.isAlive() && p.distanceToSqr(e) <= 100 && p.hasLineOfSight(e))) {
+                if (foe == null || p.distanceToSqr(other) < p.distanceToSqr(foe)) {
+                    foe = other;
+                }
+            }
+        }
+        if (foe == null && trap == null) {
+            p.displayClientMessage(Component.translatable("katanaslendarias.msg.breakaway_range"), true);
+            return;
+        }
+        if (trap != null) {
+            release(trap, false);
+        }
+        playerProtection(p, now(p));
+        Vec3 start = p.position();
+        Vec3 dir = foe == null ? Vec3.ZERO : start.subtract(foe.position()).multiply(1, 0, 1).normalize();
+        if (dir.lengthSqr() < 0.01) {
+            dir = Vec3.directionFromRotation(0, p.getYRot()).scale(-1);
+        }
+        // Slide against walls using ordinary collision. Never teleport through a block.
+        if (!p.level().noCollision(p, p.getBoundingBox().expandTowards(dir.scale(1.5)))) {
+            Vec3 side = new Vec3(-dir.z, 0, dir.x);
+            if (!p.level().noCollision(p, p.getBoundingBox().expandTowards(side.scale(1.5)))) {
+                side = side.scale(-1);
+            }
+            dir = side;
+        }
+        Vec3 destination = start.add(dir.scale(3));
+        push(p, dir.scale(1.22).add(0, 0.36, 0));
+        p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false));
+        Theme hue = p.getMainHandItem().getItem() instanceof KatanaItem katana ? katana.theme() : Theme.HAGANE;
+        ServerLevel level = p.serverLevel();
+        KLNetwork.fx(level, FxPayload.GHOST, start.add(0, 1, 0), dir, p.getId(), -1, hue, 12);
+        KLNetwork.fx(level, FxPayload.RING, start.add(0, 0.12, 0), new Vec3(0, 1, 0), 3, 0, hue, 9);
+        KLNetwork.fx(level, FxPayload.STREAK, start.add(0, 1, 0), destination.add(0, 1.2, 0), 0.15F, 0, hue, 8);
+        level.playSound(null, start.x, start.y, start.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.75F, 1.6F);
+        p.displayClientMessage(Component.translatable("katanaslendarias.msg.breakaway").withStyle(net.minecraft.ChatFormatting.GOLD), true);
     }
 
     private enum Kind { BLINK, BURST, BIND, LEAP }
@@ -471,14 +576,18 @@ public final class Juggle {
         if (e instanceof TempleBoss && e.getPersistentData().getLong(ESCAPE) > now) {
             return;
         }
-        e.getPersistentData().putLong(ESCAPE, now + ESCAPE_COOLDOWN);
+        if (e instanceof ServerPlayer sp) {
+            playerProtection(sp, now);
+        } else {
+            e.getPersistentData().putLong(ESCAPE, now + ESCAPE_COOLDOWN);
+        }
         Trap trap = TRAPS.get(e.getId());
         if (trap != null && trap.e == e) {
             release(trap, false);
         }
         boolean boss = e instanceof TempleBoss b && b.kind.boss;
-        e.getPersistentData().putLong(IFRAME, now + (boss ? 24 : 18));
-        e.getPersistentData().putLong(IMMUNE, now + 40);
+        protect(e, IFRAME, now + (boss ? 24 : 18));
+        protect(e, IMMUNE, now + 40);
         Vec3 from0 = e.position();
         Vec3 away = from == null ? e.getLookAngle().multiply(-1, 0, -1) : e.position().subtract(from.position()).multiply(1, 0, 1);
         away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize();

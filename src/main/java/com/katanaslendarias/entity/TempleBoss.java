@@ -2,6 +2,7 @@ package com.katanaslendarias.entity;
 
 import static com.katanaslendarias.net.FxPayload.*;
 
+import com.katanaslendarias.combat.Juggle;
 import com.katanaslendarias.combat.KLEffects;
 import com.katanaslendarias.combat.KLTerrain;
 import com.katanaslendarias.entity.BossKind.Move;
@@ -71,6 +72,17 @@ public class TempleBoss extends Monster {
     public final BossKind kind;
     private final ServerBossEvent bar;
     private int phase = 1, busy, intro;
+    public int tsukiAction, tsukiTick;
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event >= -118 && event <= -98) {
+            this.tsukiAction = event + 120;
+            this.tsukiTick = this.tickCount;
+        } else {
+            super.handleEntityEvent(event);
+        }
+    }
     private boolean invulnerableWhileBusy, fromSeal;
     private final Map<Move, Float> ready = new EnumMap<>(Move.class);
     private final List<Runnable> queue = new ArrayList<>();
@@ -102,7 +114,13 @@ public class TempleBoss extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
+        // Keep vanilla pursuit, but let the move scheduler own every attack and recovery.
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true) {
+            @Override
+            protected void checkAndPerformAttack(LivingEntity target) {
+                // COMBO is the close-range attack in every phase.
+            }
+        });
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 24));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -146,18 +164,25 @@ public class TempleBoss extends Monster {
     }
 
     private void sound(Vec3 at, SoundEvent s, float v, float p) {
-        this.level().playSound(null, at.x, at.y, at.z, s, SoundSource.HOSTILE, v, p);
+        this.level().playSound(null, at.x, at.y, at.z, BattleCue.voice(this, s), SoundSource.HOSTILE, v, p);
     }
 
     /** who they fight: players who can be hurt, their pets and golems */
     private List<LivingEntity> foes(Vec3 c, double r) {
-        return this.level().getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r), e -> e != this && e.isAlive() && e.position().distanceToSqr(c) <= r * r
+        return this.level().getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r), e -> e != this && e.isAlive() && !Juggle.evading(e) && e.position().distanceToSqr(c) <= r * r
             && (e instanceof Player p ? !p.isCreative() && !p.isSpectator() : e instanceof IronGolem || e instanceof OwnableEntity o && o.getOwnerUUID() != null));
     }
 
+    private double strikePower() {
+        return this.getAttributeValue(Attributes.ATTACK_DAMAGE) * BossPace.DAMAGE;
+    }
+
     private void hit(LivingEntity e, double mult) {
+        if (Juggle.evading(e)) {
+            return;
+        }
         e.invulnerableTime = 0;
-        e.hurt(this.damageSources().mobAttack(this), (float) (this.getAttributeValue(Attributes.ATTACK_DAMAGE) * mult));
+        e.hurt(this.damageSources().mobAttack(this), (float) (strikePower() * mult));
     }
 
     /** a wide move hits each foe once per window, however many of its pieces touch them */
@@ -171,6 +196,9 @@ public class TempleBoss extends Monster {
     }
 
     private void push(LivingEntity e, Vec3 v) {
+        if (Juggle.evading(e)) {
+            return;
+        }
         e.setDeltaMovement(v);
         e.hurtMarked = true;
         // whoever a boss throws does not die of the landing
@@ -197,6 +225,9 @@ public class TempleBoss extends Monster {
 
     /** cold slows and freezes, fire burns, shadow blinds, storm throws off balance */
     private void afflict(LivingEntity e, int ticks) {
+        if (Juggle.evading(e)) {
+            return;
+        }
         switch (this.kind.touch()) {
             case COLD -> chill(e, ticks);
             case FIRE -> e.igniteForSeconds(Math.max(2, ticks / 20));
@@ -230,6 +261,9 @@ public class TempleBoss extends Monster {
     }
 
     private void chill(LivingEntity e, int ticks) {
+        if (Juggle.evading(e)) {
+            return;
+        }
         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 2));
         e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze() + 60, e.getTicksFrozen() + ticks));
     }
@@ -301,6 +335,7 @@ public class TempleBoss extends Monster {
 
     @Override
     protected void customServerAiStep() {
+        BattleCue.intro(this, this.intro);
         super.customServerAiStep();
         this.bar.setProgress(this.getHealth() / this.getMaxHealth());
         for (int i = 0; i < this.delays.size(); i++) {
@@ -323,12 +358,12 @@ public class TempleBoss extends Monster {
             return;
         }
         float hp = this.getHealth() / this.getMaxHealth();
-        if (this.phase <= this.kind.phases.length && hp < this.kind.phases[this.phase - 1]) {
+        if (this.busy == 0 && this.phase <= this.kind.phases.length && hp < this.kind.phases[this.phase - 1]) {
             changePhase();
             return;
         }
-        // the moves' timers run even while a move is under way
-        float speed = 1 + (this.phase - 1) * 0.3F;
+        // Readiness may advance during recovery, but cannot bypass the busy timer.
+        float speed = 1 + (this.phase - 1) * 0.15F;
         Move[] pool = this.kind.moves[Math.min(this.phase, this.kind.moves.length) - 1];
         for (Move m : pool) {
             this.ready.put(m, this.ready.get(m) - speed);
@@ -385,24 +420,25 @@ public class TempleBoss extends Monster {
 
     // ------------------------------------------------------------------ moves
 
-    /** a chain of cuts, each a step forward: three in the first phase, more in each phase after, the last one heavier */
+    /** Recovery starts on the final cut and is independent of phase cooldown acceleration. */
     private void combo(LivingEntity t) {
-        int n = Math.min(6, 2 + this.phase + (this.kind.boss ? 1 : 0));
-        take(n * 7 + 8, false);
+        int n = BossPace.cuts(this.kind.boss, this.phase);
+        BattleCue.start(this, 16 + n, this.phase);
+        take(BossPace.recovery(n), false);
         if (!net.neoforged.fml.loading.FMLEnvironment.production) {
             com.katanaslendarias.KatanasLendarias.LOGGER.info("KLTEST combo {} phase {} cuts {}", this.kind, this.phase, n);
         }
         for (int i = 0; i < n; i++) {
             final int k = i;
             final boolean last = i == n - 1;
-            later(3 + i * 7, () -> {
-                if (!t.isAlive()) {
+            later(BossPace.cutAt(i), () -> {
+                if (!t.isAlive() || Juggle.evading(t)) {
                     return;
                 }
                 this.lookAt(t, 360, 360);
                 Vec3 f = t.position().subtract(this.position()).multiply(1, 0, 1).normalize();
                 if (this.distanceTo(t) > 2.5) {
-                    this.setDeltaMovement(f.x * 0.55, this.getDeltaMovement().y, f.z * 0.55);
+                    this.setDeltaMovement(f.x * 0.37, this.getDeltaMovement().y, f.z * 0.37);
                     this.hurtMarked = true;
                 }
                 this.swing(k % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
@@ -412,8 +448,8 @@ public class TempleBoss extends Monster {
                 for (LivingEntity e : foes(at, 2.6 + this.kind.scale * 0.4)) {
                     hit(e, last ? 1.0 : 0.5);
                     if (last) {
-                        push(e, f.scale(1.1).add(0, 0.35, 0));
-                        afflict(e, 40);
+                        push(e, f.scale(0.82).add(0, 0.24, 0));
+                        afflict(e, 16);
                         fx(CUT_X, e.position().add(0, 1, 0), f, 1.8F, 0, th(), 9);
                     }
                 }
@@ -423,7 +459,8 @@ public class TempleBoss extends Monster {
 
     /** a flash step through the target, the cut arrives after the light */
     private void iaiDash(LivingEntity t) {
-        take(18, false);
+        BattleCue.start(this, 2, this.phase);
+        take(35, false); // impact on tick 15, followed by a one-second opening
         this.lookAt(t, 360, 360);
         if (this.distanceTo(t) < 6) {
             // too close for a draw: one step back out of reach, then the cut
@@ -438,8 +475,6 @@ public class TempleBoss extends Monster {
         Vec3 from = this.position();
         this.sound(from, KLSounds.DRAW.get(), 3.0F, 0.7F);
         fx(AURA, from, UP, 1.6F, 0, th(), 12);
-        // after the draw the combo follows at once
-        this.ready.put(Move.COMBO, 0F);
         later(10, () -> {
             Vec3 to0 = t.position(), dir = to0.subtract(from).multiply(1, 0, 1).normalize(), to = to0.add(dir.scale(4));
             if (!this.level().noCollision(this, this.getBoundingBox().move(to.subtract(this.position())))) {
@@ -466,6 +501,7 @@ public class TempleBoss extends Monster {
 
     /** crescents that fly along the ground */
     private void crescents(LivingEntity t, int n) {
+        BattleCue.start(this, 3, this.phase);
         take(22, false);
         this.lookAt(t, 360, 360);
         this.swing(InteractionHand.MAIN_HAND);
@@ -494,6 +530,7 @@ public class TempleBoss extends Monster {
 
     /** up, over the target, and down like a meteor */
     private void leap(LivingEntity t) {
+        BattleCue.start(this, 4, this.phase);
         take(30, false);
         this.sound(this.position(), KLSounds.ONI.get(), 2.5F, 0.9F);
         later(6, () -> {
@@ -524,6 +561,7 @@ public class TempleBoss extends Monster {
 
     /** their blades (or icicles) fall where their enemies stand */
     private void bladeRain() {
+        BattleCue.start(this, 5, this.phase);
         take(26, false);
         this.swing(InteractionHand.MAIN_HAND);
         this.sound(this.position(), KLSounds.GATE.get(), 3.0F, 0.7F);
@@ -539,7 +577,7 @@ public class TempleBoss extends Monster {
                     Vec3 at = e.position().add((this.random.nextDouble() - 0.5) * 3, 0, (this.random.nextDouble() - 0.5) * 3);
                     Vec3 from = sky.add((this.random.nextDouble() - 0.5) * 5, 0, (this.random.nextDouble() - 0.5) * 5);
                     this.level().addFreshEntity(FallingBladeEntity.create(this.level(), this, th(), from, at.subtract(from).normalize().scale(1.6), 1.4F,
-                        (float) (this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.45), 1.8F));
+                        (float) (strikePower() * 0.45), 1.8F));
                     if (k % 3 == 0) {
                         this.sound(from, this.kind == BossKind.YUKIHIME ? KLSounds.ICE.get() : KLSounds.SWORD_RAIN.get(), 2.0F, 1.0F);
                     }
@@ -550,6 +588,7 @@ public class TempleBoss extends Monster {
 
     /** a giant of shadow rises behind them and cuts the whole field in front */
     private void specterCut(LivingEntity t) {
+        BattleCue.start(this, 6, this.phase);
         take(34, false);
         this.lookAt(t, 360, 360);
         Vec3 f = t.position().subtract(this.position()).multiply(1, 0, 1).normalize();
@@ -575,6 +614,7 @@ public class TempleBoss extends Monster {
 
     /** a ring of frost bursts from where she stands */
     private void nova() {
+        BattleCue.start(this, 7, this.phase);
         take(24, false);
         Vec3 c = this.position();
         fx(AURA, c, UP, 1.8F, 0, th(), 16);
@@ -595,6 +635,7 @@ public class TempleBoss extends Monster {
 
     /** the storm comes down on the whole temple: cold that cuts, and ice falling */
     private void blizzard() {
+        BattleCue.start(this, 8, this.phase);
         take(30, false);
         Vec3 c = this.position();
         fx(TINT, c, UP, 0.35F, 0, mood(), 130);
@@ -608,7 +649,7 @@ public class TempleBoss extends Monster {
                     if (this.random.nextFloat() < 0.35F) {
                         Vec3 from = e.position().add(this.random.nextGaussian() * 2, 12, this.random.nextGaussian() * 2);
                         this.level().addFreshEntity(FallingBladeEntity.create(this.level(), this, th(), from, e.position().subtract(from).normalize().scale(1.5), 1.1F,
-                            (float) (this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.35), 1.4F));
+                            (float) (strikePower() * 0.35), 1.4F));
                     }
                 }
             });
@@ -617,6 +658,7 @@ public class TempleBoss extends Monster {
 
     /** fox fire: pale flames that find each foe and burst */
     private void foxfire() {
+        BattleCue.start(this, 9, this.phase);
         take(20, false);
         this.swing(InteractionHand.MAIN_HAND);
         Vec3 o = this.position().add(0, this.getBbHeight() * 0.8, 0);
@@ -646,6 +688,7 @@ public class TempleBoss extends Monster {
 
     /** two shadows of her step out of the mist and fight beside her */
     private void clones() {
+        BattleCue.start(this, 10, this.phase);
         take(26, true);
         Vec3 c = this.position();
         fx(MIST, c, UP, 6.0F, 2.0F, th(), 40);
@@ -669,6 +712,7 @@ public class TempleBoss extends Monster {
 
     /** a roar that throws everyone back and takes the strength from their arms */
     private void roar() {
+        BattleCue.start(this, 11, this.phase);
         take(28, false);
         Vec3 c = this.position();
         this.sound(c, KLSounds.ONI.get(), 4.0F, this.kind == BossKind.SHUTEN ? 0.5F : 0.75F);
@@ -684,6 +728,7 @@ public class TempleBoss extends Monster {
 
     /** the gates open and the temple's servants answer */
     private void summon(int n) {
+        BattleCue.start(this, 12, this.phase);
         take(30, true);
         Vec3 c = this.position();
         if (this.level().getEntitiesOfClass(TempleMinion.class, this.getBoundingBox().inflate(24)).size() >= 8) {
@@ -712,6 +757,7 @@ public class TempleBoss extends Monster {
 
     /** a seal glows under each foe; a moment later a pillar of the abyss rises from it */
     private void pillars() {
+        BattleCue.start(this, 13, this.phase);
         take(24, false);
         this.swing(InteractionHand.MAIN_HAND);
         this.sound(this.position(), KLSounds.DREAD.get(), 3.0F, 0.9F);
@@ -734,6 +780,7 @@ public class TempleBoss extends Monster {
      * Shuten: the eclipse, a black sun and pillars of the abyss on every side.
      */
     private void finale() {
+        BattleCue.start(this, 14, this.phase);
         take(80, true);
         Vec3 c = this.position();
         Theme t = th();
@@ -776,6 +823,7 @@ public class TempleBoss extends Monster {
     }
 
     private void changePhase() {
+        BattleCue.start(this, 15, this.phase);
         this.phase++;
         take(50, true);
         Vec3 c = this.position();

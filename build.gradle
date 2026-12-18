@@ -214,3 +214,13 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// Classpath for tools/release221.py. Do not add the old release to the normal game runtime.
+tasks.register('releaseClasspath') {
+    def cp = files('libs/tsukikage-2.2.0.jar') + sourceSets.main.compileClasspath
+    def target = layout.buildDirectory.file('release-classpath.txt')
+    dependsOn cp
+    inputs.files(cp)
+    outputs.file(target)
+    doLast { target.get().asFile.setText(cp.asPath, 'UTF-8') }
+}

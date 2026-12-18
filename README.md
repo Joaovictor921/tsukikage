@@ -2,7 +2,7 @@
 
 ![Tsukikage](docs/banner.png)
 
-Addon para **Epic Fight** (NeoForge **1.21.1**) com 28 katanas lendárias em 3D e doze armaduras samurai, combos com animações no estilo do sistema de postura do Vanguard, efeitos visuais próprios (sem partículas vanilla) e uma **ultimate** cinematográfica para cada katana.
+Addon para **Epic Fight** (NeoForge **1.21.1**) com 32 katanas lendárias em 3D e 16 armaduras samurai, combos com animações no estilo do sistema de postura do Vanguard, efeitos visuais próprios (sem partículas vanilla) e uma **ultimate** cinematográfica para cada katana.
 
 | Katana | Habilidade inata | Ultimate (tecla **V**) |
 |---|---|---|
@@ -15,6 +15,10 @@ Addon para **Epic Fight** (NeoForge **1.21.1**) com 28 katanas lendárias em 3D 
 | Tecla | Ação |
 |---|---|
 | X | Dash |
+| G | Fuga de emergência |
+| F6 | Pular ou repetir o treino |
+| M | Terceiro poder da Tenma |
+| Z, H, J, I, K | Poderes do conjunto de armadura |
 | B | Poder 1 |
 | N | Poder 2 |
 | V | Ultimate: com a barra cheia você sobe no ar e tem 8s para escolher o alvo; clique esquerdo (ou V) solta. Sem dano de queda depois. |
@@ -22,7 +26,7 @@ Addon para **Epic Fight** (NeoForge **1.21.1**) com 28 katanas lendárias em 3D 
 Os botões aparecem no canto inferior esquerdo (estilo Vanguard), com recarga e tecla. Funciona junto com o mod Vanguard.
 
 ## Requisitos
-- Minecraft 1.21.1 + NeoForge 21.1.x
+- Minecraft 1.21.1 + NeoForge 21.1.268 ou superior da série 21.1
 - Epic Fight 21.17+ (NeoForge 1.21.1)
 
 ## Como usar
@@ -31,6 +35,10 @@ Os botões aparecem no canto inferior esquerdo (estilo Vanguard), com recarga e 
 
 ## Compilar
 Coloque em `libs/` os jars `epicfight.jar` (Epic Fight 21.17.3.1) e `godwand.jar` (God Wand 1.8.4, só para compilar a integração opcional) e rode `./gradlew build`. Opcionalmente `libs/vanguard.jar` para testar junto com o Vanguard.
+
+### Distribuição 2.2.1
+
+Para preservar os efeitos e sons que só existem no binário, baixe também [o JAR oficial da 2.2.0](https://github.com/Joaovictor921/tsukikage/releases/download/v2.2.0/tsukikage-2.2.0.jar) em `libs/tsukikage-2.2.0.jar`. Com JDK 21 e Python 3.9 ou superior, rode `./gradlew releaseClasspath` e depois `python tools/release221.py`. O arquivo de distribuição fica em `build/libs/tsukikage-2.2.1.jar`.
 
 ## Integração opcional com God Wand
 Se o mod **God Wand** (de HyIsNoob) estiver instalado, as ultimates passam a usar as habilidades dele pela API pública (código MIT):
@@ -141,6 +149,15 @@ Sem o God Wand, as três usam versões próprias da ultimate.
 - **Sons mais realistas**: saque, bainha, cortes, passos, tecido, rugidos e asas foram refeitos, e cada som agora toca junto com gravações reais que o Minecraft e o Epic Fight já trazem (nenhum arquivo deles é copiado). Os bipes do Minecraft saíram dos poderes.
 - **Mais força**: o bônus de dano das katanas passou para ★ +9, ★★ +14 e ★★★ +20, e cada peça de armadura corta 7%, 9,5% ou 12,5% de todo golpe.
 - Corrigido: em alguns poderes (Vento, Maré, Lunar) e habilidades inatas (Infernal, Maré, Dragão, Veneno, Lunar) o corte saía invisível ou gigante.
+
+## Novidades da 2.2.1
+
+- **Treino em oito etapas.** Na primeira entrada no mundo, pratique com dois guerreiros. As instruções aparecem na tela durante o jogo, sem pausa nem mensagens no chat. Use **F6** para pular ou repetir.
+- **Combos mais curtos.** Chefes e subchefes fazem de três a quatro cortes e esperam pelo menos dois segundos após o último corte antes de escolher o próximo ataque. Os golpes especiais e as lâminas que caem causam 28% menos dano base. A dificuldade do mundo continua como você escolheu.
+- **Fuga com G.** Escape de um combo ou recue diante de um inimigo do templo a até dez blocos, mesmo sem katana. A fuga dá um segundo de invulnerabilidade e três segundos de proteção contra novos combos. A recarga padrão de 15 segundos é compartilhada com a fuga da katana.
+- **Painel de poderes.** Novos ícones mostram as técnicas disponíveis, as teclas configuradas e o tempo de recarga.
+
+Use **Minecraft 1.21.1**, **NeoForge 21.1.268 ou superior da série 21.1** e **Epic Fight 21.17.0 ou superior para 1.21.1**. O God Wand é opcional. Substitua o JAR antigo pelo novo. Em multiplayer, atualize o servidor e os clientes juntos.
 
 ## Novidades da 2.2.0
 - **Armaduras pesadas**, feitas para aguentar golpes (mais defesa, resistência, proteção própria e não são empurradas): **Tate** ★ (escudo), **Tetsu** ★★ (ferro negro) e **Kongō** ★★★ (diamante).

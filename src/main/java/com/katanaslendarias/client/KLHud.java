@@ -55,8 +55,8 @@ public final class KLHud {
     /** the enemy under the reticle while choosing, or -1 */
     private static int candidate = -1;
     /** cooldowns: 0 dash, 1-2 powers, 3-6 armour, 7-8 the Wanderer's M (or the third power of the four-star katanas) and V, 9 the fifth armour power */
-    private static final long[] END = new long[10];
-    private static final int[] TOTAL = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    private static final long[] END = new long[11];
+    private static final int[] TOTAL = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
     private static final int[] FLASH = {-100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100};
     private static final boolean[] WAS_READY = {true, true, true, true, true, true, true, true, true, true, true, true, true};
 
@@ -86,6 +86,10 @@ public final class KLHud {
         PacketDistributor.sendToServer(new UltPayloads.Request(candidate >= 0 ? candidate : -2));
         aimEnd = 0;
         candidate = -1;
+    }
+
+    static void resetTimers() {
+        java.util.Arrays.fill(END, 0);
     }
 
     public static void cooldown(int slot, int left, int total) {
@@ -118,6 +122,10 @@ public final class KLHud {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.screen != null) {
+            return;
+        }
+        if (LessonHud.active()) {
+            LessonHud.practice();
             return;
         }
         boolean katana = mc.player.getMainHandItem().getItem() instanceof KatanaItem;
@@ -240,7 +248,7 @@ public final class KLHud {
     }
 
     private static ResourceLocation tex(String name) {
-        return KatanasLendarias.id("textures/gui/hud/" + name + ".png");
+        return KatanasLendarias.id("textures/gui/emblems/" + name + ".png");
     }
 
     @SubscribeEvent
@@ -250,39 +258,112 @@ public final class KLHud {
             return;
         }
         GuiGraphics g = event.getGuiGraphics();
-        List<Spec> k = mc.player.getMainHandItem().getItem() instanceof KatanaItem katana ? katana(mc, katana) : List.of();
-        int rows = layout(g, mc, k, 0);
-        armor(g, mc, k.isEmpty() ? 0 : rows);
-        if (!k.isEmpty()) {
+        if (mc.screen != null) {
+            return;
+        }
+        List<Spec> k = mc.player.getMainHandItem().getItem() instanceof KatanaItem katana ? katana(mc, katana) : new java.util.ArrayList<>();
+        boolean sword = !k.isEmpty();
+        if (!sword && LessonHud.active()) {
+            k.add(new Spec(0, "dash", 0, 1, DASH, false, null));
+            k.add(new Spec(1, "storm_a", 0, 1, POWER_A, false, "key.katanaslendarias.power_a"));
+            k.add(new Spec(2, "crimson_a", 0, 1, POWER_B, false, "key.katanaslendarias.power_b"));
+            k.add(new Spec(3, "aurum_ult", 0, 1, ULTIMATE, true, "key.katanaslendarias.ultimate"));
+            k.add(new Spec(12, "guard", 0, 1, LessonHud.guard(), false, "hud.katanaslendarias.guard"));
+        }
+        int escape = (int) Math.max(0, END[10] - mc.level.getGameTime());
+        if (sword || escape > 0 || ArmorSet.worn(mc.player) != null || LessonHud.active()
+                || mc.player.getLastHurtByMob() instanceof com.katanaslendarias.entity.TempleBoss
+                || mc.player.getLastHurtByMob() instanceof com.katanaslendarias.entity.TempleMinion) {
+            k.add(new Spec(13, "escape", escape, TOTAL[10], BreakawayClient.ESCAPE, false, null));
+        }
+        layout(g, mc, k, false);
+        armor(g, mc);
+        if (sword) {
             reticle(g, mc);
         }
+        LessonHud.draw(g, mc);
     }
 
-    /** one button of the HUD */
-    private record Spec(int id, String icon, int left, int total, KeyMapping key, boolean ult, String label) {
-    }
+    private record Spec(int id, String icon, int left, int total, KeyMapping key, boolean ult, String label) {}
 
-    /** how many buttons fit in a row left of the hotbar */
-    private static int perRow(GuiGraphics g) {
-        return Math.max(3, (g.guiWidth() / 2 - 91 - 10) / 27);
-    }
-
-    /** lays the buttons out in rows from the bottom left, starting this many rows up; returns the rows used */
-    private static int layout(GuiGraphics g, Minecraft mc, List<Spec> specs, int firstRow) {
-        int per = perRow(g);
-        for (int i = 0; i < specs.size(); i++) {
-            Spec sp = specs.get(i);
-            int x = 8 + (i % per) * 27, y = g.guiHeight() - 34 - (firstRow + i / per) * 30;
-            slot(g, mc, sp.id, x, y, sp.icon, sp.left, sp.total, sp.key, sp.ult);
-            if (sp.label != null) {
-                g.pose().pushPose();
-                g.pose().translate(x + 12, y - 5, 220);
-                g.pose().scale(0.5F, 0.5F, 1);
-                g.drawCenteredString(mc.font, Component.translatable(sp.label), 0, 0, 0xFFE8E0D0);
-                g.pose().popPose();
-            }
+    private static String powerName(Spec sp) {
+        String name = sp.icon;
+        if (sp.label != null) {
+            return Component.translatable(sp.label).getString();
         }
-        return specs.isEmpty() ? 0 : (specs.size() + per - 1) / per;
+        if (name.startsWith("armor_")) {
+            int idx = name.lastIndexOf('_');
+            return Component.translatable("armor.katanaslendarias." + name.substring(6, idx) + ".power" + name.substring(idx + 1)).getString();
+        }
+        if (name.equals("dash") || name.equals("escape") || name.equals("tech_none")) {
+            return LessonHud.text(name);
+        }
+        if (name.startsWith("tech_")) {
+            return Component.translatable("technique.katanaslendarias." + name.substring(5)).getString();
+        }
+        if (name.endsWith("_ult")) {
+            return Component.translatable("item.katanaslendarias." + name.substring(0, name.length() - 4) + "_katana.ult").getString();
+        }
+        if (name.endsWith("_c")) {
+            return Component.translatable("item.katanaslendarias.tenma_katana.power_c").getString();
+        }
+        return Component.translatable("power.katanaslendarias." + name).getString();
+    }
+
+    private static void layout(GuiGraphics g, Minecraft mc, List<Spec> list, boolean armor) {
+        if (list.isEmpty()) {
+            return;
+        }
+        final int width = 163;
+        int h = 14 + list.size() * 21;
+        int bottom = g.guiHeight() - 7;
+        float scale = Math.min(1F, (g.guiWidth() / 2F - 100) / width);
+        if (scale < .72F) {
+            bottom -= 50;
+            scale = Math.min(.82F, (g.guiWidth() / 2F - 13) / width);
+        }
+        int top = LessonHud.visible() ? 67 : 7;
+        if (bottom - top < h * .56F) {
+            bottom = g.guiHeight() - 28;
+        }
+        scale = Math.max(.46F, Math.min(scale, (bottom - top) / (float) h));
+        int accent = armor ? 0xFF8FDEDC : 0xFFF4C57E;
+        g.pose().pushPose();
+        g.pose().translate(armor ? g.guiWidth() - 6 - width * scale : 6, bottom - h * scale, 208);
+        g.pose().scale(scale, scale, 1);
+        String title = armor ? (ArmorSet.worn(mc.player) == null ? LessonHud.text("title")
+            : Component.translatable("armor.katanaslendarias." + ArmorSet.worn(mc.player).id()).getString())
+            : mc.player.getMainHandItem().getItem() instanceof KatanaItem ? mc.player.getMainHandItem().getHoverName().getString()
+            : LessonHud.text(LessonHud.active() ? "title" : "defense");
+        g.fillGradient(0, 0, width, 13, 0xED0B111D, 0xCD172333);
+        g.fill(0, 0, 3, 13, accent);
+        LessonHud.fit(g, mc, title.toUpperCase(Locale.ROOT), 8, 3, width - 14, accent, .88F);
+        int y = 14;
+        for (Spec sp : list) {
+            boolean ready = sp.left <= 0;
+            int tint = sp.ult ? 0xFFFFA567 : sp.id == 13 ? 0xFF9AE3B8 : accent;
+            boolean held = sp.key.isDown() || LessonHud.highlight(mc, sp.key);
+            g.fillGradient(0, y, width, y + 20, held ? 0xFA73542B : 0xD31A2637, held ? 0xEF382619 : 0xCB080E18);
+            g.fill(0, y, 2, y + 20, ready ? tint : 0xFF455467);
+            g.blit(tex(sp.icon), 4, y + 1, 0, 0, 18, 18, 18, 18);
+            if (!ready) {
+                g.fill(4, y + 1, 22, y + 19, 0x80050D15);
+            }
+            int labelWidth = 106;
+            if (!ready) {
+                String time = sp.ult && sp.total == 100 ? (100 - sp.left) + "%" : (sp.left + 19) / 20 + "s";
+                int w = Math.round(mc.font.width(time) * .85F);
+                LessonHud.fit(g, mc, time, 131 - w, y + 6, w + 1, tint, .85F);
+                labelWidth -= w + 4;
+            }
+            LessonHud.fit(g, mc, powerName(sp), 25, y + 6, labelWidth, ready ? 0xFFF5F3E9 : 0xFFB5C0CE, .95F);
+            g.fill(25, y + 17, 131, y + 18, 0xFF384154);
+            int progress = Mth.clamp(Math.round(106F * (1 - sp.left / (float) Math.max(1, sp.total))), 0, 106);
+            g.fill(25, y + 17, 25 + progress, y + 18, ready ? (tint & 0xFFFFFF) | 0x90000000 : tint);
+            LessonHud.cap(g, mc, sp.key, 136, y + 3, 23, 15, tint);
+            y += 21;
+        }
+        g.pose().popPose();
     }
 
     private static List<Spec> katana(Minecraft mc, KatanaItem katana) {
@@ -332,9 +413,13 @@ public final class KLHud {
     }
 
     /** powers of the full armour set, above the katana's rows, and the time left in the air */
-    private static void armor(GuiGraphics g, Minecraft mc, int firstRow) {
+    private static void armor(GuiGraphics g, Minecraft mc) {
         ArmorSet set = ArmorSet.worn(mc.player);
         if (set == null) {
+            if (LessonHud.active()) {
+                layout(g, mc, List.of(new Spec(4, "armor_kongo_0", 0, 1, ARMOR[0], false,
+                    "key.katanaslendarias.armor_a")), true);
+            }
             return;
         }
         long now = mc.level.getGameTime();
@@ -343,7 +428,7 @@ public final class KLHud {
             int c = i < 4 ? 3 + i : 9;
             l.add(new Spec(i < 4 ? 4 + i : 11, "armor_" + set.id() + "_" + i, (int) Math.max(0, END[c] - now), Math.max(TOTAL[c], 1), ARMOR[i], false, null));
         }
-        layout(g, mc, l, firstRow);
+        layout(g, mc, l, true);
         float air = SamuraiClient.flightLeft(mc.player, mc.getTimer().getGameTimeDeltaPartialTick(false));
         if (air > 0) {
             int w = 82, cx = g.guiWidth() / 2 - w / 2, cy = g.guiHeight() - 62;
@@ -352,72 +437,5 @@ public final class KLHud {
             g.fill(cx - 1, cy - 1, cx + w + 1, cy + 4, 0xA0000000);
             g.fill(cx, cy, cx + Math.round(w * air), cy + 3, air < 0.2F && now % 6 < 3 ? 0xFFFFFFFF : col);
         }
-    }
-
-    private static void slot(GuiGraphics g, Minecraft mc, int id, int x, int y, String icon, int left, int total, KeyMapping key, boolean ult) {
-        int ticks = mc.player.tickCount;
-        boolean ready = left <= 0;
-        if (ready && !WAS_READY[id]) {
-            FLASH[id] = ticks;
-        }
-        WAS_READY[id] = ready;
-        boolean flash = ticks - FLASH[id] < 12 && (ticks - FLASH[id]) / 3 % 2 == 0;
-        String frame = !ready ? "frame_idle" : (ult ? "frame_ult" : "frame_ready");
-        if (flash) {
-            frame = "frame_flash";
-        }
-        g.blit(tex(frame), x, y, 0, 0, 24, 24, 24, 24);
-        g.blit(tex(icon), x + 4, y + 4, 0, 0, 16, 16, 16, 16);
-        if (!ready && total > 0) {
-            float frac = Mth.clamp((float) left / total, 0.0F, 1.0F);
-            for (int cy = 0; cy < 8; cy++) {
-                for (int cx = 0; cx < 8; cx++) {
-                    float dx = cx - 3.5F, dy = cy - 3.5F;
-                    if (dx * dx + dy * dy <= 17.5F) {
-                        float ang = (float) Math.atan2(dx, -dy);
-                        if (ang < 0) {
-                            ang += (float) (Math.PI * 2);
-                        }
-                        if (ang / (float) (Math.PI * 2) < frac) {
-                            g.fill(x + 4 + cx * 2, y + 4 + cy * 2, x + 6 + cx * 2, y + 6 + cy * 2, 0xB4000000);
-                        }
-                    }
-                }
-            }
-            String t = ult ? (100 - left) + "%" : String.valueOf((left + 19) / 20);
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 200);
-            g.drawCenteredString(mc.font, t, x + 12, y + 8, 0xFFFFFFFF);
-            g.pose().popPose();
-        }
-        keycap(g, mc, x + 24, y + 25, key);
-    }
-
-    private static void keycap(GuiGraphics g, Minecraft mc, int right, int bottom, KeyMapping k) {
-        String label = k.isUnbound() ? "-" : k.getTranslatedKeyMessage().getString();
-        if (!k.isUnbound() && k.getKey().getType() == InputConstants.Type.MOUSE) {
-            // mouse buttons in a few letters: left, right, middle
-            int b = k.getKey().getValue();
-            label = Component.translatable("hud.katanaslendarias.mouse_" + (b <= 2 ? b : 9), b + 1).getString();
-        }
-        if (label.length() > 4) {
-            label = label.substring(0, 4);
-        }
-        label = label.toUpperCase(Locale.ROOT);
-        boolean small = label.length() > 1;
-        float sc = small ? 0.5F : 1.0F;
-        int tw = Math.max(1, Math.round(mc.font.width(label) * sc));
-        int w = Math.max(7, tw + 3);
-        int h = small ? 7 : 10;
-        int x0 = right - w, y0 = bottom - h;
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 210);
-        g.fill(x0, y0, right, bottom, 0xFF1A1A12);
-        g.fill(x0 + 1, y0 + 1, right - 1, bottom - 1, 0xFFCFC8BA);
-        g.fill(x0 + 1, bottom - 2, right - 1, bottom - 1, 0xFF8E8678);
-        g.pose().translate(x0 + (w - tw) / 2.0F + (small ? 0.25F : 0.5F), y0 + 1.5F, 0);
-        g.pose().scale(sc, sc, 1);
-        g.drawString(mc.font, label, 0, 0, 0xFF22201A, false);
-        g.pose().popPose();
     }
 }

@@ -25,6 +25,17 @@ public final class KLSounds {
         TICK = reg("clock_tick", 96), GEARS = reg("gears", 96), REWIND = reg("rewind", 96),
         BRUSH = reg("brush", 96), INK_SPLASH = reg("ink_splash", 96), THREAD = reg("thread", 96), SNAP = reg("thread_snap", 96), STAR_HIT = reg("star_hit", 96), HOWL = reg("wolf_howl", 96), TAIKO = reg("taiko", 64);
 
+    public static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> blades = new java.util.HashMap<>();
+    static {
+        for (String name : new String[]{"aurum", "crimson", "storm", "void", "purple", "frost", "inferno", "silent", "gravity", "terra", "dominion", "wind", "tide", "titan", "shadow", "nature", "dragon", "crystal", "venom", "lunar", "atomic", "sakura", "bell", "phoenix", "chrono", "sumi", "ito", "hoshi", "hagane", "akatsuki", "yuki", "tenma"}) {
+            blades.put("swing_" + name, reg("swing_" + name, 0F));
+            blades.put("hit_" + name, reg("hit_" + name, 0F));
+        }
+        for (String name : new String[]{"kagemaru", "yukihime", "shuten", "akaoni", "kuzunoha", "hanzo", "ryuo", "suzaku", "aooni", "karasu", "kasha"}) {
+            blades.put("cry_" + name, reg("cry_" + name, 64F));
+        }
+    }
+
     private KLSounds() {
     }
 
