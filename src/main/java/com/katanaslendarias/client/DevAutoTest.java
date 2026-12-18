@@ -1059,6 +1059,21 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 350;
                 continue;
             }
+            if (set.equals("jvillager")) {
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    camera(CameraType.FIRST_PERSON);
+                });
+                at(b + 4, () -> {
+                    cmd("summon villager ^ ^ ^3 {NoAI:1b,Rotation:[180f,0f],VillagerData:{type:\"katanaslendarias:japanese\",profession:\"minecraft:weaponsmith\",level:2}}");
+                    cmd("summon villager ^1.5 ^ ^3 {NoAI:1b,Rotation:[180f,0f],VillagerData:{type:\"katanaslendarias:japanese\",profession:\"minecraft:none\",level:1}}");
+                    cmd("summon katanaslendarias:smith ^-1.5 ^ ^3 {NoAI:1b,Rotation:[180f,0f]}");
+                });
+                at(b + 16, () -> shot("jvillager"));
+                t = b + 24;
+                continue;
+            }
             if (set.startsWith("launchhit_")) {
                 // the launcher only lifts what it really hits: one dummy in front, one beside the samurai, one a little too far
                 String kat = set.substring(10);
