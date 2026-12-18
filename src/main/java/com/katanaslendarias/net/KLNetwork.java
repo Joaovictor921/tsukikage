@@ -58,6 +58,12 @@ public final class KLNetwork {
                     com.katanaslendarias.combat.ComboArts.airClick(sp);
                 }
             }));
+        registrar.playToServer(ParryPayload.TYPE, ParryPayload.CODEC,
+            (payload, context) -> context.enqueueWork(() -> {
+                if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    com.katanaslendarias.combat.Parry.press(sp);
+                }
+            }));
         registrar.playToServer(StancePayload.TYPE, StancePayload.CODEC,
             (payload, context) -> context.enqueueWork(() -> com.katanaslendarias.combat.Stance.set(context.player(), payload.back())));
         registrar.playToServer(UltPayloads.Request.TYPE, UltPayloads.Request.CODEC,

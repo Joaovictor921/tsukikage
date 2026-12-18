@@ -855,6 +855,49 @@ double ring = idxOf(k) * Math.PI / 4 + 0.4;
                 t = b + 120;
                 continue;
             }
+            if (set.equals("parry")) {
+                // the guard pressed just in time turns a blow aside and answers; pressed too early it does nothing
+                at(b, () -> {
+                    arena();
+                    cmd("kill @e[type=!player]");
+                    cmd("gamemode survival");
+                    cmd("effect clear @s minecraft:resistance");
+                    cmd("item replace entity @s weapon.mainhand with katanaslendarias:sakura_katana");
+                    camera(CameraType.THIRD_PERSON_BACK);
+                });
+                at(b + 4, () -> cmd("summon vindicator ^ ^ ^2.5 {NoAI:1b,PersistenceRequired:1b,Health:200f,attributes:[{id:\"minecraft:generic.max_health\",base:200}],CustomName:'\"alvo\"'}"));
+                java.util.function.Consumer<String> blow = tag -> server(sp -> {
+                    var foe = sp.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(12)).stream().findFirst().orElse(null);
+                    if (foe == null) {
+                        KatanasLendarias.LOGGER.info("KLTEST parry {} no foe", tag);
+                        return;
+                    }
+                    sp.setHealth(sp.getMaxHealth());
+                    sp.invulnerableTime = 0;
+                    float hp = sp.getHealth(), fhp = foe.getHealth();
+                    sp.hurt(sp.damageSources().mobAttack(foe), 8);
+                    com.katanaslendarias.combat.KLPowers.later(sp.serverLevel(), 8, () -> KatanasLendarias.LOGGER.info("KLTEST parry {} player took {} foe {} -> {} caught={}", tag,
+                        hp - sp.getHealth(), fhp, foe.getHealth(), com.katanaslendarias.combat.Juggle.trapped(foe)));
+                });
+                at(b + 20, com.katanaslendarias.client.ParryClient::press);
+                at(b + 23, () -> blow.accept("on-time"));
+                for (int k = 0; k < 3; k++) {
+                    final int n = k;
+                    at(b + 25 + k * 3, () -> shot("parry_" + n));
+                }
+                at(b + 60, com.katanaslendarias.client.ParryClient::press);
+                at(b + 72, () -> blow.accept("late"));
+                at(b + 100, () -> blow.accept("none"));
+                at(b + 130, () -> {
+                    cmd("kill @e[type=!player]");
+                    server(sp -> com.katanaslendarias.entity.TempleBoss.ritual(sp.serverLevel(), sp.position().add(0, 0, 3), com.katanaslendarias.entity.BossKind.AKAONI, false));
+                });
+                at(b + 260, com.katanaslendarias.client.ParryClient::press);
+                at(b + 262, () -> blow.accept("boss"));
+                at(b + 266, () -> shot("parry_boss"));
+                t = b + 290;
+                continue;
+            }
             if (set.startsWith("launchhit_")) {
                 // the launcher only lifts what it really hits: one dummy in front, one beside the samurai, one a little too far
                 String kat = set.substring(10);
